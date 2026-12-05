@@ -1,6 +1,6 @@
 # Outputs, state selection, and interpretation
 
-[Workflows](USAGE.md) · [Method](ARCHITECTURE.md) · [Troubleshooting](TROUBLESHOOTING.md)
+[Workflows](workflows.md) · [Method](architecture.md) · [Troubleshooting](troubleshooting.md)
 
 ## Which artifact should I use next?
 
@@ -52,7 +52,7 @@ Native Q is the sum of each service's internal weighted-edge share, `2L/(2L+B)`,
 | NED fixed 5–20 | Lower | Fraction of TYPE mass in services outside inclusive sizes 5..20 |
 | NED relative | Lower | Fraction of TYPE mass outside inclusive sizes N/(2K)..3N/(2K) |
 
-There are four families and five displayed columns; the two NED views are one family. A Q increase need not improve all five columns. A change in K can change IFN's denominator. A one-TYPE move across a NED threshold can move an entire service's mass in/out of the penalty. See [exact formulas](ARCHITECTURE.md#fixed-endpoint-evaluation).
+There are four families and five displayed columns; the two NED views are one family. A Q increase need not improve all five columns. A change in K can change IFN's denominator. A one-TYPE move across a NED threshold can move an entire service's mass in/out of the penalty. See [exact formulas](architecture.md#fixed-endpoint-evaluation).
 
 Signed deltas are endpoint minus reference. ICP/NED percentage-point deltas are `100 * delta`, distinct from relative percent. The presentation suppresses relative percent for tiny baselines, true sign crossings, and nonpositive starting SM. Null with a reason is meaningful; do not replace it with zero or infinity.
 

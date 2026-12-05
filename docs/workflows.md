@@ -1,6 +1,6 @@
 # User workflows
 
-[Overview](../../README.md) · [Installation](INSTALLATION.md) · [Command reference](COMMANDS.md) · [Outputs](OUTPUTS.md)
+[Overview](../README.md) · [Installation](installation.md) · [Command reference](commands.md) · [Outputs](outputs.md)
 
 ## Choose a workflow
 
@@ -17,15 +17,15 @@
 
 The walkthrough uses ordinary Maker followed by the standard constrained-capable native successor. It does not claim byte-identical requests to the raw ordinary composite or to a frozen study. Keep optional packed/repaired producers and their readers explicit.
 
-The full Maker, native and raw Java workflows below were checked against their implementations. `tools/steerdec.py run` dispatches real work, including for deterministic admission, reporting and export. Use the required task-owned Colab/Linux L4 execution environment. The [newcomer Quickstart](GETTING_STARTED.md) exercises the fixed-K constructor locally. A separate supplied-project check also exercised catalog, FQN conversion, validation, admission and export on the standard partition route.
+The full Maker, native and raw Java workflows below were checked against their implementations. `tools/steerdec.py run` dispatches real work, including for deterministic admission, reporting and export. Use the required task-owned Colab/Linux L4 execution environment. The [newcomer Quickstart](quickstart.md) exercises the fixed-K constructor locally. A separate supplied-project check also exercised catalog, FQN conversion, validation, admission and export on the standard partition route.
 
 ## Prepared Maker-to-native workflow
 
-This is one continuous worked configuration for **your supplied accepted input**, not a bundled runnable benchmark. No authenticated fixture with established redistribution permission was selected. Read [input anatomy](../../examples/INPUT_ANATOMY.md), obtain the actual input and assets, then complete [installation](INSTALLATION.md).
+This is one continuous worked configuration for **your supplied accepted input**, not a bundled runnable benchmark. No authenticated fixture with established redistribution permission was selected. Read [input anatomy](../examples/input-format.md), obtain the actual input and assets, then complete [installation](installation.md).
 
 ### 1. Set paths and verify prerequisites
 
-Copy [first-run.env.example](../../examples/first-run.env.example) to `/content/first-run.env`, edit its absolute paths, and load it in the Bash session used below:
+Copy [first-run.env.example](../examples/first-run.env.example) to `/content/first-run.env`, edit its absolute paths, and load it in the Bash session used below:
 
 ```sh
 set -euo pipefail
@@ -92,7 +92,7 @@ A completed invocation returns `ENDPOINT_AND_REPORT_COMPLETE`, the `result_state
 ENDPOINT="$STEERDEC_RUN_ROOT/native/OPTIMIZER_RESULT_STATE.json"
 ```
 
-Check `REPORT_FINALIZATION.json` for `scientific_endpoint_complete`, `scientifically_closed`, and `report_complete` separately. A confirmed endpoint can exist with narrower audit closure; `ENDPOINT_AND_REPORT_COMPLETE` does not make delivery complete. See [outputs](OUTPUTS.md).
+Check `REPORT_FINALIZATION.json` for `scientific_endpoint_complete`, `scientifically_closed`, and `report_complete` separately. A confirmed endpoint can exist with narrower audit closure; `ENDPOINT_AND_REPORT_COMPLETE` does not make delivery complete. See [outputs](outputs.md).
 
 ### 6. Read observations and export the exact endpoint
 
@@ -116,7 +116,7 @@ python -B -m steerdec run pre-maker -- catalog \
   --descriptor "$STEERDEC_DESCRIPTOR" --out "$STEERDEC_RUN_ROOT/pre-catalog.json"
 ```
 
-The published catalog supplies the exact `catalog_id` and TYPE references. Fill [pre-maker-spec.example.json](../../examples/pre-maker-spec.example.json) using that catalog, or write an explicit UTF-8 natural-language request. Submit **one** of text or structured input:
+The published catalog supplies the exact `catalog_id` and TYPE references. Fill [pre-maker-spec.example.json](../examples/pre-maker-spec.example.json) using that catalog, or write an explicit UTF-8 natural-language request. Submit **one** of text or structured input:
 
 ```sh
 python -B -m steerdec run report -- pre-maker \
@@ -125,7 +125,7 @@ python -B -m steerdec run report -- pre-maker \
   --provider-data "$STEERDEC_ROOT/components/standard_partition/release/code"
 ```
 
-For text, replace `--spec-file ...` with `--intent-file /content/my-requirements.txt`. Text can invoke one translation; structured input bypasses that translation, but effective constraints still run Maker's concern/K/construction path. Exact/singleton K can avoid a K model call. The legal constrained count domain and greedy feasibility limits are in [the method](ARCHITECTURE.md#constraints-and-explicit-cycles).
+For text, replace `--spec-file ...` with `--intent-file /content/my-requirements.txt`. Text can invoke one translation; structured input bypasses that translation, but effective constraints still run Maker's concern/K/construction path. Exact/singleton K can avoid a K model call. The legal constrained count domain and greedy feasibility limits are in [the method](architecture.md#constraints-and-explicit-cycles).
 
 For an effective constrained request, inspect `PRODUCTION_RECEIPT.json` and `FINAL_PARTITION.json`; its native parent is `constrained-maker/standard/EXTERNAL_ROOT.json`. Pass that parent explicitly to `report run-state` with a fresh output directory. Data-only admission is not native optimization.
 
@@ -153,7 +153,7 @@ python -B -m steerdec run report -- run-state \
   --out "$STEERDEC_RUN_ROOT/continuation" --cache "$STEERDEC_PROVIDER_CACHE"
 ```
 
-A new explicit episode is different from recovery of uncertain work. Do not create a new allowance to bypass a pending request. See [recovery guidance](TROUBLESHOOTING.md).
+A new explicit episode is different from recovery of uncertain work. Do not create a new allowance to bypass a pending request. See [recovery guidance](troubleshooting.md).
 
 ## Standard external partitions
 
@@ -173,7 +173,7 @@ python -B -m steerdec run partition -- admit \
 
 ## Raw Java input
 
-Raw intake executes parsing and build/source metadata preparation. It requires the separate pinned kit and toolchains described in [installation](INSTALLATION.md), as well as the external files for the ordinary producer. Set the following to actual supplied paths/revision before the command:
+Raw intake executes parsing and build/source metadata preparation. It requires the separate pinned kit and toolchains described in [installation](installation.md), as well as the external files for the ordinary producer. Set the following to actual supplied paths/revision before the command:
 
 ```sh
 RAW_ASSETS=/content/supplied-raw-kit
@@ -196,4 +196,4 @@ python -B -m steerdec run ordinary -- run \
 
 This is a fresh raw composite: intake → Maker → authenticated ordinary native binding → endpoint/report. Repeat `--production-root` only for actual declared production roots. `--exclude` and `--build-descriptor` scope intake; they are not filters to improve scores. Checkout drift, parser/kit mismatch, or unsealed Maker completion blocks the chain.
 
-For a compatible completed ordinary composite, use `report ordinary-report --composite "$STEERDEC_RUN_ROOT/raw-composite" --producer production --out "$STEERDEC_RUN_ROOT/raw-presentation.json"`. The narrower `export-composite` accepts only completed rule-free production/previous-production endpoints, creates a new standard attribution root, and links earlier authority in a separate receipt. See [command reference](COMMANDS.md). A repackaged reader is not automatically compatible with old frozen results.
+For a compatible completed ordinary composite, use `report ordinary-report --composite "$STEERDEC_RUN_ROOT/raw-composite" --producer production --out "$STEERDEC_RUN_ROOT/raw-presentation.json"`. The narrower `export-composite` accepts only completed rule-free production/previous-production endpoints, creates a new standard attribution root, and links earlier authority in a separate receipt. See [command reference](commands.md). A repackaged reader is not automatically compatible with old frozen results.

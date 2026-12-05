@@ -1,6 +1,6 @@
-# SteerDec: combining model suggestions with verifiable graph decisions
+# Research results
 
-[Project](../../README.md) · [Method](ARCHITECTURE.md) · [Developer guide](DEVELOPMENT.md)
+[Project](../README.md) · [Method](architecture.md) · [Steering case study](steering.md) · [Developer guide](development.md)
 
 The recorded GPU runs in this case study used the reviewed predecessor. SteerDec is a renamed successor with its own source bindings.
 
@@ -27,7 +27,7 @@ This separation makes important behavior inspectable: which source evidence was 
 - Complete standard partition import/export, explicit continuation cycles, compatible saved-state readers, and report/observation completeness tracking.
 - File identities, source lineage, positive source packaging and an inspection path that needs no model or GPU.
 
-The full workspace declares 22 components and 19 routes. The exporter derives the [packaged registry](../../config/routes.json) from the [public selection](../../config/public-files.json), retaining 20 components and 17 routes. The two additional workspace entries support intent translation and scripted intent execution.
+The full workspace declares 22 components and 19 routes. The exporter derives the [packaged registry](../config/routes.json) from the [public selection](../config/public-files.json), retaining 20 components and 17 routes. The two additional workspace entries support intent translation and scripted intent execution.
 
 ## Evaluation and limits
 

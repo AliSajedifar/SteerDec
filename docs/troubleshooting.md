@@ -1,6 +1,6 @@
 # Troubleshooting
 
-[Getting started](GETTING_STARTED.md) · [Installation](INSTALLATION.md) · [Workflows](USAGE.md) · [Outputs](OUTPUTS.md)
+[Getting started](quickstart.md) · [Installation](installation.md) · [Workflows](workflows.md) · [Outputs](outputs.md)
 
 Use the original error, selected route, exact input/state, and output namespace to diagnose the failing boundary. Keep existing receipts and failure files. Do not turn an uncertain run into a new one by deleting its directory.
 

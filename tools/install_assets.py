@@ -7,7 +7,7 @@ import os
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-PAPER_RELEASE = ROOT / "research/experiments/optimizer_wording_closeout_20261116/working/repository/native" / "release/standard"
+PAPER_RELEASE = ROOT / "research/paper-optimizer" / "release/standard"
 
 
 def placement(relative):

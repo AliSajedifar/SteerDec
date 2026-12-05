@@ -1,6 +1,6 @@
 # Architecture and method
 
-[Overview](../../README.md) · [Workflows](USAGE.md) · [Implementation map](DEVELOPMENT.md) · [Result interpretation](OUTPUTS.md)
+[Overview](../README.md) · [Workflows](workflows.md) · [Implementation map](development.md) · [Result interpretation](outputs.md)
 
 SteerDec separates model advice, deterministic decisions, and evidence publication. This page describes the ordinary method and explicit feature successors. Frozen campaign manifests can bind different per-request seeds; repackaging does not change their authority or promote an optional route.
 
@@ -8,7 +8,7 @@ SteerDec separates model advice, deterministic decisions, and evidence publicati
 
 The admitted universe is the complete Parser-B Java **TYPE** inventory, including source TYPEs with no eligible callable/semantic evidence. Each TYPE has unit mass and one canonical `type:...` identity. Request handles such as `T0001` are aliases scoped to a catalog; names/FQNs must resolve unambiguously. A valid partition covers each TYPE exactly once, has K occupied services, and respects the configured mass/ownership guards.
 
-Prepared input binds a descriptor, exact member manifest, source facts, source index, declaration spans, source capsules, and data-only consumer. [global_k54/source.py](../../components/ordinary/release/code/global_k54/source.py)::`prepare` reconstructs features from this authority. Its optional `source_root_adapter` authenticates an existing exact source slice; it is not a generic Java parser. The separate [intake](../../components/intake/release/retained_intake_v1_3/intake.py) prepares a clean declared checkout with pinned parser/build metadata. Prepared execution does not prove wider raw-parser coverage.
+Prepared input binds a descriptor, exact member manifest, source facts, source index, declaration spans, source capsules, and data-only consumer. [global_k54/source.py](../components/ordinary/release/code/global_k54/source.py)::`prepare` reconstructs features from this authority. Its optional `source_root_adapter` authenticates an existing exact source slice; it is not a generic Java parser. The separate [intake](../components/intake/release/retained_intake_v1_3/intake.py) prepares a clean declared checkout with pinned parser/build metadata. Prepared execution does not prove wider raw-parser coverage.
 
 | Model proposes | Host decides and authenticates |
 |---|---|
@@ -38,7 +38,7 @@ flowchart TD
 
 ## Maker source evidence
 
-[global_k57/features.py](../../components/ordinary/release/code/global_k57/features.py) and [global_k58/run.py](../../components/ordinary/release/code/global_k58/run.py) use a source vocabulary frozen before inference. Eligible identifiers include TYPE names, direct nonimplicit/nonsynthetic method names excluding constructors, field names, and resolved local declaration type names. Formal declaration evidence is distinguished from body-local lambda parameters. Method/field/declaration-type display caps are 32/16/16; the document-frequency population is formed **before** display caps.
+[global_k57/features.py](../components/ordinary/release/code/global_k57/features.py) and [global_k58/run.py](../components/ordinary/release/code/global_k58/run.py) use a source vocabulary frozen before inference. Eligible identifiers include TYPE names, direct nonimplicit/nonsynthetic method names excluding constructors, field names, and resolved local declaration type names. Formal declaration evidence is distinguished from body-local lambda parameters. Method/field/declaration-type display caps are 32/16/16; the document-frequency population is formed **before** display caps.
 
 Tokenization splits camel/acronym boundaries, retains alphabetic runs of length at least two, lowercases, and applies the frozen stop-token list. Identifiers are ranked by mean source IDF, exact name, then smallest record ID. A request provides bounded own identifiers and up to four nonself call neighbors. Neighbor text is context, not permission to select someone else's tokens.
 
@@ -48,7 +48,7 @@ The ordinary concern/K path uses the pinned Qwen2.5:14b Q4_K_M, temperature 0 an
 
 ## Affinity operands and normalization
 
-Let `c_ij` be the admitted directed count of distinct local invocation-site/TYPE-target observations. Self TYPE pairs, reference expressions, and external/unresolved targets are excluded from this off-diagonal source graph; mirrors at the same source coordinates/endpoints do not add occurrences. Admitted constructor invocations can contribute here. This observation scope is static, not all runtime behavior. See [source_graph.py](../../components/ordinary/release/code/global_k54/source_graph.py)::`call_graph`.
+Let `c_ij` be the admitted directed count of distinct local invocation-site/TYPE-target observations. Self TYPE pairs, reference expressions, and external/unresolved targets are excluded from this off-diagonal source graph; mirrors at the same source coordinates/endpoints do not add occurrences. Admitted constructor invocations can contribute here. This observation scope is static, not all runtime behavior. See [source_graph.py](../components/ordinary/release/code/global_k54/source_graph.py)::`call_graph`.
 
 For `i != j`:
 
@@ -72,7 +72,7 @@ Unavailable terms are zero. The selected semantic denominator is `M_0`, **not** 
 
 ## One K and one construction
 
-Ordinary [protocol.bounds](../../components/ordinary/release/code/global_k54/protocol.py) defines:
+Ordinary [protocol.bounds](../components/ordinary/release/code/global_k54/protocol.py) defines:
 
 ```text
 lo = max(3, ceil(0.5 * sqrt(N)))
@@ -83,9 +83,9 @@ completed-invalid fallback = clip(floor(sqrt(N)+0.5), lo, hi)
 
 An empty domain blocks. A completed valid response fixes K. A completed malformed/out-of-domain response uses the mechanical fallback; an uncertain dispatch does not authorize another call or fallback.
 
-The K dossier contains all TYPE rows, selected terms/status, structural neighbors, graph summaries, source omissions, and channel masses. [global_k58/profile.py](../../components/ordinary/release/code/global_k58/profile.py)::`spectrum` computes float64 eigenvalues of the symmetric normalized Laplacian on positive-A-degree rows. It supplies a bounded eigenvalue/gap prefix as evidence for the model; it computes no eigenvectors and performs no spectral clustering or argmax-gap K selection. Zero-support TYPEs still count toward N, K, and coverage.
+The K dossier contains all TYPE rows, selected terms/status, structural neighbors, graph summaries, source omissions, and channel masses. [global_k58/profile.py](../components/ordinary/release/code/global_k58/profile.py)::`spectrum` computes float64 eigenvalues of the symmetric normalized Laplacian on positive-A-degree rows. It supplies a bounded eigenvalue/gap prefix as evidence for the model; it computes no eigenvectors and performs no spectral clustering or argmax-gap K selection. Zero-support TYPEs still count toward N, K, and coverage.
 
-The constructor is [global_k62/construct.py](../../components/ordinary/release/code/global_k62/construct.py), with attachment helpers from [global_k60/construct.py](../../components/ordinary/release/code/global_k60/construct.py). Let `q_i = sum_j A_ij`, `M = math.fsum(A.flat)`, `I_C = sum_(i,j in C) A_ij` (both directions), and `V_C = sum_(i in C) q_i`:
+The constructor is [global_k62/construct.py](../components/ordinary/release/code/global_k62/construct.py), with attachment helpers from [global_k60/construct.py](../components/ordinary/release/code/global_k60/construct.py). Let `q_i = sum_j A_ij`, `M = math.fsum(A.flat)`, `I_C = sum_(i,j in C) A_ij` (both directions), and `V_C = sum_(i in C) q_i`:
 
 ```text
 J = sum_(C:V_C>0) I_C/V_C
@@ -121,9 +121,9 @@ Zero-q attachment compares highest average L0 to a frozen original core, highest
 
 ## Native graph, objective, and search
 
-[single_adapter.py](../../components/ordinary/release/implementation/single_adapter.py)::`authenticate` binds the Maker subject to its descriptor, seals, exact owners/K, source/model/dispatch records and enclosing barrier. The real consumer produces a native binding; a descriptive label or schema-valid export is not sufficient.
+[single_adapter.py](../components/ordinary/release/implementation/single_adapter.py)::`authenticate` binds the Maker subject to its descriptor, seals, exact owners/K, source/model/dispatch records and enclosing barrier. The real consumer produces a native binding; a descriptive label or schema-valid export is not sufficient.
 
-The native graph is undirected with positive integer weights over the original TYPEs. Retained structural support and admitted local METHOD_CALL evidence form the edge union. A nonself pair has weight `max(1, admitted distinct local METHOD_CALL site count across both directions)`. Structural-only support has weight one; constructor/typed relationships can supply support but do not increment METHOD_CALL counts. The graph is neither Maker A nor the official directed log-weighted graph, and weights are not measured runtime traffic. See [weighted_representation.py](../../components/ordinary/release/code/steerdec/weighted_representation.py), with the accepted input's source-origin guards.
+The native graph is undirected with positive integer weights over the original TYPEs. Retained structural support and admitted local METHOD_CALL evidence form the edge union. A nonself pair has weight `max(1, admitted distinct local METHOD_CALL site count across both directions)`. Structural-only support has weight one; constructor/typed relationships can supply support but do not increment METHOD_CALL counts. The graph is neither Maker A nor the official directed log-weighted graph, and weights are not measured runtime traffic. See [weighted_representation.py](../components/ordinary/release/code/steerdec/weighted_representation.py), with the accepted input's source-origin guards.
 
 For service s, internal undirected weight `L_s` is counted once and incident crossing weight is `B_s`:
 
@@ -137,31 +137,31 @@ Integer operands and `fractions.Fraction` comparisons are authoritative. Q is a 
 
 The ordinary/accepted packed controller asks for six distinct displayed TYPE handles or abstention. Native grammar constrains format/vocabulary; host validation supplies distinctness and whole-set exclusion. Exclusions concern complete six-element sets, not every individual member. The retained native exclusion horizon is ten exact sets; exhaustion is `NATIVE_SCOPE_LIMIT`.
 
-[v3_focus.py](../../components/ordinary/release/code/steerdec/v3_focus.py) enumerates single transfers, two-TYPE exchanges across services, and simultaneous group2/group3 moves to a service outside their source services. Only focused TYPEs move, but scoring includes all affected graph residents/edges. Complete table capacity is `max(220, 41*(K-1))`. A truncated table cannot prove no improvement or support complete-table reuse.
+[v3_focus.py](../components/ordinary/release/code/steerdec/v3_focus.py) enumerates single transfers, two-TYPE exchanges across services, and simultaneous group2/group3 moves to a service outside their source services. Only focused TYPEs move, but scoring includes all affected graph residents/edges. Complete table capacity is `max(220, 41*(K-1))`. A truncated table cannot prove no improvement or support complete-table reuse.
 
-Hard guards precede selection: valid simultaneous ownership, occupancy/capacity, installed assignment rules, exact positive progress, remaining movement allowance and seen-state/cycle eligibility. [weighted_assessment_p3.py](../../components/ordinary/release/code/steerdec/weighted_assessment_p3.py) uses reusable parent maps and exact affected-edge deltas; the independent reference confirms the chosen result. Selection maximizes Q, then minimizes moved TYPE count, then chooses the smallest operation ID. Official SM/ICP/IFN/NED never rank moves.
+Hard guards precede selection: valid simultaneous ownership, occupancy/capacity, installed assignment rules, exact positive progress, remaining movement allowance and seen-state/cycle eligibility. [weighted_assessment_p3.py](../components/ordinary/release/code/steerdec/weighted_assessment_p3.py) uses reusable parent maps and exact affected-edge deltas; the independent reference confirms the chosen result. Selection maximizes Q, then minimizes moved TYPE count, then chooses the smallest operation ID. Official SM/ICP/IFN/NED never rank moves.
 
 ## Budgets, commits, and recovery
 
 The ordinary episode permits at most 15 rounds, 15 commits, 15 component-movement occurrences, 45 generation starts and 45 scan entries. A TYPE moved twice consumes twice. Draft, refinement_1 and conditional refinement_2 share the actual round parent; starts are charged before generation, including invalid outputs/reuse. Complete authenticated same-context table reuse may save a scan, not a generation already started. Optional research profiles retain their own bound limits.
 
-[verifier_refinement.py](../../components/ordinary/release/code/steerdec/verifier_refinement.py) and [v3_journal.py](../../components/ordinary/release/code/steerdec/v3_journal.py) keep confirmed, pending and published state distinct. An independently confirmed positive candidate stays pending until a coherent detached transition, immutable commit receipt, counters and checkpoint agree. A later abstention can finalize an earlier protected positive incumbent. Torn/conflicting receipts stop; recovery publishes a matching receipt at most once.
+[verifier_refinement.py](../components/ordinary/release/code/steerdec/verifier_refinement.py) and [v3_journal.py](../components/ordinary/release/code/steerdec/v3_journal.py) keep confirmed, pending and published state distinct. An independently confirmed positive candidate stays pending until a coherent detached transition, immutable commit receipt, counters and checkpoint agree. A later abstention can finalize an earlier protected positive incumbent. Torn/conflicting receipts stop; recovery publishes a matching receipt at most once.
 
 The endpoint is the last confirmed published state. Complete negative evidence concerns only that focus/domain/context under its guards, not a global optimum. Abstention, information stall, scope limits and budget stops are distinct from infrastructure, cancellation or integrity failure. An issued request without a complete response is uncertain and is not automatically reissued. Same-namespace recovery preserves prior reservations; a new explicit user episode has its own contract and cannot be used to hide uncertain work.
 
 ## Constraints and explicit cycles
 
-Pre-Maker [pre_maker_spec.py](../../components/pre_maker_v11/release/implementation/pre_maker_spec.py) accepts source-bound sparse rules and K clauses `eq/lt/le/gt/ge`. The supported numeric universe is `3..min(30,N)`. Clauses and necessary capacity/domain/occupancy matching filters apply before the ordinary square-root preference. Exact/singleton K needs no K generation. If feasible user counts and the preference interval are disjoint, choose the nearest supported count, ties smaller. Otherwise at most one K call selects from the effective set; completed-invalid fallback stays in that set. Necessary filters do not prove satisfiability.
+Pre-Maker [pre_maker_spec.py](../components/pre_maker_v11/release/implementation/pre_maker_spec.py) accepts source-bound sparse rules and K clauses `eq/lt/le/gt/ge`. The supported numeric universe is `3..min(30,N)`. Clauses and necessary capacity/domain/occupancy matching filters apply before the ordinary square-root preference. Exact/singleton K needs no K generation. If feasible user counts and the preference interval are disjoint, choose the nearest supported count, ties smaller. Otherwise at most one K call selects from the effective set; completed-invalid fallback stays in that set. Necessary filters do not prove satisfiability.
 
-The constrained [constructor](../../components/pre_maker_v11/release/implementation/pre_maker_construct.py) preserves fixed A/L0, TYPE mass and merge/refinement ordering while enforcing together units, pins, domains, separation, required service occupancy and capacity. Units remain original TYPEs; no invented affinity or native supernodes are added. A greedy `CONSTRUCTION_BLOCKED` does not prove global infeasibility and does not trigger another K or relaxed rules.
+The constrained [constructor](../components/pre_maker_v11/release/implementation/pre_maker_construct.py) preserves fixed A/L0, TYPE mass and merge/refinement ordering while enforcing together units, pins, domains, separation, required service occupancy and capacity. Units remain original TYPEs; no invented affinity or native supernodes are added. A greedy `CONSTRUCTION_BLOCKED` does not prove global infeasibility and does not trigger another K or relaxed rules.
 
-Post-Maker [user_intent.py](../../components/standard_partition/release/code/steerdec/user_intent.py) validates one plan against the exact selected snapshot. Supported operations are add/remove service, reduce count **by an amount**, place/pin, together, separate, forbid, and allow_only. Explicit prior-pin replacement is narrow; generic unpin/rule deletion/widening and rename are absent. Together/separate rules persist; allowed destinations intersect and forbidden destinations accumulate. The deterministic edit policy can fail even when some legal assignment might exist.
+Post-Maker [user_intent.py](../components/standard_partition/release/code/steerdec/user_intent.py) validates one plan against the exact selected snapshot. Supported operations are add/remove service, reduce count **by an amount**, place/pin, together, separate, forbid, and allow_only. Explicit prior-pin replacement is narrow; generic unpin/rule deletion/widening and rename are absent. Together/separate rules persist; allowed destinations intersect and forbidden destinations accumulate. The deterministic edit policy can fail even when some legal assignment might exist.
 
-Rules are checked on simultaneous candidate materialization and independent confirmation, not only at initialization. Large together groups can restrict mobility under group2/3 neighborhoods. User edits can lower Q; native improvement is relative to the resulting edited start. [optimizer_partition.py](../../components/standard_partition/release/implementation/optimizer_partition.py) and [user_intent_state.py](../../components/standard_partition/release/implementation/user_intent_state.py) preserve complete ownership, source identity, catalog/rules and iterative ancestry. A standard partition's membership itself creates no pin. Each later user/optimizer cycle is explicit, with a fresh namespace and immutable prior lineage.
+Rules are checked on simultaneous candidate materialization and independent confirmation, not only at initialization. Large together groups can restrict mobility under group2/3 neighborhoods. User edits can lower Q; native improvement is relative to the resulting edited start. [optimizer_partition.py](../components/standard_partition/release/implementation/optimizer_partition.py) and [user_intent_state.py](../components/standard_partition/release/implementation/user_intent_state.py) preserve complete ownership, source identity, catalog/rules and iterative ancestry. A standard partition's membership itself creates no pin. Each later user/optimizer cycle is explicit, with a fresh namespace and immutable prior lineage.
 
 ## Fixed-endpoint evaluation
 
-Official measurement runs on already fixed endpoints through [global_k54/official.py](../../components/ordinary/release/code/global_k54/official.py), not as an inference selection gate. Let `n_s` be service sizes, K occupied services, `e_st` the count of distinct positive directed nonself TYPE pairs from s to t:
+Official measurement runs on already fixed endpoints through [global_k54/official.py](../components/ordinary/release/code/global_k54/official.py), not as an inference selection gate. Let `n_s` be service sizes, K occupied services, `e_st` the count of distinct positive directed nonself TYPE pairs from s to t:
 
 ```text
 SM = (1/K) sum_s e_ss/n_s^2
@@ -174,10 +174,10 @@ NED_R = sum_s n_s * 1[not(N <= 2*K*n_s <= 3*N)] / N
 
 SM counts a directed pair once regardless of multiplicity and is undefined for K=1 in this kernel. ICP uses `1+ln(c)` for positive counts under the admitted callsite-target mode; an explicitly different binary mode uses one. Only a valid complete declared graph with no observed calls admits zero ICP. Missing/invalid evidence is not zero. IFN has TYPEs/service units; NED counts TYPE mass, not service count, with inclusive bounds.
 
-Higher SM and lower ICP/IFN/NED are favorable. The five-column descriptive classification uses tolerance `1e-12`, distinct from exact native progress. Native Q improvements can trade off official metrics. See [outputs](OUTPUTS.md) for percent/null/timing interpretation.
+Higher SM and lower ICP/IFN/NED are favorable. The five-column descriptive classification uses tolerance `1e-12`, distinct from exact native progress. Native Q improvements can trade off official metrics. See [outputs](outputs.md) for percent/null/timing interpretation.
 
 ## Guarantees and evidence limits
 
 Source/owner checks, deterministic tie rules, hard guards and durable identities describe implemented contracts under their supported input/runtime. They are not proofs of globally optimal decomposition, business correctness, neural causality, generalization, or cross-environment deterministic inference. Dense affinity matrices/eigendecomposition, construction, authenticated I/O, model latency and native scans are material costs; this documentation establishes no speedup.
 
-The [case study](CASE_STUDY.md) separates observed evaluation from engineering capabilities. New source packaging retains distinct derivative hashes and reader compatibility. Frozen results keep their original producers; their seals are never rewritten to make a new reader accept them.
+The [case study](research-results.md) separates observed evaluation from engineering capabilities. New source packaging retains distinct derivative hashes and reader compatibility. Frozen results keep their original producers; their seals are never rewritten to make a new reader accept them.

@@ -1,23 +1,23 @@
 # Command reference
 
-[Workflows](USAGE.md) · [Outputs](OUTPUTS.md) · [Developer guide](DEVELOPMENT.md)
+[Workflows](workflows.md) · [Outputs](outputs.md) · [Developer guide](development.md)
 
-The executable registry is [config/routes.json](../../config/routes.json). Use `python -B -m steerdec COMMAND ROUTE -- PRODUCER_ARGUMENTS` from the extracted root. The outer `--` separates wrapper arguments; it does not make producer work an inspection.
+The executable registry is [config/routes.json](../config/routes.json). Use `python -B -m steerdec COMMAND ROUTE -- PRODUCER_ARGUMENTS` from the extracted root. The outer `--` separates wrapper arguments; it does not make producer work an inspection.
 
 ## Paper Optimizer
 
-The optional source under [the paper launcher](../../research/experiments/optimizer_wording_closeout_20261116/working/repository/native/RUN_OPTIMIZER.py) binds the renamed successor `9b28e318f86ff4b8d9c1b1b6ad9e6a508f6f229dcd32f9eccdc947c294b0b1bc` manifest and maintenance parent `16bd9675f150e5cd8a99875ed84be9603b4380f5f0df18261aafe9e6bfad5b76`. It selects the packed source policy internally. Before use, obtain the three external assets, 24 withheld source/metadata files and the historical tokenizer reference from an authorized holder. The reference contains a captured runtime locator. The source guard verifies all 774 members. [Installation](INSTALLATION.md#external-assets) · [Working route binding](../../research/experiments/optimizer_wording_closeout_20261116/working/repository/native/WORKING_ROUTE.json)
+The optional source under [the paper launcher](../research/paper-optimizer/RUN_OPTIMIZER.py) binds the renamed successor `9b28e318f86ff4b8d9c1b1b6ad9e6a508f6f229dcd32f9eccdc947c294b0b1bc` manifest and maintenance parent `16bd9675f150e5cd8a99875ed84be9603b4380f5f0df18261aafe9e6bfad5b76`. It selects the packed source policy internally. Before use, obtain the three external assets, 24 withheld source/metadata files and the historical tokenizer reference from an authorized holder. The reference contains a captured runtime locator. The source guard verifies all 774 members. [Installation](installation.md#external-assets) · [Working route binding](../research/paper-optimizer/WORKING_ROUTE.json)
 
 From the extracted root, after provisioning those files, use the launcher's working file-only guard to verify the identity.
 
 ```sh
-python -B research/experiments/optimizer_wording_closeout_20261116/working/repository/native/RUN_OPTIMIZER.py --inspect-binding
+python -B research/paper-optimizer/RUN_OPTIMIZER.py --inspect-binding
 ```
 
 For a **fresh** scientific episode in the pinned Linux/L4 environment, set `STEERDEC_DESCRIPTOR` to an accepted Parser-B descriptor, `STEERDEC_PARTITION` to its complete plain TYPE partition, `STEERDEC_PAPER_OUT` to a new directory and `STEERDEC_PROVIDER_CACHE` to your cache. Historical state envelopes can require additional predecessor readers at their original bound locations. This invocation starts from the extracted source root.
 
 ```sh
-STEERDEC_MAIN_REPETITION_SEED=0 python -B 'research/experiments/optimizer_wording_closeout_20261116/working/repository/native/RUN_OPTIMIZER.py' \
+STEERDEC_MAIN_REPETITION_SEED=0 python -B 'research/paper-optimizer/RUN_OPTIMIZER.py' \
   --route partition --max-transfer-arity 4 --budget-profile F6_BUDGET_2X_H10_V1 -- \
   run --project "$STEERDEC_DESCRIPTOR" --partition "$STEERDEC_PARTITION" --out "$STEERDEC_PAPER_OUT" --cache "$STEERDEC_PROVIDER_CACHE"
 ```
@@ -26,11 +26,11 @@ T4 allows transfers of up to four TYPEs. S1 retains one-for-one swaps. The F6/H1
 
 ## Repaired user-loop study
 
-The full research workspace used `intent-execution prepare` and `consume`, binding an accepted specification or plan with maintained standard intent producer `82d8a4ba…` and its own F6/H10 budget. The public registry omits both research-only routes, `intent-fidelity` and `intent-execution`. For supported public intent operations, use the [pre-Maker](USAGE.md#constraints-before-maker) or [post-Maker](USAGE.md#constraints-after-maker-and-explicit-continuation) workflow.
+The full research workspace used `intent-execution prepare` and `consume`, binding an accepted specification or plan with maintained standard intent producer `82d8a4ba…` and its own F6/H10 budget. The public registry omits both research-only routes, `intent-fidelity` and `intent-execution`. For supported public intent operations, use the [pre-Maker](workflows.md#constraints-before-maker) or [post-Maker](workflows.md#constraints-after-maker-and-explicit-continuation) workflow.
 
 ## Build a grouping on CPU
 
-From the updated source root, run `python -B -m steerdec construct --input examples/shop-affinities.json --output grouping.json` with a fresh output filename. The command verifies the registered Maker source and invokes its fixed-K constructor on the supplied TYPE order and matrices. For the tested installation, ownership check and output, see the [newcomer Quickstart](GETTING_STARTED.md).
+From the updated source root, run `python -B -m steerdec construct --input examples/shop-affinities.json --output grouping.json` with a fresh output filename. The command verifies the registered Maker source and invokes its fixed-K constructor on the supplied TYPE order and matrices. For the tested installation, ownership check and output, see the [newcomer Quickstart](quickstart.md).
 
 ## File-only tools
 
@@ -46,7 +46,7 @@ Unknown routes, changed manifest members and conflicting asset content fail. Che
 
 ## Common scientific entries
 
-All rows below follow `python -B -m steerdec run ROUTE --`. Paths are supplied values; the continuous [workflow](USAGE.md) shows shell-ready commands.
+All rows below follow `python -B -m steerdec run ROUTE --`. Paths are supplied values; the continuous [workflow](workflows.md) shows shell-ready commands.
 
 | Route / action | Required argument shape | Work performed |
 |---|---|---|
@@ -72,7 +72,7 @@ All rows below follow `python -B -m steerdec run ROUTE --`. Paths are supplied v
 | `pre-maker verify` | `--out EXISTING_DIR` | Feature receipt verification; not a provider/readiness test. |
 | `intent apply-intent` | `--from-state STATE --intent-file TEXT --out NEW_DIR --cache K` | Direct V1.2 cycle; facade adds current finalization. |
 
-The `ordinary run` raw command and required asset/toolchain flags are shown in [workflows](USAGE.md#raw-java-input). `raw-intake prepare|baseline|run` requires `--assets`, `--out` and exactly one of `--source-root`/`--prepared-descriptor`. Baseline/run additionally require `--baseline-out`, `--provider-data`, `--cache`; raw mode needs the declared checkout/toolchain arguments. It does not take ordinary's `--expected-commit` flag: the outer ordinary composite owns that precheck. Prepared-descriptor mode explicitly reports `parser_executed=false`.
+The `ordinary run` raw command and required asset/toolchain flags are shown in [workflows](workflows.md#raw-java-input). `raw-intake prepare|baseline|run` requires `--assets`, `--out` and exactly one of `--source-root`/`--prepared-descriptor`. Baseline/run additionally require `--baseline-out`, `--provider-data`, `--cache`; raw mode needs the declared checkout/toolchain arguments. It does not take ordinary's `--expected-commit` flag: the outer ordinary composite owns that precheck. Prepared-descriptor mode explicitly reports `parser_executed=false`.
 
 ## Optional and historical routes
 

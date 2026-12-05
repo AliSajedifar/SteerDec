@@ -1,8 +1,8 @@
 # Input anatomy and example configuration
 
-[Getting started](../docs/public/GETTING_STARTED.md) · [Prepared workflow](../docs/public/USAGE.md#prepared-maker-to-native-workflow)
+[Getting started](../docs/quickstart.md) · [Prepared workflow](../docs/workflows.md#prepared-maker-to-native-workflow)
 
-The [shop affinities](shop-affinities.json) are a runnable fixed-K constructor input for the [Quickstart](../docs/public/GETTING_STARTED.md). Its six fictitious TYPE names and two numeric matrices were authored for this example. The other configuration examples illustrate inputs you supply yourself. Full project admission requires your accepted Parser-B bundle and its source/identity receipt. This source selection includes no redistributable authenticated project fixture.
+The [shop affinities](shop-affinities.json) are a runnable fixed-K constructor input for the [Quickstart](../docs/quickstart.md). Its six fictitious TYPE names and two numeric matrices were authored for this example. The other configuration examples illustrate inputs you supply yourself. Full project admission requires your accepted Parser-B bundle and its source/identity receipt. This source selection includes no redistributable authenticated project fixture.
 
 ## Prepared input directory
 

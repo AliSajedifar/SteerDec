@@ -1,13 +1,13 @@
 # Installation, assets, and configuration
 
-[Overview](../../README.md) · [First checks](GETTING_STARTED.md) · [Workflows](USAGE.md) · [Troubleshooting](TROUBLESHOOTING.md)
+[Overview](../README.md) · [First checks](quickstart.md) · [Workflows](workflows.md) · [Troubleshooting](troubleshooting.md)
 
 ## Environment by operation
 
 | Operation | Required environment |
 |---|---|
 | Read docs; `list`, `inspect`, `check-assets`, source export | Python 3.11+ standard library; Windows or Linux file access |
-| Shop fixed-K constructor | Windows x64, PowerShell 7 and CPython 3.11 with the three numerical packages in the [Quickstart](GETTING_STARTED.md). No external producer files required. |
+| Shop fixed-K constructor | Windows x64, PowerShell 7 and CPython 3.11 with the three numerical packages in the [Quickstart](quickstart.md). No external producer files required. |
 | Maker, native optimization, intent, scientific data admission/readers | The project's pinned Linux x86-64 Colab environment with NVIDIA L4 for live work; direct host dependencies below; exact component assets |
 | Raw Java preparation/composite | Additionally a clean declared Java/Maven checkout, the exact Parser-B kit, JDK 21.0.12+8 and Maven 3.9.16 matching that kit |
 
@@ -21,7 +21,7 @@ In a task-owned Colab environment, install the documented direct requirements be
 python -m pip install -r config/requirements-runtime.txt
 ```
 
-The [requirements file](../../config/requirements-runtime.txt) contains NumPy 2.1.3, SciPy 1.16.3, scikit-learn 1.6.1, ijson 3.5.1, zstandard 0.25.0, and jsonschema 4.25.1. Maker explicitly checks the three numerical versions. ijson supports streamed source/evidence reads, zstandard the pinned runtime archive, and jsonschema structured partition/intent validation. The latter pins follow the retained intent setup; they do not replace older research environments that explicitly pin zstandard 0.23.0 or other dependencies.
+The [requirements file](../config/requirements-runtime.txt) contains NumPy 2.1.3, SciPy 1.16.3, scikit-learn 1.6.1, ijson 3.5.1, zstandard 0.25.0, and jsonschema 4.25.1. Maker explicitly checks the three numerical versions. ijson supports streamed source/evidence reads, zstandard the pinned runtime archive, and jsonschema structured partition/intent validation. The latter pins follow the retained intent setup; they do not replace older research environments that explicitly pin zstandard 0.23.0 or other dependencies.
 
 This is a direct dependency recipe, not a complete transitive lock of every dependency on every platform. Use a supported CPython version for those packages (3.11/3.12 for the documented environment), and record the actual environment before a scientific run. The official [SciPy 1.16.3](https://pypi.org/project/scipy/1.16.3/) and [jsonschema 4.25.1](https://pypi.org/project/jsonschema/4.25.1/) release pages provide their distributions; do not substitute latest versions for project pins.
 
@@ -37,21 +37,21 @@ Full producer verification covers 393 external placements. Three binary identiti
 | `vocabulary-only.gguf` | Zero-tensor vocabulary used for exact native token accounting; consumed with the pinned llama library | 5,934,656; `f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf` |
 | `ollama-transport-linux-amd64` | Project-qualified transport executable, used with the pinned upstream native payload | 48,656,200; `90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c` |
 
-The [placement list](../../config/external-assets.json) records every required filename, size, SHA-256 and role. It covers the registered component trees and the optional paper release. Ordinary Maker has 26 external placements. The paper guard has 28. The mapping supplies a source for each digest and the installer uses the declared destinations.
+The [placement list](../config/external-assets.json) records every required filename, size, SHA-256 and role. It covers the registered component trees and the optional paper release. Ordinary Maker has 26 external placements. The paper guard has 28. The mapping supplies a source for each digest and the installer uses the declared destinations.
 
 ### Acquisition and build provenance
 
 The exact three files must presently be supplied from a legitimately held, authenticated project asset bundle. This candidate provides no established public host for those exact project artifacts. Ask the maintainer for a permitted supply route and its identity receipt before allocating a scientific runtime.
 
 - **Converter:** the retained build recipe uses the upstream [llama.cpp b10760](https://github.com/ggml-org/llama.cpp/releases/tag/b10760) JSON-schema-to-grammar source, a small project entry, three unchanged common utility functions, and Zig C++17 `-O2 -target x86_64-linux-musl -static`. Historical scripts have workstation/tool-layout assumptions; they are provenance, not a portable command guaranteed to reproduce the required hash.
-- **Vocabulary:** the retained preparation reads metadata from the pinned Qwen Ollama blob and serializes a zero-tensor GGUF. Calibration files and [BINDING.json](../../components/ordinary/release/code/tokenizer/BINDING.json) bind vocabulary, template, native ABI, and known token sequences. A freshly generated vocabulary is acceptable only if it has the exact declared bytes and passes the existing checks; no substitute token counter is supported.
-- **Transport:** [RUNTIME.json](../../components/ordinary/release/code/transport_phase/RUNTIME.json) records Ollama commit `b79067b0db7417f20108363bc22adb97f35c966a`, Go 1.26.0, CGO enabled, PIE, and Zig targeting glibc 2.28. The patch raises a bounded internal SSE line limit and detects missing terminal events. A stock Ollama executable is not this artifact. The source patch hash and compiler hash are recorded, but a complete verified public rebuild kit is not included.
+- **Vocabulary:** the retained preparation reads metadata from the pinned Qwen Ollama blob and serializes a zero-tensor GGUF. Calibration files and [BINDING.json](../components/ordinary/release/code/tokenizer/BINDING.json) bind vocabulary, template, native ABI, and known token sequences. A freshly generated vocabulary is acceptable only if it has the exact declared bytes and passes the existing checks; no substitute token counter is supported.
+- **Transport:** [RUNTIME.json](../components/ordinary/release/code/transport_phase/RUNTIME.json) records Ollama commit `b79067b0db7417f20108363bc22adb97f35c966a`, Go 1.26.0, CGO enabled, PIE, and Zig targeting glibc 2.28. The patch raises a bounded internal SSE line limit and detects missing terminal events. A stock Ollama executable is not this artifact. The source patch hash and compiler hash are recorded, but a complete verified public rebuild kit is not included.
 
-Those build descriptions do not grant redistribution rights or assert reproducible binary builds. Keep authoritative upstream notices with separately obtained assets. See [licensing](LICENSING.md).
+Those build descriptions do not grant redistribution rights or assert reproducible binary builds. Keep authoritative upstream notices with separately obtained assets. See [licensing](licensing.md).
 
 ### Install and verify supplied files
 
-Copy [asset-map.example.json](../../examples/asset-map.example.json) outside the source tree. Set the three binary paths and add a SHA-256-to-local-path entry for each additional withheld file supplied by the maintainer. A full installation uses the 27 distinct hashes in the placement list. Without access to those original files, full producer verification remains blocked. For a full installation, run the following commands.
+Copy [asset-map.example.json](../examples/asset-map.example.json) outside the source tree. Set the three binary paths and add a SHA-256-to-local-path entry for each additional withheld file supplied by the maintainer. A full installation uses the 27 distinct hashes in the placement list. Without access to those original files, full producer verification remains blocked. For a full installation, run the following commands.
 
 ```sh
 python -B tools/install_assets.py --mapping /content/local-asset-map.json --require-complete
@@ -78,11 +78,11 @@ The provider also sets its installed transport copy executable. If a shared-libr
 
 ## Model and runtime provisioning
 
-The distributed package credits copied evaluator, Adapter and calibration material in the [third-party notices](../../THIRD_PARTY_NOTICES.md).
+The distributed package credits copied evaluator, Adapter and calibration material in the [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-The original provider uses the official [Ollama 0.33.3 release](https://github.com/ollama/ollama/releases/tag/v0.33.3), whose archive locator and SHA-256 are fixed in [PROFILE.json](../../components/ordinary/release/code/v5_assets/PROFILE.json). It installs that archive in the explicit `--cache`, uses its sibling libraries with the qualified transport, and acquires the exact model manifest/layers from the Ollama registry. It does not require a separately running global Ollama service.
+The original provider uses the official [Ollama 0.33.3 release](https://github.com/ollama/ollama/releases/tag/v0.33.3), whose archive locator and SHA-256 are fixed in [PROFILE.json](../components/ordinary/release/code/v5_assets/PROFILE.json). It installs that archive in the explicit `--cache`, uses its sibling libraries with the qualified transport, and acquires the exact model manifest/layers from the Ollama registry. It does not require a separately running global Ollama service.
 
-The model is Qwen2.5:14b Q4_K_M. [MODEL_LOCK.json](../../components/ordinary/release/code/b6_q25_rc1/MODEL_LOCK.json) binds the 8,988,110,688-byte weight blob (`2049f567…f9a54`), manifest (`7cdf5a01…b22f6`), and template. The complete identities, not the tag alone, are authoritative. No training or fine-tuning is part of this workflow.
+The model is Qwen2.5:14b Q4_K_M. [MODEL_LOCK.json](../components/ordinary/release/code/b6_q25_rc1/MODEL_LOCK.json) binds the 8,988,110,688-byte weight blob (`2049f567…f9a54`), manifest (`7cdf5a01…b22f6`), and template. The complete identities, not the tag alone, are authoritative. No training or fine-tuning is part of this workflow.
 
 `--cache` is a task-owned provider cache. Its `models/` holds the authenticated manifest and blobs; `ollama-0.33.3.tar.zst` and the extracted runtime live beside it. Allow space for the approximately 9 GB weight plus the runtime archive/extraction, temporary downloads, and retained run evidence. Provisioning validates full L4 placement, context 32768, f16 KV cache, one loaded model and sequential requests. Runtime setup can download large files and load the model; it is not a documentation check. A changed upstream tag fails the exact-manifest check rather than selecting a newer model.
 
@@ -90,15 +90,15 @@ Use the selected component's supplied `code` directory as `--provider-data` for 
 
 ## Accepted input and the separate raw kit
 
-Prepared input must retain the exact directory member set, `manifest.json`, unassigned `veriarch-input.json`, descriptor roles, source capsules, and data-only consumer. Obtain it from an authorized source preparation or the maintainer with its own identity receipt. No redistributable authenticated sample is supplied in this candidate. [Input anatomy](../../examples/INPUT_ANATOMY.md) is illustrative documentation only.
+Prepared input must retain the exact directory member set, `manifest.json`, unassigned `veriarch-input.json`, descriptor roles, source capsules, and data-only consumer. Obtain it from an authorized source preparation or the maintainer with its own identity receipt. No redistributable authenticated sample is supplied in this candidate. [Input anatomy](../examples/input-format.md) is illustrative documentation only.
 
-Raw intake additionally requires the **853-member** kit in [raw-intake-assets.json](../../config/raw-intake-assets.json), with original `ASSET_MANIFEST.json` SHA-256 `e7aa1560c739965f0e24820a93605588495ccde903544aed0774587821d641c5`. It includes parser/adapter/contracts/renderer/provider metadata and the `p5` release view. The ordinary launcher authenticates that manifest, and intake verifies its members and selected release. The adapter reads the authenticated kit in place. The separately verified SteerDec release supplies the current Maker code. Never regenerate the old manifest to excuse a mismatch.
+Raw intake additionally requires the **853-member** kit in [raw-intake-assets.json](../config/raw-intake-assets.json), with original `ASSET_MANIFEST.json` SHA-256 `e7aa1560c739965f0e24820a93605588495ccde903544aed0774587821d641c5`. It includes parser/adapter/contracts/renderer/provider metadata and the `p5` release view. The ordinary launcher authenticates that manifest, and intake verifies its members and selected release. The adapter reads the authenticated kit in place. The separately verified SteerDec release supplies the current Maker code. Never regenerate the old manifest to excuse a mismatch.
 
-The exact assembled kit is owner-supplied. The published Parser and Adapter have component licenses. An equivalent public delivery of all 853 authenticated kit members has not been established. Supply the complete kit in its documented layout. It also pins JDK 21.0.12+8 and Maven 3.9.16, including the Maven distribution archive. A generic JDK/Maven installation or arbitrary parser JAR does not satisfy that contract. Supply paths through the explicit raw command in [workflows](USAGE.md#raw-java-input).
+The exact assembled kit is owner-supplied. The published Parser and Adapter have component licenses. An equivalent public delivery of all 853 authenticated kit members has not been established. Supply the complete kit in its documented layout. It also pins JDK 21.0.12+8 and Maven 3.9.16, including the Maven distribution archive. A generic JDK/Maven installation or arbitrary parser JAR does not satisfy that contract. Supply paths through the explicit raw command in [workflows](workflows.md#raw-java-input).
 
 ## Configuration and fresh output paths
 
-Use [first-run.env.example](../../examples/first-run.env.example) to define source root, accepted descriptor, provider cache, and a new run root. It contains no credentials or private IDs. Source/output/cache directories serve different roles. Preserve the accepted input as immutable and choose a run directory outside the source extraction. Individual producer output directories must not exist beforehand; creating the enclosing run directory is sufficient.
+Use [first-run.env.example](../examples/first-run.env.example) to define source root, accepted descriptor, provider cache, and a new run root. It contains no credentials or private IDs. Source/output/cache directories serve different roles. Preserve the accepted input as immutable and choose a run directory outside the source extraction. Individual producer output directories must not exist beforehand; creating the enclosing run directory is sufficient.
 
 The scientific Bash recipes assume one shell with those variables loaded. In Colab, use a `%%bash` cell and source the edited environment file in every new cell, or keep the steps in one cell. `!export` in one notebook shell does not configure later shells. Do not use or alter another task's runtime.
 
