@@ -1,0 +1,9 @@
+{
+  "cache_lifetime": "One assessment only; no reuse across parent/resume",
+  "files": {
+    "weighted_assessment_p1.py": "e11307ae9d394898b4df4e5961c17828dd84a511cfb323167e35f1aee85e1370",
+    "weighted_episode_protocol.py": "e1dcc8c9ac731a2ef5689d4f7eed3820968eab23023413d55d2ce843bf21e27c"
+  },
+  "implementation": "STEERDEC_PERFORMANCE_P1_EXACT_HOST_V1",
+  "semantics": "Unchanged weighted reference contract and confirmation; separate authenticated candidate implementation"
+}

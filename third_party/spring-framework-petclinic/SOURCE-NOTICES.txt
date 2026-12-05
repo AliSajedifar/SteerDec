@@ -1,0 +1,162 @@
+Spring Framework PetClinic source excerpts
+
+Origin: https://github.com/spring-petclinic/spring-framework-petclinic/tree/cd43fc08e272b778e1196d0754ab86d1d42f1d5a
+Upstream license: https://github.com/spring-petclinic/spring-framework-petclinic/blob/cd43fc08e272b778e1196d0754ab86d1d42f1d5a/LICENSE.txt
+
+The two pinned tokenizer calibration requests each reproduce excerpts from
+the 43 Java files listed below. Each excerpt is selected from its original
+file and embedded in a generated JSON request. Each group reproduces its
+original source header, followed by the source paths and original author
+credits. The full Apache License 2.0 is in the archive root LICENSE.
+
+/*
+ * Copyright 2002-2015 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+src/main/java/org/springframework/samples/petclinic/repository/jdbc/JdbcPetVisitExtractor.java
+src/main/java/org/springframework/samples/petclinic/repository/jdbc/JdbcVisitRowMapper.java
+
+/*
+ * Copyright 2002-2016 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+src/main/java/org/springframework/samples/petclinic/PetclinicInitializer.java
+  Antoine Rey
+
+/*
+ * Copyright 2002-2022 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java
+  Juergen Hoeller; Ken Krebs
+src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java
+  Juergen Hoeller; Ken Krebs
+src/main/java/org/springframework/samples/petclinic/model/Owner.java
+  Juergen Hoeller; Ken Krebs; Michael Isvy; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/model/Person.java
+  Ken Krebs
+src/main/java/org/springframework/samples/petclinic/model/Pet.java
+  Juergen Hoeller; Ken Krebs; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/model/PetType.java
+  Juergen Hoeller
+src/main/java/org/springframework/samples/petclinic/model/Specialty.java
+  Juergen Hoeller
+src/main/java/org/springframework/samples/petclinic/model/Vet.java
+  Arjen Poutsma; Juergen Hoeller; Ken Krebs; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/model/Vets.java
+  Arjen Poutsma
+src/main/java/org/springframework/samples/petclinic/model/Visit.java
+  Ken Krebs
+src/main/java/org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.java
+  Antoine Rey; Juergen Hoeller; Ken Krebs; Mark Fisher; Rob Harrop; Sam Brannen; Thomas Risberg
+src/main/java/org/springframework/samples/petclinic/repository/jdbc/JdbcPet.java
+  Juergen Hoeller
+src/main/java/org/springframework/samples/petclinic/repository/jdbc/JdbcPetRepositoryImpl.java
+  Antoine Rey; Juergen Hoeller; Ken Krebs; Mark Fisher; Rob Harrop; Sam Brannen; Thomas Risberg
+src/main/java/org/springframework/samples/petclinic/repository/jdbc/JdbcPetRowMapper.java
+src/main/java/org/springframework/samples/petclinic/repository/jdbc/JdbcVetRepositoryImpl.java
+  Antoine Rey; Juergen Hoeller; Ken Krebs; Mark Fisher; Michael Isvy; Rob Harrop; Sam Brannen; Thomas Risberg
+src/main/java/org/springframework/samples/petclinic/repository/jdbc/JdbcVisitRepositoryImpl.java
+  Juergen Hoeller; Ken Krebs; Mark Fisher; Michael Isvy; Rob Harrop; Sam Brannen; Thomas Risberg
+src/main/java/org/springframework/samples/petclinic/repository/jpa/JpaOwnerRepositoryImpl.java
+  Michael Isvy; Mike Keith; Rod Johnson; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/repository/jpa/JpaPetRepositoryImpl.java
+  Michael Isvy; Mike Keith; Rod Johnson; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/repository/jpa/JpaVetRepositoryImpl.java
+  Michael Isvy; Mike Keith; Rod Johnson; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/repository/jpa/JpaVisitRepositoryImpl.java
+  Michael Isvy; Mike Keith; Rod Johnson; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/repository/OwnerRepository.java
+  Juergen Hoeller; Ken Krebs; Michael Isvy; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/repository/PetRepository.java
+  Juergen Hoeller; Ken Krebs; Michael Isvy; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/repository/springdatajpa/SpringDataOwnerRepository.java
+  Michael Isvy
+src/main/java/org/springframework/samples/petclinic/repository/springdatajpa/SpringDataPetRepository.java
+  Michael Isvy
+src/main/java/org/springframework/samples/petclinic/repository/springdatajpa/SpringDataVetRepository.java
+  Michael Isvy
+src/main/java/org/springframework/samples/petclinic/repository/springdatajpa/SpringDataVisitRepository.java
+  Michael Isvy
+src/main/java/org/springframework/samples/petclinic/repository/VetRepository.java
+  Juergen Hoeller; Ken Krebs; Michael Isvy; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/repository/VisitRepository.java
+  Juergen Hoeller; Ken Krebs; Michael Isvy; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/service/ClinicService.java
+  Michael Isvy
+src/main/java/org/springframework/samples/petclinic/service/ClinicServiceImpl.java
+  Michael Isvy
+src/main/java/org/springframework/samples/petclinic/util/CallMonitoringAspect.java
+  Juergen Hoeller; Michael Isvy; Rob Harrop
+src/main/java/org/springframework/samples/petclinic/util/EntityUtils.java
+  Juergen Hoeller; Sam Brannen
+src/main/java/org/springframework/samples/petclinic/web/CrashController.java
+  Michael Isvy
+src/main/java/org/springframework/samples/petclinic/web/OwnerController.java
+  Arjen Poutsma; Juergen Hoeller; Ken Krebs; Michael Isvy
+src/main/java/org/springframework/samples/petclinic/web/PetController.java
+  Arjen Poutsma; Juergen Hoeller; Ken Krebs
+src/main/java/org/springframework/samples/petclinic/web/PetTypeFormatter.java
+  Juergen Hoeller; Mark Fisher; Michael Isvy
+src/main/java/org/springframework/samples/petclinic/web/PetValidator.java
+  Juergen Hoeller; Ken Krebs
+src/main/java/org/springframework/samples/petclinic/web/VetController.java
+  Arjen Poutsma; Juergen Hoeller; Ken Krebs; Mark Fisher
+src/main/java/org/springframework/samples/petclinic/web/VisitController.java
+  Arjen Poutsma; Juergen Hoeller; Ken Krebs; Michael Isvy
+
+/*
+ * Copyright 2008-2014 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+src/main/java/org/springframework/samples/petclinic/repository/jdbc/OneToManyResultSetExtractor.java
+  Keith Donald; Oliver Gierke; Thomas Risberg
+

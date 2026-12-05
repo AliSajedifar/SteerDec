@@ -1,0 +1,25 @@
+{
+  "files": {
+    "exact_owned_cache.py": "23b113a166e4749631a052404c1dcfb388fae3747349bf8cf7c8afb644743587",
+    "medium_capacity.py": "48bd4eaf07944e5c61923b39b13bc657d0af16b8c1deb0bd9a5554c80cc1dc46",
+    "negative_focus.py": "a24a6126f8b3ecbeca1486be5642c95d625eb980f7cfc2e9254c4cf74cd5a4fd",
+    "user_intent.py": "ea8abfb8ca2cd271338c1f67455bc8d921377bae0c09e5901bd89bdd123b68c8",
+    "verifier_refinement.py": "2b81f01f33b08bb0b4830dc92a72bd5ece435ea43e27f7b11413977c387af4ac",
+    "vgr_assessment.py": "a81a606c1591911f07ce07fc58c7558b8e4a0ab6bcf2a958baaa8ff58de9efaa",
+    "weighted_assessment_p1.py": "e11307ae9d394898b4df4e5961c17828dd84a511cfb323167e35f1aee85e1370",
+    "weighted_assessment_p3.py": "dbc6d3c89307bb57cef9859ec3cbf514ab992d56dda83869a20776347f3d076c",
+    "weighted_episode_protocol.py": "b331920301fa47f6d936f41dc637ffc555fafcf8b94a6c2b36344c43d1c71f7d"
+  },
+  "implementation": "STEERDEC_PERFORMANCE_P3_EXACT_HOST_V1",
+  "parent_P4_freeze_sha256": "8dbf9895492ecea6c4abcb517ed9e74836678530b589a31f18af0755a5dae8e7",
+  "parent_release_sha256": "8efd3f3b880468915509b9117f97517a4c939c772f2819f1e7eeee269ea334c7",
+  "parent_request_contract_freeze_sha256": "9a2f023b33687fb3359f691faf71a4ad0e3f31cb3c954ee2fcdf75a4771fd470",
+  "request_contract_revision": "steerdec-default-request-direct-v1",
+  "request_preparation_revision": "STEERDEC_P5_METADATA_AND_VALIDATION_V1",
+  "retained_components": [
+    "B",
+    "C"
+  ],
+  "semantic_reference": "unchanged weighted_representation / weighted_pilot; P1 full independent recount",
+  "user_intent_successor": "V1.2 revision-scoped service allocation only; assignment-rule semantics and native science unchanged"
+}

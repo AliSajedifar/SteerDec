@@ -1,0 +1,439 @@
+{
+  "schema": "steerdec-components-v1",
+  "default_scientific_lineage": "ordinary-ed0f1c74",
+  "qualification": "All newly packaged execution boundaries are unexecuted. Preserved original producers remain the authority for frozen results.",
+  "components": {
+    "ordinary": {
+      "root": "components/ordinary/release",
+      "purpose": "Default ordinary Maker/native source lineage; raw-source composite.",
+      "source_lineage": "_optimizer_request_contract_fix_20261102/release",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "intake"
+      ],
+      "compatible_reader": "ordinary distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/ordinary/release/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "ed0f1c741a206acf902634c5dc95645798f01028c8ca46f94d56d7c02a076cc9",
+      "upstream_manifest_sha256": "0d317858e51b64e23a673f0f533ceefbaf1c9fea89e1c9e58036980b76fbac49"
+    },
+    "ordinary_small_n": {
+      "root": "components/ordinary_small_n/release",
+      "purpose": "Explicit small-N ordinary alternative.",
+      "source_lineage": "_ordinary_native_applicability_20261106/release",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "intake"
+      ],
+      "compatible_reader": "ordinary_small_n distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/ordinary_small_n/release/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "f0c2ef3206789c65cc380746c134ad5fa8df414864ef32a82e64dbc6279b3126",
+      "upstream_manifest_sha256": "27a4b54df0189731d6f90e6df52d1cbd471f626cd714246ff74c752f01fcbe3b"
+    },
+    "packed": {
+      "root": "components/packed/release/standard",
+      "purpose": "Accepted packed native source route.",
+      "source_lineage": "_optimizer_startup_host_20261104/release/standard",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition",
+        "packed_rollback"
+      ],
+      "compatible_reader": "packed distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/packed/release/standard/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "143acd4252a9a421e0638ab375ea9398f3af649c42a67952248ebb463be31727",
+      "upstream_manifest_sha256": "269ee98aea5b5917d11cbcfeaadf5fec58cbc61096851d9ba2160a890d6559a3"
+    },
+    "packed_rollback": {
+      "root": "components/packed_rollback/release/standard",
+      "purpose": "Packed route rollback producer.",
+      "source_lineage": "_optimizer_standard_pair_20261104/release/standard",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition"
+      ],
+      "compatible_reader": "packed_rollback distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/packed_rollback/release/standard/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "4d216bc3d01a7eb216bd4fed49a35eef229891d46408c18a6f202e782031f0b9",
+      "upstream_manifest_sha256": "8006e5a0ec69e948c5752e040d025266ec387a7fb0ffa220f8fef23c63597f65"
+    },
+    "prepared_reader": {
+      "root": "components/prepared_reader/release/standard",
+      "purpose": "Prepared predecessor producer and compatible reader.",
+      "source_lineage": "_optimizer_setup_summary_20261106/release/standard",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition"
+      ],
+      "compatible_reader": "prepared_reader distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/prepared_reader/release/standard/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "8012ba7098e45e1bbdf5f450262005d1867010483c4c693c4299c7f3e1bd0c51",
+      "upstream_manifest_sha256": "cc5c4235a7a1135b1af1f6586f5b5b874d79af1e9f86595e17579605401b121c"
+    },
+    "targeted_repairs": {
+      "root": "components/targeted_repairs/release/standard",
+      "purpose": "Opt-in nullable-name, usage and source-exposure repairs; not a default promotion.",
+      "source_lineage": "_whole_model_review_fixes_20261108/release/standard",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition"
+      ],
+      "compatible_reader": "targeted_repairs distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/targeted_repairs/release/standard/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "e3c7e73faa4f108eb27b2d9f88f1b844aa072f59a645965ee9f0296a5537d95b",
+      "upstream_manifest_sha256": "68dcf3ab4d159f9d4279e3cb8b67f245a5e3d8e9ff4de08824ac9a3082e6bf74"
+    },
+    "reporting": {
+      "root": "components/reporting/release",
+      "purpose": "Current completion, intent continuation and observation reporting facade.",
+      "source_lineage": "_report_observation_completeness_20261106/release",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition",
+        "intent_v11",
+        "intent_v12",
+        "ordinary",
+        "previous_production",
+        "pre_maker_v1",
+        "pre_maker_v11",
+        "intake"
+      ],
+      "compatible_reader": "reporting distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/reporting/release/metadata/FEATURE_IDENTITIES.json",
+      "manifest_sha256": "7ff846f71b1d8c1070fbeb25477aa8ae15fc04a210962e7f98444652e6057375",
+      "upstream_manifest_sha256": "1bf0b9e6c1990388373a249f24f0e1b1c1d4a1e2edb17a0ea8b6024028d7107d"
+    },
+    "reporting_legacy": {
+      "root": "components/reporting_legacy/release",
+      "purpose": "Prior completion facade for compatible producer reads.",
+      "source_lineage": "_integration_reporting_20261103/release",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition",
+        "intent_v11",
+        "intent_v12",
+        "ordinary",
+        "previous_production",
+        "pre_maker_v1",
+        "pre_maker_v11",
+        "intake"
+      ],
+      "compatible_reader": "reporting_legacy distribution producer only; original frozen reader for historical evidence"
+    },
+    "standard_partition": {
+      "root": "components/standard_partition/release",
+      "purpose": "Standard external partitions, import/export, admission and explicit native continuation.",
+      "source_lineage": "_standard_partition_input_20261103/release",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "intent_v11",
+        "intent_v12"
+      ],
+      "compatible_reader": "standard_partition distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/standard_partition/release/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "4c102112a7cc93e9645856ff768a74be80d27d062a526c492ec290f2a45f873f",
+      "upstream_manifest_sha256": "f6052a881f5870e3488e7c6a112c4b7948225c33e95f3b5e4737b37243a8a3a5"
+    },
+    "intent_v11": {
+      "root": "components/intent_v11/release",
+      "purpose": "Post-Maker intent V1.1 producer/reader.",
+      "source_lineage": "_user_intent_v1_1_20261102/release",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [],
+      "compatible_reader": "intent_v11 distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/intent_v11/release/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "e165366a5032ee08ee05ae1f57800a01283cd4b46a8604564257b5e2e2f2269c",
+      "upstream_manifest_sha256": "21dc0c1d834885036e7f1e6c158862517a2484337942520aa8d4b9451cf7d191"
+    },
+    "intent_v12": {
+      "root": "components/intent_v12/release",
+      "purpose": "Post-Maker intent V1.2 and explicit continuation.",
+      "source_lineage": "_user_intent_v1_2_20261103/release",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "intent_v11"
+      ],
+      "compatible_reader": "intent_v12 distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/intent_v12/release/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "6c92433f56b5f040012f5f9362c3fa98b809b00a1e2211f8fc56478c27c44ed7",
+      "upstream_manifest_sha256": "6770e6525f69f0f4b1ca154b2902cd1c1c364d57725860ef5a30c6a119ddffef"
+    },
+    "pre_maker_v1": {
+      "root": "components/pre_maker_v1/release",
+      "purpose": "Original pre-Maker intent feature and historical receipt reader.",
+      "source_lineage": "_pre_maker_intent_v1_20261103/release",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition",
+        "maker_bootstrap"
+      ],
+      "compatible_reader": "pre_maker_v1 distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/pre_maker_v1/release/metadata/FEATURE_IDENTITIES.json",
+      "manifest_sha256": "4137cb73a9f1ef13507292f069641d6774e142a5161cd0a1f7da604763c123a7",
+      "upstream_manifest_sha256": "ed6c3f96dbb908e2411c8d539fb5a681e08481b6f8038362ee2ee7aae5c41407"
+    },
+    "pre_maker_v11": {
+      "root": "components/pre_maker_v11/release",
+      "purpose": "Corrected pre-Maker intent with ordinary empty-intent delegation.",
+      "source_lineage": "_pre_maker_intent_v1_1_20261103/release",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition",
+        "pre_maker_v1",
+        "maker_bootstrap"
+      ],
+      "compatible_reader": "pre_maker_v11 distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/pre_maker_v11/release/metadata/FEATURE_IDENTITIES.json",
+      "manifest_sha256": "c8168cd3483521fa57c672406259f9f160b8fbf48db3f2e3e15a2a8632066731",
+      "upstream_manifest_sha256": "a6c47672d887c2db4166684ff9ec4aaf7e08538222b272ca8e6b27d1519f350f"
+    },
+    "research_profile": {
+      "root": "components/research_profile/release/standard",
+      "purpose": "Optional historical research-profile producer.",
+      "source_lineage": "_optimizer_focus_budget_pilot_20261105/release/standard",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition"
+      ],
+      "compatible_reader": "research_profile distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/research_profile/release/standard/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "f676f3ffa3501fcc0d0910b5510ecc45b5ac047cfd29bcce6c5aaced8ef09ada",
+      "upstream_manifest_sha256": "629775341364bf1b5203e587a379b3acb36f7804094b762c4baf1629113a9311"
+    },
+    "exclusion_p3": {
+      "root": "components/exclusion_p3/release/standard",
+      "purpose": "Optional P3 exclusion derivative.",
+      "source_lineage": "_optimizer_refinement_exclusion_p3_20261106/release/standard",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition"
+      ],
+      "compatible_reader": "exclusion_p3 distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/exclusion_p3/release/standard/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "67a885a53b045325a1e97c7774143abba4aef045190ebbab761f2829e3a8ffdc",
+      "upstream_manifest_sha256": "81f8e87026d89a5fd114f9e9584ce60529adb8e5b4df4d80f938b3404d4f5102"
+    },
+    "exclusion": {
+      "root": "components/exclusion/release/standard",
+      "purpose": "Optional refinement-exclusion derivative.",
+      "source_lineage": "_optimizer_refinement_exclusion_20261106/release/standard",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition"
+      ],
+      "compatible_reader": "exclusion distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/exclusion/release/standard/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "8451a03c8e2db5fc6a27dbf6d6189f10a48ab30a7c897dfa32b5ecf8ba71af44",
+      "upstream_manifest_sha256": "6652eb27fa20d4f659146cbbde13bf1dfbffa4ad26d611ac664241d873e5efd6"
+    },
+    "focus_handles": {
+      "root": "components/focus_handles/release/standard",
+      "purpose": "Optional focus-handle derivative.",
+      "source_lineage": "_optimizer_focus_handles_20261105/release/standard",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "standard_partition"
+      ],
+      "compatible_reader": "focus_handles distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/focus_handles/release/standard/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "b03d716593e76b35502838c880e70db70d1618f933de2d54e45040c9eaab849a",
+      "upstream_manifest_sha256": "1745f0f1da75c62e07021a33132e8c6d71907c6072ff5ff2baaebb018c2f001f"
+    },
+    "previous_production": {
+      "root": "components/previous_production/next_run",
+      "purpose": "Earlier production reader bound by reporting.",
+      "source_lineage": "_performance_p5_20261101_041454/next_run",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [],
+      "compatible_reader": "previous_production distribution producer only; original frozen reader for historical evidence",
+      "manifest": "components/previous_production/next_run/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "e3ad5be64bae1c2d5571c6c482ff8ca7f8a5748c7e226990251f2e8d04e367ac",
+      "upstream_manifest_sha256": "04da478c02a99e788802ecafc92e8393c262b367ee77640e825e1d568a798886"
+    },
+    "intake": {
+      "root": "components/intake/release",
+      "purpose": "Raw Parser-B intake and completion bridge; external pinned asset kit required.",
+      "source_lineage": "_current_model_closeout_20261102/release",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [],
+      "compatible_reader": "intake distribution producer only; original frozen reader for historical evidence"
+    },
+    "maker_bootstrap": {
+      "root": "components/maker_bootstrap/deployment",
+      "purpose": "Bound Maker bootstrap source required by pre-Maker integrity contracts.",
+      "source_lineage": "_task65_local_20261030/deployment",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [],
+      "compatible_reader": "maker_bootstrap distribution producer only; original frozen reader for historical evidence"
+    }
+  },
+  "routes": {
+    "ordinary": {
+      "component": "ordinary",
+      "entry": "components/ordinary/release/implementation/single_input.py",
+      "purpose": "Default ordinary Maker/native source lineage; raw-source composite.",
+      "status": "DEFAULT_LINEAGE",
+      "arguments": []
+    },
+    "maker": {
+      "component": "ordinary",
+      "entry": "components/ordinary/release/code/baseline_maker_v1/run.py",
+      "purpose": "Prepared-input Maker: one service-count decision and one sealed partition from an accepted unassigned full-TYPE descriptor.",
+      "status": "EXPLICIT",
+      "arguments": [],
+      "module": "baseline_maker_v1.run"
+    },
+    "raw-intake": {
+      "component": "intake",
+      "entry": "components/intake/release/retained_intake_v1_3/intake.py",
+      "purpose": "Raw Parser-B intake and completion bridge; external pinned asset kit required.",
+      "status": "EXPLICIT",
+      "arguments": []
+    },
+    "small-n": {
+      "component": "ordinary_small_n",
+      "entry": "components/ordinary_small_n/release/implementation/single_input.py",
+      "purpose": "Explicit small-N ordinary alternative.",
+      "status": "EXPLICIT",
+      "arguments": []
+    },
+    "partition": {
+      "component": "standard_partition",
+      "entry": "components/standard_partition/release/implementation/optimizer_partition.py",
+      "purpose": "Standard external partitions, import/export, admission and explicit native continuation.",
+      "status": "EXPLICIT",
+      "arguments": []
+    },
+    "pre-maker": {
+      "component": "pre_maker_v11",
+      "entry": "components/pre_maker_v11/release/implementation/pre_maker_intent.py",
+      "purpose": "Corrected pre-Maker intent with ordinary empty-intent delegation.",
+      "status": "EXPLICIT",
+      "arguments": []
+    },
+    "intent": {
+      "component": "intent_v12",
+      "entry": "components/intent_v12/release/implementation/user_intent_adapter.py",
+      "purpose": "Post-Maker intent V1.2 and explicit continuation.",
+      "status": "EXPLICIT",
+      "arguments": []
+    },
+    "report": {
+      "component": "reporting",
+      "entry": "components/reporting/release/steerdec_complete.py",
+      "purpose": "Current completion, intent continuation and observation reporting facade.",
+      "status": "EXPLICIT",
+      "arguments": []
+    },
+    "legacy-report": {
+      "component": "reporting_legacy",
+      "entry": "components/reporting_legacy/release/steerdec_complete.py",
+      "purpose": "Prior completion facade for compatible producer reads.",
+      "status": "EXPLICIT",
+      "arguments": []
+    },
+    "packed": {
+      "component": "packed",
+      "entry": "components/packed/release/standard/implementation/optimizer_source.py",
+      "purpose": "Accepted packed native source route.",
+      "status": "EXPLICIT",
+      "arguments": [
+        "--source-policy",
+        "packed",
+        "--route",
+        "optimizer_partition",
+        "--"
+      ]
+    },
+    "packed-rollback": {
+      "component": "packed_rollback",
+      "entry": "components/packed_rollback/release/standard/implementation/optimizer_source.py",
+      "purpose": "Packed route rollback producer.",
+      "status": "EXPLICIT",
+      "arguments": [
+        "--source-policy",
+        "packed",
+        "--route",
+        "optimizer_partition",
+        "--"
+      ]
+    },
+    "prepared-reader": {
+      "component": "prepared_reader",
+      "entry": "components/prepared_reader/release/standard/implementation/optimizer_source.py",
+      "purpose": "Prepared predecessor producer and compatible reader.",
+      "status": "EXPLICIT",
+      "arguments": [
+        "--source-policy",
+        "packed",
+        "--route",
+        "optimizer_partition",
+        "--"
+      ]
+    },
+    "repairs": {
+      "component": "targeted_repairs",
+      "entry": "components/targeted_repairs/release/standard/implementation/optimizer_source.py",
+      "purpose": "Opt-in nullable-name, usage and source-exposure repairs; not a default promotion.",
+      "status": "EXPLICIT",
+      "arguments": [
+        "--source-policy",
+        "packed",
+        "--route",
+        "optimizer_partition",
+        "--"
+      ]
+    },
+    "research-profile": {
+      "component": "research_profile",
+      "entry": "components/research_profile/release/standard/implementation/optimizer_source.py",
+      "purpose": "Optional historical research-profile producer.",
+      "status": "EXPLICIT",
+      "arguments": [
+        "--source-policy",
+        "packed",
+        "--route",
+        "optimizer_partition",
+        "--"
+      ]
+    },
+    "focus-handles": {
+      "component": "focus_handles",
+      "entry": "components/focus_handles/release/standard/implementation/optimizer_source.py",
+      "purpose": "Optional focus-handle derivative.",
+      "status": "EXPLICIT",
+      "arguments": [
+        "--source-policy",
+        "packed",
+        "--route",
+        "optimizer_partition",
+        "--"
+      ]
+    },
+    "exclusion": {
+      "component": "exclusion",
+      "entry": "components/exclusion/release/standard/implementation/optimizer_source.py",
+      "purpose": "Optional refinement-exclusion derivative.",
+      "status": "EXPLICIT",
+      "arguments": [
+        "--source-policy",
+        "packed",
+        "--route",
+        "optimizer_partition",
+        "--"
+      ]
+    },
+    "exclusion-p3": {
+      "component": "exclusion_p3",
+      "entry": "components/exclusion_p3/release/standard/implementation/optimizer_source.py",
+      "purpose": "Optional P3 exclusion derivative.",
+      "status": "EXPLICIT",
+      "arguments": [
+        "--source-policy",
+        "packed",
+        "--route",
+        "optimizer_partition",
+        "--"
+      ]
+    }
+  }
+}

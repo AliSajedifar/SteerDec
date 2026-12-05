@@ -1,0 +1,15 @@
+{
+  "version": "STEERDEC_PRE_MAKER_INTENT_V1_1",
+  "default_enabled": false,
+  "files": {
+    "implementation/pre_maker_construct.py": "be3f2ce97e62cb69c791fb8c6237762de8eaaa18b9fe72310f66766823ed663a",
+    "implementation/pre_maker_intent.py": "5f0fff89a068622a440734f6b5abf860dbd7b757d433371afdafef7777741665",
+    "implementation/pre_maker_recovery.py": "c7776090e44976350089b7311ebe4c5d789ee84f50af182a684d534929bbd328",
+    "implementation/pre_maker_runtime.py": "1ee1399ad691618657e68fa5021bce4e2ddf6eb459fa4a2bcc2a1f09421bfb7a",
+    "implementation/pre_maker_spec.py": "787255d70d5a5a1f16eecff5b749ccc86c291c78d1e5608ce3bcbbe78907eae3",
+    "implementation/pre_maker_translate.py": "18d5392861f563e38136794d33bfead8780c2ab3fb87b7345d005215a2056ee5",
+    "implementation/qualify_pre_maker_v11.py": "03039825e798dab54f68d0951f19bc717e7af743072657b29544121234802898",
+    "implementation/smoke_pre_maker.py": "bc81ee7331a21068dfe1d0331487d6f880de8f16b4670dfdd19ff2bbc7b3f823",
+    "metadata/PINS.json": "8ceb320b24f299e58009b13ac9099ae3b6885a0832a13c58bac1ecc0420075b2"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": "STEERDEC_PRE_MAKER_INTENT_V1",
+  "default_enabled": false,
+  "files": {
+    "implementation/pre_maker_construct.py": "cfd1863671cd180a8cdac5bb84b1dbdb21f4af6fb86b83bf7560c6440908049e",
+    "implementation/pre_maker_intent.py": "f77b5ef52a0c43190239f9beef30a5c9ccf597140b37b9324ad7697a57b2d4b5",
+    "implementation/pre_maker_runtime.py": "235b74ba45930aab6ffb1699bf805ede57d2b546f2ff374096ef707c98548313",
+    "implementation/pre_maker_spec.py": "9bf58b42bd34b1cdb527f38951dad2093b751a36576c7adfe60f358436eac988",
+    "implementation/pre_maker_translate.py": "d6859979cd928decd742fd1ed64b8e938c49318dfa007e7bb3c4ea65afe139be",
+    "implementation/qualify_pre_maker.py": "80dae7711599640a90b72d1475784bd8f6f988e2573e9928bb58248f44ab1c1b",
+    "implementation/smoke_pre_maker.py": "7bce807c53f7965dc28c06149c90031a47e0de44e36e6a00530a755aab18e496",
+    "metadata/PINS.json": "2f40c051a3d1f6d36ce09de39b7ad4fb2daee6eb6ddd4c8143773667c19e23c2"
+  }
+}

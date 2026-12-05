@@ -1,0 +1,33 @@
+{
+  "amendment": "A1: Update internal hashes of the already selected seed-aware medium_capacity.py and parent host-fixed user_intent.py. Python implementation bytes are unchanged.",
+  "experiment_derivative": "VA_MAIN_V1_A1_INTERNAL_SEED_BINDING_CORRECTION",
+  "files": {
+    "exact_owned_cache.py": "0c7404cb73588c2c4b432718c9e403ca9f377d7ffce6d3599dc57951463626a9",
+    "medium_capacity.py": "05c74799b6068ca49d0809fea8cf7e91931fcbd84306c72437498fb56d3fdb0a",
+    "negative_focus.py": "d4f7ca2dcc00cd6c535b77a7a4f735f828972bad0b438bacb2f92648343737ec",
+    "pilot_v2_protocol.py": "a76ac24a815d2b0f52bc965af0d0d893aeb68fd64ae59f75a52bb9cef7881cb8",
+    "search_profile.py": "705d1aac0a95ed536778353acfe2b67a90db10dd84117b1855451528d83502bf",
+    "user_intent.py": "04d04d506ee64db58c333b98cc59bf0cd784bb8f518d2484e46eb662e0f8b58a",
+    "v3_focus.py": "639ced4f8fabdecd5d89887369bf92c9fe236b925affb0b179593e04bd5f14dc",
+    "verifier_refinement.py": "329d90150032acd501aca89f28e9a3c909bfa1eece4dde939e96a141187ba8fe",
+    "vgr_assessment.py": "a81a606c1591911f07ce07fc58c7558b8e4a0ab6bcf2a958baaa8ff58de9efaa",
+    "weighted_assessment_p1.py": "d1f7d51782a697d5dc4bae9185cb38296576244d916d938ccea23d650e716b6b",
+    "weighted_assessment_p3.py": "7c2ede3d7bda8ff731d8519684a3830a129d02b48c7556bd15d88ea3f673544c",
+    "weighted_episode_protocol.py": "259a028fc215d05e8bb1d75b21aa941a6a6f6e8c45ae9c09e8751359d466690a",
+    "weighted_pilot.py": "d963ef99458996620ea4461fadbc561e4f7b1186aba6e27c1ffa5e964a38723c",
+    "weighted_representation.py": "1de4da12ed6b429319637d4a1e26630ba3ac905bc444972a4622745d7be5ed6d"
+  },
+  "implementation": "STEERDEC_PERFORMANCE_P3_EXACT_HOST_V1",
+  "parent_P4_freeze_sha256": "8dbf9895492ecea6c4abcb517ed9e74836678530b589a31f18af0755a5dae8e7",
+  "parent_release_sha256": "8efd3f3b880468915509b9117f97517a4c939c772f2819f1e7eeee269ea334c7",
+  "parent_request_contract_freeze_sha256": "9a2f023b33687fb3359f691faf71a4ad0e3f31cb3c954ee2fcdf75a4771fd470",
+  "request_contract_revision": "steerdec-default-request-direct-v1",
+  "request_preparation_revision": "STEERDEC_P5_METADATA_AND_VALIDATION_V1",
+  "retained_components": [
+    "B",
+    "C"
+  ],
+  "semantic_reference": "unchanged weighted_representation / weighted_pilot; P1 full independent recount",
+  "source_performance_revision": "optimizer-source-performance-v1",
+  "user_intent_successor": "V1.2 revision-scoped service allocation only; assignment-rule semantics and native science unchanged"
+}

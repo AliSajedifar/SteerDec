@@ -1,0 +1,15 @@
+{
+  "cache_lifetime": "One assessment only; no reuse across parent/resume",
+  "files": {
+    "pilot_v2_protocol.py": "a76ac24a815d2b0f52bc965af0d0d893aeb68fd64ae59f75a52bb9cef7881cb8",
+    "search_profile.py": "705d1aac0a95ed536778353acfe2b67a90db10dd84117b1855451528d83502bf",
+    "v3_focus.py": "639ced4f8fabdecd5d89887369bf92c9fe236b925affb0b179593e04bd5f14dc",
+    "weighted_assessment_p1.py": "d1f7d51782a697d5dc4bae9185cb38296576244d916d938ccea23d650e716b6b",
+    "weighted_episode_protocol.py": "259a028fc215d05e8bb1d75b21aa941a6a6f6e8c45ae9c09e8751359d466690a",
+    "weighted_pilot.py": "d963ef99458996620ea4461fadbc561e4f7b1186aba6e27c1ffa5e964a38723c",
+    "weighted_representation.py": "1de4da12ed6b429319637d4a1e26630ba3ac905bc444972a4622745d7be5ed6d"
+  },
+  "implementation": "STEERDEC_PERFORMANCE_P1_EXACT_HOST_V1",
+  "semantics": "Unchanged weighted reference contract and confirmation; separate authenticated candidate implementation",
+  "user_intent_successor": "Assignment rules enforced without changing enumeration, Q, rank or budgets"
+}

@@ -1,0 +1,72 @@
+{
+  "version": "steerdec-pre-maker-intent-v1",
+  "standard_release": "../../standard_partition/release",
+  "standard_manifest_sha256": "4c102112a7cc93e9645856ff768a74be80d27d062a526c492ec290f2a45f873f",
+  "method_config_sha256": "0270032f0853da7856be7cca4719ad298508184a5135f2cfc29daaad6916e0e6",
+  "restoration_receipt_sha256": "277fbcf8cf969d13a241b7e44930207df3756857f8d623c65b280d6b730d6c2e",
+  "production_pointer_sha256": "7837af8ccedcdb4eafd149415380b33160073b8f1255ec590dbeb65ace978fb0",
+  "frozen_member_count": 755,
+  "maker_sources": [
+    {
+      "path": "maker_bootstrap/deployment/bootstrap65.py",
+      "sha256": "a2e237db06d28c34bfa88fbc03c5320b4065f67536ca7bd1b49cd3e6ca5a86c0"
+    },
+    {
+      "path": "standard_partition/release/code/baseline_maker_v1/run.py",
+      "sha256": "3cd227504d73e72d617f79bd71e9aec17d28dcde7d84e9d5a04695a94f2c4c55"
+    },
+    {
+      "path": "standard_partition/release/code/baseline_maker_v1/build.py",
+      "sha256": "a528a83e4ececac3fb7a1302c85633c52ac2836e30327a88bc35e735206101f2"
+    },
+    {
+      "path": "standard_partition/release/code/baseline_maker_v1/handoff.py",
+      "sha256": "966c3ec518e50f7759378fc484460d732092fbdee195f74c67ac6e8b333f88d5"
+    },
+    {
+      "path": "standard_partition/release/code/global_k54/protocol.py",
+      "sha256": "e21c268baafa6b0ed7adcaee5a789e35c9d602a27b2bf55210cabd06fe7b49e0"
+    },
+    {
+      "path": "standard_partition/release/code/global_k54/affinity.py",
+      "sha256": "ea6cc77f01ec68741e0ec7e9993b753c027a7906aa4eb7264273ba1aaa80bd81"
+    },
+    {
+      "path": "standard_partition/release/code/global_k55/projection.py",
+      "sha256": "02452e9197f396c3eb2fe02191ae4021ab4615ce1088e86ee61d3abb8d0051b3"
+    },
+    {
+      "path": "standard_partition/release/code/global_k56/projection.py",
+      "sha256": "a0881377c83d1a9f6f929e5f065372139796c31b11b06172fd02dff9bb18385b"
+    },
+    {
+      "path": "standard_partition/release/code/global_k56/protocol.py",
+      "sha256": "68061c5969ff66fe1c724b9c53e2a27326b39828ef0be7973ee83038ddb843f5"
+    },
+    {
+      "path": "standard_partition/release/code/global_k57/features.py",
+      "sha256": "692e7a2d2d5106a9316135326dec9d662810518118606ce408a9c10e22fbae53"
+    },
+    {
+      "path": "standard_partition/release/code/global_k58/run.py",
+      "sha256": "5124c653a7be2608700a2f532371397498dac8e24f6912e08253beaf2e9d5960"
+    },
+    {
+      "path": "standard_partition/release/code/global_k58/profile.py",
+      "sha256": "6924d7dc528215296f143751510a968cbb6aa4041e43b8f814e7d9409ea2d451"
+    },
+    {
+      "path": "standard_partition/release/code/global_k58/protocol.py",
+      "sha256": "cc3793834b835f39579044c8cc3ece8ef211b0720a23fae7edb4edb5852c8095"
+    },
+    {
+      "path": "standard_partition/release/code/global_k60/construct.py",
+      "sha256": "a2fa4e5a84acdb320bad5222d77a80d6c4861b1f6f7e69f9e2b751cd9510057b"
+    },
+    {
+      "path": "standard_partition/release/code/global_k62/construct.py",
+      "sha256": "a64073b4b334a705cf2764043010e85dc15762b50a85aa9349aafeff5741bac5"
+    }
+  ],
+  "default_enabled": false
+}

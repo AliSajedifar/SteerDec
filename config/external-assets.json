@@ -1,0 +1,3255 @@
+{
+  "schema": "steerdec-external-assets-v2",
+  "files": [
+    {
+      "path": "components/research_profile/release/standard/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/research_profile/release/standard/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/research_profile/release/standard/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/exclusion/release/standard/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/exclusion/release/standard/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/exclusion/release/standard/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/ordinary/release/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/ordinary/release/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/ordinary/release/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/packed/release/standard/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/packed/release/standard/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/packed/release/standard/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/previous_production/next_run/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/previous_production/next_run/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/previous_production/next_run/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/standard_partition/release/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/standard_partition/release/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/standard_partition/release/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/intent_v11/release/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/intent_v11/release/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/intent_v11/release/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/intent_v12/release/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/intent_v12/release/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/intent_v12/release/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "components/exclusion/release/standard/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/exclusion/release/standard/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/exclusion/release/standard/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/exclusion/release/standard/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/exclusion/release/standard/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/exclusion/release/standard/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/exclusion/release/standard/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/exclusion/release/standard/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/exclusion/release/standard/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/intent_v11/release/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/intent_v11/release/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/intent_v11/release/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/intent_v11/release/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/intent_v11/release/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/intent_v11/release/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/intent_v11/release/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/intent_v11/release/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/intent_v11/release/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/intent_v12/release/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/intent_v12/release/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/intent_v12/release/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/intent_v12/release/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/intent_v12/release/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/intent_v12/release/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/intent_v12/release/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/intent_v12/release/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/intent_v12/release/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/ordinary/release/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/ordinary/release/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/ordinary/release/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/ordinary/release/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/ordinary/release/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/ordinary/release/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/ordinary/release/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/ordinary/release/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/ordinary/release/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/packed/release/standard/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/packed/release/standard/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/packed/release/standard/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/packed/release/standard/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/packed/release/standard/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/packed/release/standard/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/packed/release/standard/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/packed/release/standard/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/packed/release/standard/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/previous_production/next_run/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/previous_production/next_run/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/previous_production/next_run/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/previous_production/next_run/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/previous_production/next_run/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/previous_production/next_run/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/previous_production/next_run/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/previous_production/next_run/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/previous_production/next_run/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/research_profile/release/standard/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/research_profile/release/standard/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/research_profile/release/standard/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/research_profile/release/standard/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/research_profile/release/standard/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/research_profile/release/standard/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/research_profile/release/standard/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/research_profile/release/standard/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/research_profile/release/standard/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/standard_partition/release/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/standard_partition/release/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/standard_partition/release/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/standard_partition/release/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/standard_partition/release/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/standard_partition/release/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/standard_partition/release/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/standard_partition/release/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/standard_partition/release/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/metadata/COHORT_P3.json",
+      "bytes": 13421,
+      "sha256": "1d3368eb656a2f8253f4d4e8be51bd62b2f92c849f0d170b0463c1b6237ecb57",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification."
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/b6_q25_rc1/local29_runner.py",
+      "bytes": 16053,
+      "sha256": "fce79ee1c9acd1cead207185afcf033570ced69157d9c7686bbedb0a612438e3",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e",
+      "source_bytes": 16053
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/b6_q25_rc1/local29b_runner.py",
+      "bytes": 17052,
+      "sha256": "30f6a9bede62c2cae093edb99d1e8ac1e8bc02e0a27632ffa473988f71ed5a23",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39",
+      "source_bytes": 17052
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/b6_q25_rc1/paged_runner.py",
+      "bytes": 17981,
+      "sha256": "518c2d0c59f482d2425cd0f903cee5df85e87aa6faa5e635cc532ca7f234ffd6",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9",
+      "source_bytes": 17981
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/b6_q25_rc1/recovery27b.py",
+      "bytes": 18659,
+      "sha256": "ef676de625ef0735845bc0b465153e287402526e6c4f2877f12559f01fccf9e9",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1",
+      "source_bytes": 18659
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/b6_q25_rc1/runner.py",
+      "bytes": 15467,
+      "sha256": "fb18270c3081b152bf236c64437decab22130d7731340a4f17cd269101ab7561",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784",
+      "source_bytes": 15467
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/b6_q25_rc1/union28_runner.py",
+      "bytes": 17282,
+      "sha256": "9e4efd1f3167246c1b7f9371d6ddb1fbb7dbec25c8feed27088ccc1449ff89d7",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd",
+      "source_bytes": 17282
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/consumer_runtime/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/boundary_planner/bootstrap.py",
+      "bytes": 4702,
+      "sha256": "7ac3bbd1882e806414ad9574cd04f5d77b50964dadbef4d9d6ef88d3c941cc54",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38",
+      "source_bytes": 4702
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/bounded_revision/bootstrap.py",
+      "bytes": 5248,
+      "sha256": "2731b5e8afd58b496b0c007a0cdfe36ed0f06d58d28c3ffdf3f6ab06f5265642",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354",
+      "source_bytes": 5248
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/concern_first/bootstrap.py",
+      "bytes": 19949,
+      "sha256": "8812fd54184eab3bda6bd19eb407cd8490b58dd371ecc638ea4ec31682f4e692",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac",
+      "source_bytes": 19949
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/count_first/bootstrap.py",
+      "bytes": 5195,
+      "sha256": "2479f5b124bd10ef679ec9183da7f505739b98f2ba56c1ba210c905b0b570f33",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad",
+      "source_bytes": 5195
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/hyb_catalog_probe/bootstrap.py",
+      "bytes": 17889,
+      "sha256": "c71ebde1c2688b0da0f5822d13272ee7efe0de0900dbab47ae0885fd14e20e4e",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18",
+      "source_bytes": 17889
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/hyb_catalog_probe/host.py",
+      "bytes": 1976,
+      "sha256": "17dc506da464316153ad8965f4f9ce4dfe06817c7301b3fb97d541d9c49052c4",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244",
+      "source_bytes": 1976
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/hyb_semantic/bootstrap.py",
+      "bytes": 19398,
+      "sha256": "ed8a88cb2224b5e09ebb6afd1d92b92562f392fa6e8f9514ae54103465a7be3a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93",
+      "source_bytes": 19398
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/indexed_deliberative_v4/bootstrap.py",
+      "bytes": 5361,
+      "sha256": "03f38417f2c85ba4c517ca3d7cc1c535f55ced00c8c997de6f3e9af5aed3a13a",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea",
+      "source_bytes": 5361
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/initializer_repair/bootstrap.py",
+      "bytes": 5283,
+      "sha256": "a151c7c02af4114774578141888d726d5ae71109abe69f9ad44ff9cff1c7575f",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b",
+      "source_bytes": 5283
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/joint_plan_v3/bootstrap.py",
+      "bytes": 5294,
+      "sha256": "50faae0d45b45bfa1c9b4b8b0f28f991239c6d84acfeb636b996e2281f884566",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d",
+      "source_bytes": 5294
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/sem_read/bootstrap.py",
+      "bytes": 20497,
+      "sha256": "cffa280eca58fc2243b8ac2ce81a36a1a3f7ae737c54803b66aff4c9b94c5ecf",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9",
+      "source_bytes": 20497
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/semantic_feasible_hybrid/bootstrap.py",
+      "bytes": 16351,
+      "sha256": "a88d8ec67870d18995c7dbcb0fb9c5a64e715deb907e1809d2fbc2152123b759",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0",
+      "source_bytes": 16351
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/service_count/bootstrap.py",
+      "bytes": 4874,
+      "sha256": "df597ac6bf80f45cc9f6dcc54b1cbc6c508600e87aecacb6b90443077a4d7c20",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b",
+      "source_bytes": 4874
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/experiments/single_map_patch/bootstrap.py",
+      "bytes": 5275,
+      "sha256": "c8c5aa704a6cf2acf8f4bf8bdde89fda77b33c91eff03cb8c437a9909b1e97da",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275",
+      "source_bytes": 5275
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/native/schema-converter-linux",
+      "bytes": 12834744,
+      "sha256": "8ee9b6cc4cdc80da2703c6804930b68b8bba636b310743e44ddba1b63a99ab13",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/tokenizer/vocabulary-only.gguf",
+      "bytes": 5934656,
+      "sha256": "f5d2ba87dbff53a145562d34ee2675a3fb7e051c95e08ababdc5cf95142cc9bf",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/transport_phase/ollama-transport-linux-amd64",
+      "bytes": 48656200,
+      "sha256": "90994c66507e5ed1989c6889d79aaffa1c2d27cbebdc57133afa41184130065c",
+      "role": "External pinned tokenizer or native/transport executable; obtain/build separately under its authoritative terms."
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/steerdec/explainability_records.py",
+      "bytes": 19090,
+      "sha256": "adbfec09657dbf0793b58e6d801f14870308ae92d056dd1e76ac6d8f6f4e6706",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2",
+      "source_bytes": 19090
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/metadata/COHORT_P3.json",
+      "bytes": 13421,
+      "sha256": "1d3368eb656a2f8253f4d4e8be51bd62b2f92c849f0d170b0463c1b6237ecb57",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification."
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/partition/USAGE.md",
+      "bytes": 8389,
+      "sha256": "7fe9ddcda9de6e8bb8af37710ebf3786f8859bae2fd6a2e0cef70d69d5255faa",
+      "role": "Withheld immutable source or metadata with recorded research locations. An authorized holder must supply the original bytes for full producer verification.",
+      "source_sha256": "b80c93d6e8c689ee7292ff01ecffddc64877e413502b7f095cead12ab755941c",
+      "source_bytes": 8389
+    },
+    {
+      "path": "components/exclusion/release/standard/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/exclusion_p3/release/standard/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/focus_handles/release/standard/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/intent_v11/release/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/intent_v12/release/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/ordinary/release/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/ordinary_small_n/release/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/packed/release/standard/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/packed_rollback/release/standard/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/prepared_reader/release/standard/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/previous_production/next_run/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/research_profile/release/standard/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/standard_partition/release/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "components/targeted_repairs/release/standard/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    },
+    {
+      "path": "research/experiments/optimizer_wording_closeout_20261116/working/repository/native/release/standard/code/tokenizer/TOKENIZER_REFERENCE.json",
+      "bytes": 106010,
+      "sha256": "bc7bb97162c5557e3e7d6c0eabaa8237d9e882a8d2dc1d076b265a2c20853cd6",
+      "role": "Owner-supplied immutable tokenizer calibration reference with a captured runtime locator."
+    }
+  ],
+  "source_substitutions": {
+    "821d241a11067b4a1c6c4e926b544f40426b0aeba0068817b85773bef966df0e": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ]
+    ],
+    "819a5b09e7b4649d4700bea112d39e2c7aeb108eeba116161be875397493dc39": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ]
+    ],
+    "128760918c891e76ab8ae85ab5faee1fdf8806e971a6db645b33fb45c13dd5b9": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ]
+    ],
+    "b422462a3e6e4fc1662f312272618d10c315d0317641bce68098e6b03f2c39d1": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ]
+    ],
+    "ecdb08533c9697069dbf72e8ab330aa73855b2dae0881799c31e6fcaf73c1784": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ]
+    ],
+    "ee756c2029b7c7c1a0256870efe75abb995d8cc0f8b3e2160655ad672980cbdd": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ]
+    ],
+    "9d35ffffe624e3837090755ca2ab6e544a601917ffeefe7093c17501c48f0ed2": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "4cb02c0dbec9a4a0fc22e43689d9f534f1b7d29a9a3d4bfbac7408fa50342a38": [
+      [
+        "VERIARCH",
+        "STEERDEC"
+      ],
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "37248ba4c37ec67d0728db22671d5bbdb3ec8c28c907d78d84316ec7a73df354": [
+      [
+        "VERIARCH",
+        "STEERDEC"
+      ],
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "3f464e1603527005d8b628986c07471cbfc656f794f5a3cbb8865dc704325bac": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "73d7279dfa63b3783b0d5a4d9a605780e5c78180d46195589a8ce8ff075672ad": [
+      [
+        "VERIARCH",
+        "STEERDEC"
+      ],
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "91dcef3ed4cb72af60e6bd2e87cf5f710fd1c445722a0fe3a678aa1a71e31a18": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "d82275edf8d792eea48655908b463ce1123830330e0fe0dc40aed95da3a60244": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ]
+    ],
+    "754a75e5c1da3e92f96e6b6308d0f149ba8579df988fba29b83f04838b8a5b93": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "10b56a529ffe06f331889f9ca4058ce5cc8463f660a4a2bdb36062e360f756ea": [
+      [
+        "VERIARCH",
+        "STEERDEC"
+      ],
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "f255627a3e791edabc86227b04609bf19960f204951c18c88eccba9242732b2b": [
+      [
+        "VERIARCH",
+        "STEERDEC"
+      ],
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "b4b2af1ee7ff876d8ca87f2adf2a8d4afb8407d3f2b91c4c344ec1a33eece52d": [
+      [
+        "VERIARCH",
+        "STEERDEC"
+      ],
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "6d8ebb2f19179e3b71f47b1ff23f00b673011179521c828cf9f5adafa7b3fdb9": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "87071f59cebd4d4245544c1a6d8d52f5611b8d8e3aec580b794e8a47f8669fb0": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "2b76d373657f7d72ac2f3b3727027e875f7637839aa17a71b026ac6e2799b06b": [
+      [
+        "VERIARCH",
+        "STEERDEC"
+      ],
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "b9fabcdfae7dac5fb8a27b880c2599da1e1c04a9f5f8779d692ca2815b0ff275": [
+      [
+        "VERIARCH",
+        "STEERDEC"
+      ],
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ]
+    ],
+    "b80c93d6e8c689ee7292ff01ecffddc64877e413502b7f095cead12ab755941c": [
+      [
+        "VeriArch",
+        "SteerDec"
+      ],
+      [
+        "veriarch",
+        "steerdec"
+      ],
+      [
+        "steerdec-input.json",
+        "veriarch-input.json"
+      ]
+    ]
+  }
+}

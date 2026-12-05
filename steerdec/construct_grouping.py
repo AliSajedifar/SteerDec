@@ -1,0 +1,70 @@
+"""Build a grouping from supplied affinities using the ordinary Maker constructor."""
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+
+def group_from_affinities(source, code, producer_sha256):
+    # The caller has verified the pinned Maker source before importing it.
+    sys.path.insert(0, str(code))
+    try:
+        import numpy as np
+        from global_k62.construct import construct
+        from global_k54.common import unique
+    finally:
+        sys.path.pop(0)
+
+    raw = Path(source).read_bytes()
+    data = json.loads(raw, object_pairs_hook=unique)
+    fields = {"types", "service_count", "affinity", "source_cosine"}
+    if not isinstance(data, dict) or set(data) != fields:
+        raise ValueError("Expected types, service_count, affinity and source_cosine")
+    types = data["types"]
+    if not isinstance(types, list) or not all(isinstance(t, str) and t.strip() == t and t for t in types):
+        raise ValueError("types must be a list of nonempty TYPE names")
+    if len(set(types)) != len(types):
+        raise ValueError("TYPE names must be unique")
+    k = data["service_count"]
+    if type(k) is not int or not 3 <= k <= len(types):
+        raise ValueError("service_count must be an integer from 3 to the number of TYPEs")
+
+    def matrix(key):
+        array = np.asarray(data[key])
+        if array.dtype.kind not in "iuf" or array.shape != (len(types), len(types)):
+            raise ValueError(f"{key} must be a numeric square matrix on the supplied TYPE order")
+        values = array.astype(np.float64)
+        if not np.all(np.isfinite(values)) or not np.array_equal(values, values.T) or np.any(values < 0):
+            raise ValueError(f"{key} must be finite, symmetric and nonnegative")
+        return values
+
+    affinity = matrix("affinity")
+    source_cosine = matrix("source_cosine")
+    if np.any(source_cosine > 1):
+        raise ValueError("source_cosine values must be in [0, 1]")
+    packages = [name.rpartition(".")[0] for name in types]
+    labels, _ = construct(affinity, k, source_cosine, packages)
+    services = [{"id": f"S{i + 1:02d}", "entities": []} for i in range(k)]
+    for name, label in zip(types, labels, strict=True):
+        services[label]["entities"].append(name)
+    return {
+        "operation": "fixed_k_construction",
+        "maker_manifest_sha256": producer_sha256,
+        "input_sha256": hashlib.sha256(raw).hexdigest(),
+        "type_count": len(types),
+        "service_count": k,
+        "services": services,
+    }
+
+
+def write_grouping(result, output):
+    """Write a new human-readable result without replacing an earlier grouping."""
+    body = json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    with output.open("x", encoding="utf-8", newline="\n") as stream:
+        try:
+            stream.write(body)
+            stream.flush()
+        except BaseException:
+            stream.close()
+            output.unlink()
+            raise

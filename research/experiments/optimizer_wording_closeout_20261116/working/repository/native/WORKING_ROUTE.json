@@ -1,0 +1,9 @@
+{
+  "amendment_parent_manifest_sha256": "7180228323cc4b47c41eb0c1ae8f08d75577e2049941b50c267300d19b9af647",
+  "maintenance_derivative": "PACKED_FOCUS_REFERENCE_WORDING_V1",
+  "maintenance_parent_manifest_sha256": "16bd9675f150e5cd8a99875ed84be9603b4380f5f0df18261aafe9e6bfad5b76",
+  "manifest_sha256": "9b28e318f86ff4b8d9c1b1b6ad9e6a508f6f229dcd32f9eccdc947c294b0b1bc",
+  "parent_manifest_sha256": "68dcf3ab4d159f9d4279e3cb8b67f245a5e3d8e9ff4de08824ac9a3082e6bf74",
+  "release_root": "release/standard",
+  "reviewed_predecessor_manifest_sha256": "0219394636a09b629ca7f40f096dcc5e9851849f372cf5920386b7943058372a"
+}

@@ -1,0 +1,60 @@
+{
+  "R2_arms_per_subject": 1,
+  "R2_endpoint": "LAST_AUTHENTICATED_CONFIRMED_STATE",
+  "R2_limits": {
+    "candidate_rows": "max(220,41*(K-1))",
+    "commits": 15,
+    "focus_components": 6,
+    "movements": 15,
+    "native_excluded_sets": 10,
+    "rounds": 15,
+    "scan_entries": 45,
+    "starts": 45
+  },
+  "R2_method": "Task43 R2 / R2_CURRENT_STATE_BOUNDED_HISTORY_V2",
+  "baseline_attempts_per_subject": 1,
+  "baseline_method": "STEERDEC_BASELINE_MAKER_V1_RC1",
+  "baseline_original_inner_scope_fields_preserved": true,
+  "baseline_release_sha256": "2e9016ad76ae31d607378193fa3d434be50b7deee18c74eb80772ceb0bfbed18",
+  "campaign_id": "VA-P3-FRESH-MAKER-R2-10-V1",
+  "controls": 0,
+  "created_UTC": "2026-10-31T15:57:13.305341+00:00",
+  "durability": "Current-task durable root, existing R2 fsync/reservation/checkpoint semantics",
+  "final_evaluation_rule": "After all endpoints sealed or explicitly failed",
+  "historical_Task50": "Protected report-only",
+  "historical_generated_inputs_allowed": false,
+  "initial_Q": true,
+  "initial_evaluation_rule": "After sealed B and actual bind; before R2",
+  "integration_changes": [
+    "P3 exact host implementation; unchanged scientific method",
+    "Distinct P3 authority and closed-source manifest; compact-v1 export"
+  ],
+  "model": {
+    "R2_temperature": 0.2,
+    "baseline_temperature": 0.0,
+    "context": 32768,
+    "name": "qwen2.5:14b",
+    "seed": 1730,
+    "weights_sha256": "2049f5674b1e92b4464e5729975c9689fcfbf0b0e4443ccf10b5339f370f9a54"
+  },
+  "native_bind": true,
+  "official_metrics_used_for_decisions": false,
+  "provenance_parent": "P1 + P2.1 source; Task66 unassigned source inputs only",
+  "quality_retries": 0,
+  "repeats": 0,
+  "runtime": "Colab NVIDIA L4 through browser",
+  "schedule": [
+    "foodfrenzy",
+    "plants",
+    "sismics-docs",
+    "apache-roller",
+    "jpetstore",
+    "spring-petclinic",
+    "daytrader",
+    "acemair",
+    "ticket-monster",
+    "personal-finance"
+  ],
+  "scope": "Prospective P3 prepared next-run integration; no campaign executed during P3 qualification",
+  "source_boundary": "Authenticated unassigned Parser-B source caches; no fresh Java parse"
+}

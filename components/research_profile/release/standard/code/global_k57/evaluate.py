@@ -1,0 +1,95 @@
+"""Post-five-seal verification, final-only metrics and saved evidence diagnostics."""
+import os
+for n in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','BLIS_NUM_THREADS','NUMEXPR_NUM_THREADS'):os.environ[n]='1'
+from pathlib import Path
+from collections import Counter
+import argparse,time,shutil
+import numpy as np
+from global_k54.affinity import canonical,validate
+from global_k55.evaluate import authenticated_archive
+from global_k56.analysis import changes,full_row,compare_vectors,distribution
+from .common import *
+from .protocol import k_payload,payload,terms_result,k_result
+from .features import combine
+
+EXPECTED=['plants__primary','jpetstore__primary','daytrader__primary','apache-roller__primary','daytrader__fresh_repeat']
+REFS=('vs_original_P0','vs_Task50','vs_Task54','vs_Task55','vs_Task56')
+def stage_cost(calls,stage=None):
+ rows=[r for r in calls if stage is None or r['kind']==stage]
+ return dict(calls=len(rows),input_tokens=sum(r['response']['response'].get('prompt_eval_count',0) for r in rows),accounted_input_tokens=sum(r['capacity']['input_tokens'] for r in rows),output_tokens=sum(r['response']['response'].get('eval_count',0) for r in rows),wall_seconds=sum(r['response']['wall_seconds'] for r in rows),inference_seconds=sum(r['response']['response'].get('eval_duration',0)/1e9 for r in rows),prompt_eval_seconds=sum(r['response']['response'].get('prompt_eval_duration',0)/1e9 for r in rows),load_seconds=sum(r['response']['response'].get('load_duration',0)/1e9 for r in rows),input_distribution=distribution([r['capacity']['input_tokens'] for r in rows]))
+
+def evaluate(a):
+ tick=time.perf_counter();sealed=read(a.work/'ALL_OUTPUTS_SEALED.json');require(sealed['status']=='COMPLETE' and sealed['run_count']==5 and set(sealed['seals'])==set(EXPECTED),'FIVE_SEALS_REQUIRED');freeze=read(a.work/'METHOD_FREEZE.json');objects={};calls={};plans={};baselines={};grounding={};terms_table={};sources={};costs={}
+ for key in EXPECTED:
+  d=a.work/key;names=['SOURCE_FEATURES','SOURCE_PROJECTION','IDENTIFIER_POOL','VOCABULARY','CAPSULES','SOURCE_CALIBRATION','BASELINE','BASELINE_EXPORT','K_DECISION','TERM_DECISIONS','CONSTRUCTION_RECEIPT','FINAL_SEAL','SOURCE_RECEIPT','RUN_TIMING'];o={n:read(d/(n+'.json')) for n in names};objects[key]=o;s=o['SOURCE_FEATURES'];b=o['BASELINE'];e=o['BASELINE_EXPORT'];k=o['K_DECISION'];terms=o['TERM_DECISIONS'];seal=o['FINAL_SEAL'];c=o['CONSTRUCTION_RECEIPT'];p=o['SOURCE_PROJECTION'];v=o['VOCABULARY'];caps=o['CAPSULES'];cal=o['SOURCE_CALIBRATION'];require(seal==sealed['seals'][key],'BARRIER_SEAL')
+  for n,h in [('SOURCE_FEATURES','source_features_sha256'),('BASELINE','baseline_sha256'),('BASELINE_EXPORT','export_sha256'),('K_DECISION','K_decision_sha256'),('TERM_DECISIONS','term_decisions_sha256'),('CONSTRUCTION_RECEIPT','construction_sha256'),('SOURCE_CALIBRATION','calibration_sha256')]:require(digest(o[n])==seal[h],'SEAL_BINDING:'+n)
+  for n,h in o['SOURCE_RECEIPT']['objects'].items():require(digest(o[n])==h,'SOURCE_OBJECT_BINDING')
+  z=b['canonical_assignment'];require(canonical(z)==z and len(validate(z,s['N']))==k['chosen_K']==b['occupied_K']==b['chosen_K'],'EXACT_OCCUPIED_K');require(b['type_order']==s['type_ids'] and digest(z)==b['canonical_partition_hash'],'FINAL_TYPE_BINDING');require([r['entity_id'] for r in e['assignment']]==s['type_ids'] and [int(r['service_id'][1:])-1 for r in e['assignment']]==z,'EXPORT_EXACT')
+  require(k['sealed_UTC']<=read(d/'CONSTRUCTION_INTENT.json')['started_UTC']<=b['completed_UTC']<=seal['sealed_UTC']<=sealed['completed_UTC'],'SEAL_ORDER');require(c['constructor_executions']==c['refinement_executions']==c['final_baselines']==1 and c['alternative_candidates']==c['official_metric_evaluations']==0,'ONE_TRAJECTORY')
+  plan=read(d/'PAGE_PLAN.json');blocks={r['TYPE']:r for r in caps['blocks']};rc=[];replayed={h:terms[h] for h in plan['NO_SOURCE_TERMS']};require([h for pp in plan['pages'] for h in pp['targets']]==plan['eligible_TYPEs'],'TARGETS_ONCE')
+  for i,cd in enumerate([d/'K']+sorted((d/'concern').glob('page_*'))):
+   stage='K' if i==0 else 'concern';req=read(cd/'REQUEST.json');ret=read(cd/'RESPONSE.json');intent=read(cd/'INTENT.json');cap=read(cd/'CAPACITY.json');require(digest(req)==ret['request_sha256']==intent['request_sha256'] and cap['fits'] and intent['started_UTC']<=ret['completed_UTC']<=seal['sealed_UTC'],'CALL_BINDINGS')
+   if stage=='K':require(req==k_payload(p) and all(k[n]==x for n,x in k_result(ret['response'],k['domain']).items()),'UNCHANGED_SCALAR_K')
+   else:
+    pp=plan['pages'][i-1];bb=[blocks[h] for h in pp['targets']];require(req==payload(bb) and cap['input_tokens']<=8192 and len(bb)<=16 and plan['created_UTC']<=intent['started_UTC'] and k['sealed_UTC']<=intent['started_UTC'],'FROZEN_LOCAL_REQUEST');valid=terms_result(ret['response'],bb);require(read(cd/'VALIDATION.json')['validation']==valid,'EXPLICIT_TERM_REPLAY');replayed.update(valid['by_TYPE'])
+   rc.append(dict(kind=stage,page=cd.name,request=req,intent=intent,response=ret,capacity=cap))
+  require(replayed==terms and set(terms)==set(v['TYPE_order']),'COMPLETE_TERM_DECISIONS');require(len(rc)==1+len(plan['pages']),'CALL_COUNT')
+  for h,r in terms.items():require(set(r['terms'])<=set(blocks[h]['allowed_terms']) and len(r['terms'])<=5,'EXACT_ALLOWED_TERMS')
+  counts=Counter(z);largest=min(counts,key=lambda group:(-counts[group],group));indices=sorted(set(list(range(min(4,len(z))))+list(range(max(0,len(z)-4),len(z)))+[i for i,g in enumerate(z) if g==largest][:4]));sample=[]
+  for i in indices:
+   h=v['TYPE_order'][i];sample.append(dict(**blocks[h],selected_terms=terms[h]['terms'],term_status=terms[h]['status'],final_service_id=f'S{z[i]+1:02d}',source_identifier_reference=dict(pool_sha256=digest(o['IDENTIFIER_POOL']),TYPE=h),selected_identifier_provenance=caps['selection_provenance'][h]))
+  omissions={cat:{field:sum(block['identifier_omissions'][cat][field] for block in caps['blocks']) for field in ('available','selected','omitted')} for cat in ('method_names','field_names','local_declaration_type_names')}
+  grounding[key]=dict(status_counts=dict(Counter(r['status'] for r in terms.values())),nonempty_TYPEs=sum(bool(r['terms']) for r in terms.values()),zero_TYPEs=sum(not r['terms'] for r in terms.values()),retained_token_count=sum(len(r['terms']) for r in terms.values()),discarded_elements=sum(len(r['discarded_elements']) for r in terms.values()),extra_keys=sum(len(read(cd/'VALIDATION.json')['validation']['extra_TYPE_keys']) for cd in sorted((d/'concern').glob('page_*'))),identifier_coverage=omissions,local_relation_audit=o['IDENTIFIER_POOL']['local_relation_audit'],source_exclusions=o['IDENTIFIER_POOL']['exclusions'],sample=sample,sample_rule='First four and last four canonical TYPEs plus first four TYPEs of largest final group (tie canonical service ID), deduplicated',largest_final_group=f'S{largest+1:02d}',grounded_token_validity_is_not_semantic_usefulness=True)
+  terms_table[key]=[dict(TYPE=h,exact_name=blocks[h]['type_name'],**terms[h]) for h in v['TYPE_order']];calls[key]=rc;plans[key]={n:x for n,x in plan.items() if n!='pages'}|dict(pages=[{n:x for n,x in pp.items() if n!='request'} for pp in plan['pages']]);baselines[key]={n:x for n,x in b.items() if n not in ('canonical_assignment','type_order')}
+  subject=key.rsplit('__',1)[0]
+  if subject in sources:require(digest(sources[subject])==digest(s),'REPEAT_SOURCE_IDENTITY')
+  else:sources[subject]=s
+  costs[key]=dict(K=stage_cost(rc,'K'),concern=stage_cost(rc,'concern'),all_model=stage_cost(rc),source_seconds=o['SOURCE_RECEIPT']['source_seconds'],identifier_seconds=o['SOURCE_RECEIPT']['identifier_extraction']['seconds'],construction_seconds=c['total_seconds'],feature_seconds=c['feature_seconds'],K_to_seal_seconds=o['RUN_TIMING']['K_to_seal_seconds'],capacity_splits=len(plan['capacity_splits']),K_fallback=int(not k['valid']),parser_cache_reuses=1,fresh_parser_runs=0)
+ # Only after every final output and request has been verified may history be opened.
+ history_time=now();refs=read(a.report_references);ref=refs['Task56'];archive,member=authenticated_archive(ref['drive_path'],ref['sha256']);old=member('METRIC_COMPARISONS.json');oldexec=member('SOURCE_AND_EXECUTION.json');oldcost=member('COSTS.json');oldcalls=member('MODEL_CALLS.json');oldplans=member('SERVICE_PLANS.json');compatibility={}
+ for subject,s in sources.items():
+  prior=oldexec['source_feature_references'][subject];checks={n:prior[n]==value for n,value in dict(source_features_sha256=digest(s),source_binding=s['source_binding'],D_sha256=s['D_sha256'],TYPE_order_sha256=digest(s['type_ids']),descriptor_sha256=s['descriptor_sha256']).items()};require(all(checks.values()),'HISTORICAL_SOURCE_COMPATIBILITY');compatibility[subject]=checks
+ from global_k54.official import measure
+ evaluation_time=now();rows={};comparisons={}
+ for key in EXPECTED:
+  subject=key.rsplit('__',1)[0];b=objects[key]['BASELINE'];r=full_row(measure(sources[subject],b['canonical_assignment']));r.update(candidate_id=key,canonical_partition_hash=b['canonical_partition_hash']);rows[key]=r;prior=old[subject+'__primary'];comparisons[key]=dict(actual=r,**{n:changes(prior[n]['reference_A'] if n!='vs_Task56' else prior['actual'],r) for n in REFS},historical_comparison_only=True);costs[key]['official_evaluation_seconds']=r['evaluation_seconds']
+ pk,rk='daytrader__primary','daytrader__fresh_repeat';po,ro=objects[pk],objects[rk];pv,rv=po['VOCABULARY'],ro['VOCABULARY'];pt,rt=po['TERM_DECISIONS'],ro['TERM_DECISIONS'];ps={h:r['terms'] for h,r in pt.items()};rs={h:r['terms'] for h,r in rt.items()}
+ pa,px,pm=combine(po['SOURCE_FEATURES'],pv,ps,po['SOURCE_CALIBRATION']);ra,rx,rm=combine(ro['SOURCE_FEATURES'],rv,rs,ro['SOURCE_CALIBRATION']);require(pm==po['CONSTRUCTION_RECEIPT']['features'] and rm==ro['CONSTRUCTION_RECEIPT']['features'],'SAVED_FEATURE_RECONSTRUCTION');same=np.all(px==rx,axis=1);mask=np.outer(same,same);np.fill_diagonal(mask,False);maximum=float(np.max(np.abs(pa[mask]-ra[mask]))) if mask.any() else 0.;require(maximum<=1e-15,'UNCHANGED_ENDPOINT_AFFINITY_INVARIANCE')
+ membership=compare_vectors(po['BASELINE']['canonical_assignment'],ro['BASELINE']['canonical_assignment']);membership['minimum_aligned_TYPE_moves_percent']=100*membership['minimum_aligned_TYPE_moves']/po['SOURCE_FEATURES']['N'];rq=lambda key:[r['response']['request_sha256'] for r in calls[key]]
+ repeat=dict(source_hash_comparisons={n:dict(primary=digest(po[n]),repeat=digest(ro[n]),identical=digest(po[n])==digest(ro[n])) for n in ('SOURCE_FEATURES','SOURCE_PROJECTION','IDENTIFIER_POOL','VOCABULARY','CAPSULES','SOURCE_CALIBRATION')},primary_K=po['K_DECISION']['chosen_K'],repeat_K=ro['K_DECISION']['chosen_K'],K_request_identical=rq(pk)[0]==rq(rk)[0],primary_request_hashes=rq(pk),repeat_request_hashes=rq(rk),concern_requests_identical=rq(pk)[1:]==rq(rk)[1:],selected_term_sets_identical=ps==rs,changed_term_TYPEs=[h for h in pv['TYPE_order'] if ps[h]!=rs[h]],raw_selected_vectors=dict(primary_sha256=pm['selected_vectors_sha256'],repeat_sha256=rm['selected_vectors_sha256'],equal_rows=int(same.sum()),total_rows=len(same)),scale_property=dict(status='PASS',unchanged_endpoint_TYPEs=int(same.sum()),checked_directed_pairs=int(mask.sum()),maximum_absolute_pair_difference=maximum,tolerance=1e-15,saved_evidence_only=True,new_candidate_constructed=False),membership=membership,metric_changes=changes(rows[pk],rows[rk]),primary_remains_primary=True,independent_dispatch_namespaces=calls[pk][0]['intent']['dispatch_namespace']!=calls[rk][0]['intent']['dispatch_namespace'])
+ require(repeat['independent_dispatch_namespaces'],'FRESH_REPEAT_CALLS')
+ quality={}
+ for name in REFS:
+  cc={s:comparisons[s+'__primary'][name] for s in sources};quality[name]=dict(strict_official_improvements=[s for s,c in cc.items() if c['B_officially_dominates_A']],strictly_dominated_outputs=[s for s,c in cc.items() if c['A_officially_dominates_B']],tradeoffs=[s for s,c in cc.items() if not c['B_officially_dominates_A'] and not c['A_officially_dominates_B'] and any(abs(c['fields'][m]['signed_delta'])>EPS for m in METRICS)],same_K=[s for s,c in cc.items() if c['reference_A']['K']==c['current_B']['K']],per_metric={m:dict(Counter(c['fields'][m]['outcome'] for c in cc.values())) for m in METRICS})
+ flat=[r for key in EXPECTED for r in calls[key]];totals=dict(K=stage_cost(flat,'K'),concern=stage_cost(flat,'concern'),all_model=stage_cost(flat),actual_scientific_elapsed_seconds=sealed['total_scientific_seconds'],initial_model_load_seconds=read(a.work/'MODEL_IDENTITY.json')['load_seconds'],setup_seconds=read(a.metadata/'SETUP_RECEIPT.json')['seconds'],final_baselines=5,quality_retries=0,alternate_Ks=0,alternative_partitions=0,catalog_calls=0,owner_calls=0,judge_calls=0,naming_calls=0,TYPE_cards=0,native_binds=0,native_consumer=0,initial_Q=0,Optimizer_R2=0,extra_warmup_inference=0)
+ valid_keys=[key for key in EXPECTED if oldplans[key]['valid']];require(len(valid_keys)==4,'TASK56_VALID_CATALOG_SCOPE')
+ def cost_comparison(keys):
+  oldflat=[r for key in keys for r in oldcalls[key]];newflat=[r for key in keys for r in calls[key]];newtotal=stage_cost(newflat);oldtotal=stage_cost(oldflat)
+  return dict(run_keys=keys,Task56={stage:stage_cost(oldflat,stage) for stage in ('K','catalog','ownership')},Task57={stage:stage_cost(newflat,stage) for stage in ('K','concern')},Task56_all_model=oldtotal,Task57_all_model=newtotal,input_token_delta=newtotal['input_tokens']-oldtotal['input_tokens'],input_relative_percent=100*(newtotal['input_tokens']/oldtotal['input_tokens']-1),output_token_delta=newtotal['output_tokens']-oldtotal['output_tokens'],call_delta=newtotal['calls']-oldtotal['calls'],stage_wall_seconds_delta=newtotal['wall_seconds']-oldtotal['wall_seconds'],stage_sums_are_not_elapsed=True)
+ costrecord=dict(per_run=costs,totals=totals,Task56_same_five=cost_comparison(EXPECTED),Task56_valid_catalog_four=cost_comparison(valid_keys),Task56_per_run={key:oldcost['per_run'][key] for key in EXPECTED})
+ a.out.mkdir(parents=True,exist_ok=False);compact_calls={};input_refs={}
+ for key in EXPECTED:
+  o=objects[key];save(a.out/'exports'/(key+'.json'),o['BASELINE_EXPORT']);compact_calls[key]=[];input_refs[key]={}
+  for name in ('SOURCE_PROJECTION','IDENTIFIER_POOL','VOCABULARY','CAPSULES','SOURCE_CALIBRATION'):
+   obj=o[name];h=digest(obj);file='source_objects/'+h+'.json';exact(a.out/file,obj);input_refs[key][name]=dict(sha256=h,file=file)
+  for row in calls[key]:
+   row=dict(row);req=row.pop('request');h=digest(req);exact(a.out/'requests'/(h+'.json'),req);row['request_file']='requests/'+h+'.json';compact_calls[key].append(row)
+ for subject,s in sources.items():save(a.out/'evaluation_inputs'/(subject+'.json'),{n:s[n] for n in ('N','type_ids','graph','D_sha256','source_binding','descriptor_sha256')})
+ source_map={subject:dict(source_features_sha256=digest(s),authenticated_durable_path=str(a.work/(subject+'__primary')/'SOURCE_FEATURES.json'),D_sha256=s['D_sha256'],TYPE_order_sha256=digest(s['type_ids']),source_binding=s['source_binding'],descriptor_sha256=s['descriptor_sha256']) for subject,s in sources.items()}
+ execution=dict(method_freeze=freeze,all_output_seals=sealed,source_feature_references=source_map,input_object_references=input_refs,source_receipts={key:o['SOURCE_RECEIPT'] for key,o in objects.items()},run_timing={key:o['RUN_TIMING'] for key,o in objects.items()},model=read(a.work/'MODEL_IDENTITY.json'),setup=read(a.metadata/'SETUP_RECEIPT.json'),preflight=read(a.work/'PREFLIGHT_CAPACITY.json'),restoration=read(a.metadata/'RESTORATION_RECEIPT.json'),historical_reference=dict(path=ref['drive_path'],sha256=ref['sha256'],chain='Authenticated Task56 comparisons bind P0/Task50/Task54/Task55 to unchanged source identities'),source_integrity=read(a.metadata/'SOURCE_INTEGRITY.json'),builder_import_audit=read(a.metadata/'BUILDER_IMPORT_AUDIT.json'),report_seconds=time.perf_counter()-tick)
+ verification=dict(status='PASS',all_sealed_UTC=sealed['completed_UTC'],historical_access_UTC=history_time,evaluation_started_UTC=evaluation_time,all_five_sealed_before_evaluation=True,final_only_evaluations=5,exact_K_TYPE_coverage=True,all_requests_reconstructed=True,source_comparability=compatibility,metric_arithmetic_unchanged=True,complete_membership_exported_once_per_run=True)
+ rec=dict(version=VERSION,primary_K={s:objects[s+'__primary']['K_DECISION']['chosen_K'] for s in sources},quality=quality,NO_NEW_RUN=['foodfrenzy','sismics-docs','spring-petclinic','acemair','ticket-monster','personal-finance'],historical_outputs_substituted=False,recommendation='Retain all five fresh outputs as measured. All-column improvement is report-only. Source grounding and fixed scales alone do not establish better architecture.',Qwen_role='One scalar K and one bounded concern-token extraction per eligible TYPE; the fixed whole-graph constructor makes the final membership.',causal_scope='Joint identifier representation and global construction change; no no-LLM ablation, no isolated causal Qwen contribution.',limitations=['Identifiers and static declared calls omit behavior','Four known development systems and one repeat do not establish generalization or SOTA','Deterministic construction does not guarantee stable model evidence or optimal K','No native consumer validation','Both NED views form one metric family; no aggregate score'])
+ outputs={'METHOD_CONFIG.json':freeze['config'],'RECOMMENDATION.json':rec,'BASELINE_METADATA.json':baselines,'K_DECISIONS.json':{key:o['K_DECISION'] for key,o in objects.items()},'MODEL_CALLS.json':compact_calls,'PAGE_PLANS.json':plans,'CONSTRUCTION_RECEIPTS.json':{key:o['CONSTRUCTION_RECEIPT'] for key,o in objects.items()},'TERM_TABLE.json':terms_table,'GROUNDING_ANALYSIS.json':grounding,'METRIC_COMPARISONS.json':comparisons,'REPEAT_ANALYSIS.json':repeat,'COSTS.json':costrecord,'SOURCE_AND_EXECUTION.json':execution,'VERIFICATION.json':verification}
+ outputs['FEATURE_CALIBRATION_SUMMARY.json']={key:{n:o['SOURCE_CALIBRATION'][n] for n in ('M_S','M_0','alpha','beta','S','L_source','zero_degree_TYPEs','zero_source_vector_TYPEs','status')} for key,o in objects.items()}
+ for name,value in outputs.items():save(a.out/name,value)
+ shutil.copytree(Path(__file__).parent,a.out/'code/global_k57',ignore=shutil.ignore_patterns('__pycache__'))
+ for name in ('REPRODUCE.txt','INHERITED_IDENTITIES.json','DEPENDENCIES.json','PROMPT_TEMPLATES.txt','FROZEN_METHOD.txt','SOURCE_LOCATIONS.json','HELPER_PREIMAGES.json','HARNESS_ORDER.json','K_PROMPT_IDENTITY.json','PACKET_IDENTITY.json'):shutil.copy2(a.metadata/name,a.out/'code'/name)
+ for name in ('bootstrap57.py','setup57.py'):shutil.copy2(a.metadata.parent/name,a.out/'code'/name)
+ from .report import render
+ (a.out/'REPORT.md').write_text(render(outputs),encoding='utf-8');print('TASK57_EVALUATION_COMPLETE',json.dumps(dict(quality=quality,costs=totals,repeat=repeat['membership'])),flush=True)
+
+def main():
+ p=argparse.ArgumentParser()
+ for n in ('work','metadata','out','report-references'):p.add_argument('--'+n,type=Path,required=True)
+ evaluate(p.parse_args())
+if __name__=='__main__':main()

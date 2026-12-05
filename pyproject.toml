@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "steerdec"
+version = "0.1.0"
+description = "Source-grounded service decomposition for Java monoliths"
+requires-python = ">=3.11"
+license = {text = "Apache-2.0"}
+
+[project.scripts]
+steerdec = "steerdec.cli:main"
+
+[project.urls]
+Repository = "https://github.com/AliSajedifar/SteerDec"
+
+[tool.setuptools]
+packages = ["steerdec"]

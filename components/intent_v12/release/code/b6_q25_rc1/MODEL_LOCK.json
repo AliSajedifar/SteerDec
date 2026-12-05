@@ -1,0 +1,32 @@
+{
+  "schema": "B6_MODEL_ALLOWLIST_V1",
+  "target_model": "qwen2.5:14b",
+  "model_weight_sha256": "2049f5674b1e92b4464e5729975c9689fcfbf0b0e4443ccf10b5339f370f9a54",
+  "model_weight_bytes": 8988110688,
+  "model_manifest_digest": "7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6",
+  "model_template_sha256": "eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175",
+  "quantization": "Q4_K_M",
+  "allow_other_target_models": false,
+  "allow_model_comparison": false,
+  "allow_weight_training": false,
+  "allow_model_substitution": false,
+  "allow_quantization_change": false,
+  "sampling": {
+    "temperature": 0.2,
+    "num_ctx": 32768,
+    "seeds": [
+      1730,
+      2718
+    ],
+    "initial_output_cap": 8192,
+    "repair_output_cap": 256,
+    "other_options": "Retain/recover the pinned Task22 provider defaults; do not inherit Task23's experimental common options."
+  },
+  "approval_policy": "Any different target weight, family, size, quantization, fine-tune, or thinking model requires a separate explicit owner approval. It is not authorized by this packet.",
+  "source_authority": {
+    "archive_sha256": "43fdfcdb128efd5c12561b8fde82cd2bf07d419e86c02cf9439308f41efd504a",
+    "logical_member": "MODEL_FREEZE.json",
+    "model_entry": "models.Q25_DIRECT"
+  },
+  "identity_warning": "A tag alone is insufficient. Verify the exact bytes/manifest/template and actual serving model before the first generation and bind every request to that freeze."
+}

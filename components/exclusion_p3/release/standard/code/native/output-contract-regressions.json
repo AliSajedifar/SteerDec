@@ -1,0 +1,17 @@
+{
+  "source_archive_sha256": "a80f6b4f6817550072e1ba4d7f56470a425579e0b455b87d70fb0e241fbfec41",
+  "cases": [
+    {
+      "project": "DayTrader",
+      "raw_response_text": "{\"abstain\": true, \"focus\": [\"com.ibm.websphere.samples.daytrader.TradeAction\", \"com.ibm.websphere.samples.daytrader.direct.TradeDirect\", \"com.ibm.websphere.samples.daytrader.ejb3.TradeSLSBBean\", \"com.ibm.websphere.samples.daytrader.entities.OrderDataBean\", \"com.ibm.websphere.samples.daytrader.util.Log\", \"com.ibm.websphere.samples.daytrader.util.TradeConfig\"]}",
+      "raw_envelope_member": "provider_raw/a64666c22902e208c2df47ee5de4e2c3b63f1c969041a52a834250d10ed6c5f9.bin",
+      "raw_envelope_sha256": "a64666c22902e208c2df47ee5de4e2c3b63f1c969041a52a834250d10ed6c5f9"
+    },
+    {
+      "project": "AcmeAir",
+      "raw_response_text": "{\"abstain\": true, \"focus\": [\"com.acmeair.web.dto.FlightSegmentInfo\", \"com.acmeair.wxs.utils.WXSSessionManager\", \"com.acmeair.entities.Flight\", \"com.acmeair.web.dto.FlightInfo\", \"com.acmeair.wxs.service.FlightServiceImpl\", \"com.acmeair.entities.FlightSegment\"]}",
+      "raw_envelope_member": "provider_raw/cb0624fcc51477ff0c80cba8c894c3475055b86e9b488854b51b015112bd9966.bin",
+      "raw_envelope_sha256": "cb0624fcc51477ff0c80cba8c894c3475055b86e9b488854b51b015112bd9966"
+    }
+  ]
+}

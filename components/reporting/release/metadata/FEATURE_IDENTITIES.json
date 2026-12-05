@@ -1,0 +1,38 @@
+{
+  "schema": "steerdec-observation-completeness-release-v1",
+  "release": "report-observation-completeness-20261106-v1",
+  "base_root": "_report_comparator_fix_20261105/release",
+  "base_manifest_sha256": "963561cec83e4b4c37bc1e6077f29a842371de2b8a94410906f6d5c522cf1ef8",
+  "base_files": {
+    "bundle_runtime.py": "67f181be6621b0c0f51a8cfa38e7c614479d9aef3cb6d090c30170f91d7d97fc",
+    "ENTRY.md": "6d2a94c3ca5686d2c83a691e4c67187b66f9c8f40a0ad5502d348dcc6a10a49d",
+    "finalize.py": "e0c3dc84fdf82175ac605cefdd4e4ba84f830a2d5b4153bb2310be8f2311b138",
+    "handoff.py": "80d59dc22a175e860ca6c15021290c3e0c7c74df1cd0b8274a1b7984cbfa4d89",
+    "no_intent.py": "a323653f6ed119ab869a10add193e4b31df2ac4236be09e6045bf175cdb0123d",
+    "PINS.json": "6337cda65d5724b6e3b70e49554c19cec6ba9f803dbeea410cee3266aef72bf7",
+    "presentation.py": "dfb82d44bc11933f7b7345b306838c3dddecee351ffb6e39e7c970d8a7eb5dbb",
+    "production_worker.py": "3cc2a31fa3add0dafbbe2861055fa05b522dc231b1ff33234626ca079c0916c0",
+    "USAGE.md": "c2fb9405327b210964c0fd512ad8bdf358df46b201c25a8e77c397608c30c919",
+    "steerdec_complete.py": "f1e200554e0eb1e186bc05fbcfc61e785adfbb71491af145641bbee82c4e8618"
+  },
+  "files": {
+    "bundle_runtime.py": "67f181be6621b0c0f51a8cfa38e7c614479d9aef3cb6d090c30170f91d7d97fc",
+    "ENTRY.md": "fe223c2e57fbbdbeaba37a4fbe7c46624ba89838562514c2b60c99f6dab741aa",
+    "finalize.py": "e0c3dc84fdf82175ac605cefdd4e4ba84f830a2d5b4153bb2310be8f2311b138",
+    "handoff.py": "80d59dc22a175e860ca6c15021290c3e0c7c74df1cd0b8274a1b7984cbfa4d89",
+    "no_intent.py": "a323653f6ed119ab869a10add193e4b31df2ac4236be09e6045bf175cdb0123d",
+    "observations.py": "cf65bc106fb4a9ccfc2c85608a9c0bea3eb8b7a34723112453cf1db2e5fe8f07",
+    "PINS.json": "6337cda65d5724b6e3b70e49554c19cec6ba9f803dbeea410cee3266aef72bf7",
+    "presentation.py": "dfb82d44bc11933f7b7345b306838c3dddecee351ffb6e39e7c970d8a7eb5dbb",
+    "production_worker.py": "3cc2a31fa3add0dafbbe2861055fa05b522dc231b1ff33234626ca079c0916c0",
+    "USAGE.md": "c2fb9405327b210964c0fd512ad8bdf358df46b201c25a8e77c397608c30c919",
+    "steerdec_complete.py": "1703d1e82853ddf36653432d058543749967761bfff11334bd1312c4bb9dd267"
+  },
+  "entrypoint": "reporting/release/steerdec_complete.py observe",
+  "unchanged_pins_sha256": "6337cda65d5724b6e3b70e49554c19cec6ba9f803dbeea410cee3266aef72bf7",
+  "global_route_changed": false,
+  "observation_completeness_parent": {
+    "root": "_report_observation_provenance_20261106/release",
+    "feature_manifest_sha256": "94572b5956eb89b4ba2b25d44977f98dd1f6fe6dcacc6fdf9f914ac685bfbafb"
+  }
+}

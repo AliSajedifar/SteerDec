@@ -1,0 +1,39 @@
+{
+  "schema_version": "steerdec-pre-maker-spec-v1",
+  "catalog_id": "REPLACE_WITH_ACTUAL_SOURCE_CATALOG_ID",
+  "k_clauses": [
+    {
+      "op": "lt",
+      "value": 5
+    }
+  ],
+  "services": [
+    {
+      "id": "new:audit",
+      "name": "Audit"
+    }
+  ],
+  "rules": {
+    "pins": {
+      "T0005": "new:audit"
+    },
+    "together": [
+      [
+        "T0001",
+        "T0002"
+      ]
+    ],
+    "separate": [
+      [
+        "T0003",
+        "T0004"
+      ]
+    ],
+    "allowed": {},
+    "forbidden": {
+      "T0006": [
+        "new:audit"
+      ]
+    }
+  }
+}

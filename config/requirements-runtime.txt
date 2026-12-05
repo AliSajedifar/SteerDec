@@ -1,0 +1,9 @@
+# Direct host requirements for the documented Colab/Linux workflow.
+# Numerical versions are enforced by Maker. The remaining pins follow the
+# retained intent setup; this is not a fully locked transitive environment.
+numpy==2.1.3
+scipy==1.16.3
+scikit-learn==1.6.1
+ijson==3.5.1
+zstandard==0.25.0
+jsonschema==4.25.1

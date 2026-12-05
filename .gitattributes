@@ -1,0 +1,5 @@
+# Preserve the verified bytes through a future Git add and checkout.
+# Source/evidence hashes and frozen notebook bytes must not be normalized.
+* -text
+components/** -text
+private/frozen/** -text
