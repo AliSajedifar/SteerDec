@@ -19,7 +19,17 @@ Run the constructor and open its output.
 Get-Content -Raw grouping.json
 ```
 
-On macOS or Linux with Python 3.11, create the environment with `python3.11 -m venv .venv`, use `.venv/bin/python` in place of the PowerShell interpreter invocation, and read `grouping.json` in your editor.
+## Run it on Linux or macOS
+
+From the extracted source root, use Python 3.11 or 3.12. The example below uses Python 3.12.
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install numpy==2.1.3 scipy==1.16.3 scikit-learn==1.6.1
+.venv/bin/python -B -m steerdec construct --input examples/shop-affinities.json --output grouping.json
+```
+
+Open `grouping.json` in your editor. Use a fresh output filename if you run the example again.
 
 ## Read the grouping
 

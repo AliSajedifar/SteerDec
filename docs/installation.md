@@ -6,12 +6,13 @@
 
 | Operation | Required environment |
 |---|---|
-| Read docs; `list`, `inspect`, `check-assets`, source export | Python 3.11+ standard library; Windows or Linux file access |
-| Shop fixed-K constructor | Windows x64, PowerShell 7 and CPython 3.11 with the three numerical packages in the [Quickstart](quickstart.md). No external producer files required. |
+| Read documentation | A browser or Markdown reader |
+| Run `list`, `inspect`, `check-assets`, or export the source | Python 3.11+ standard library and access to the extracted source files |
+| Shop fixed-K constructor | CPU and Python 3.11 or 3.12 with the three numerical dependencies in the [quickstart](quickstart.md). |
 | Maker, native optimization, intent, scientific data admission/readers | The project's pinned Linux x86-64 Colab environment with NVIDIA L4 for live work; direct host dependencies below; exact component assets |
 | Raw Java preparation/composite | Additionally a clean declared Java/Maven checkout, the exact Parser-B kit, JDK 21.0.12+8 and Maven 3.9.16 matching that kit |
 
-A Windows checkout is not evidence of Windows scientific runtime support. Colab GPU selection alone is not confirmation of an available L4; the provider authenticates the actual device and full model placement. A newly packaged route is still awaiting focused runtime qualification.
+For scientific runs, the provider checks the device and model placement. The recorded L4 qualification covers a prepared PetClinic Maker run and a separate paper Optimizer run using owner-supplied inputs. The [research notes](research-results.md#evaluation-and-limits) describe those runs and their scope.
 
 ## Host Python dependencies
 
@@ -25,7 +26,7 @@ The [requirements file](../config/requirements-runtime.txt) contains NumPy 2.1.3
 
 This is a direct dependency recipe, not a complete transitive lock of every dependency on every platform. Use a supported CPython version for those packages (3.11/3.12 for the documented environment), and record the actual environment before a scientific run. The official [SciPy 1.16.3](https://pypi.org/project/scipy/1.16.3/) and [jsonschema 4.25.1](https://pypi.org/project/jsonschema/4.25.1/) release pages provide their distributions; do not substitute latest versions for project pins.
 
-Installing these packages does not install the model, native executables, accepted input, or raw parser kit. There is no `pip install steerdec` command for this directory distribution.
+From the extracted source root, run `python -m steerdec list` to inspect the available commands and routes. To use the `steerdec` command in the current virtual environment, run `python -m pip install --no-deps -e .` from that same directory, then `steerdec list`. Keep the source directory in place for this editable installation. Full scientific runs also require the model, native executables and accepted input described below. Raw Java intake additionally requires the parser kit.
 
 ## External assets
 
@@ -41,7 +42,7 @@ The [placement list](../config/external-assets.json) records every required file
 
 ### Acquisition and build provenance
 
-The exact three files must presently be supplied from a legitimately held, authenticated project asset bundle. This candidate provides no established public host for those exact project artifacts. Ask the maintainer for a permitted supply route and its identity receipt before allocating a scientific runtime.
+The exact three files must presently be supplied from a legitimately held, authenticated project asset bundle. These three files are provisioned separately for this release. Ask the maintainer for a permitted supply route and its identity receipt before allocating a scientific runtime.
 
 - **Converter:** the retained build recipe uses the upstream [llama.cpp b10760](https://github.com/ggml-org/llama.cpp/releases/tag/b10760) JSON-schema-to-grammar source, a small project entry, three unchanged common utility functions, and Zig C++17 `-O2 -target x86_64-linux-musl -static`. Historical scripts have workstation/tool-layout assumptions; they are provenance, not a portable command guaranteed to reproduce the required hash.
 - **Vocabulary:** the retained preparation reads metadata from the pinned Qwen Ollama blob and serializes a zero-tensor GGUF. Calibration files and [BINDING.json](../components/ordinary/release/code/tokenizer/BINDING.json) bind vocabulary, template, native ABI, and known token sequences. A freshly generated vocabulary is acceptable only if it has the exact declared bytes and passes the existing checks; no substitute token counter is supported.
@@ -90,7 +91,7 @@ Use the selected component's supplied `code` directory as `--provider-data` for 
 
 ## Accepted input and the separate raw kit
 
-Prepared input must retain the exact directory member set, `manifest.json`, unassigned `veriarch-input.json`, descriptor roles, source capsules, and data-only consumer. Obtain it from an authorized source preparation or the maintainer with its own identity receipt. No redistributable authenticated sample is supplied in this candidate. [Input anatomy](../examples/input-format.md) is illustrative documentation only.
+Prepared input must retain the exact directory member set, `manifest.json`, unassigned `veriarch-input.json`, descriptor roles, source capsules, and data-only consumer. Obtain it from an authorized source preparation or the maintainer with its own identity receipt. An authenticated project sample must be supplied separately. [Input anatomy](../examples/input-format.md) is illustrative documentation only.
 
 Raw intake additionally requires the **853-member** kit in [raw-intake-assets.json](../config/raw-intake-assets.json), with original `ASSET_MANIFEST.json` SHA-256 `e7aa1560c739965f0e24820a93605588495ccde903544aed0774587821d641c5`. It includes parser/adapter/contracts/renderer/provider metadata and the `p5` release view. The ordinary launcher authenticates that manifest, and intake verifies its members and selected release. The adapter reads the authenticated kit in place. The separately verified SteerDec release supplies the current Maker code. Never regenerate the old manifest to excuse a mismatch.
 

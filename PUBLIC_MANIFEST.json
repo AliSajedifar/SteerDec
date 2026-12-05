@@ -1,7 +1,7 @@
 {
   "schema": "steerdec-public-source-v1",
   "license_status": "Apache-2.0 for SteerDec project-owned material. Separate terms apply to third-party material and external assets.",
-  "qualification": "Local source candidate. Scientific runtime qualification is separate from the CPU constructor check.",
+  "qualification": "Source distribution. The CPU quickstart exercises the constructor; scientific workflows require the documented external assets and runtime.",
   "members": [
     {
       "path": ".gitattributes",
@@ -51730,8 +51730,8 @@
     },
     {
       "path": "docs/installation.md",
-      "bytes": 13043,
-      "sha256": "97d609e6da682e2c251cd985b18cad178f5096bd12b90698e19306efc812a698"
+      "bytes": 13351,
+      "sha256": "29e9360a6fc10ce20ce6f36564d9c382284c263e86a991d19a29128520cabcc3"
     },
     {
       "path": "docs/licensing.md",
@@ -51745,8 +51745,8 @@
     },
     {
       "path": "docs/quickstart.md",
-      "bytes": 6559,
-      "sha256": "0d990a741aad58a4a139e0efcd1b71f15d779d770f5cf48a0e8a88d7cf88956f"
+      "bytes": 6788,
+      "sha256": "e804ad32deabd9957784a3c423c5ba68854970c535fa53bf742f0e0d6f0a03c5"
     },
     {
       "path": "docs/research-results.md",
@@ -55595,8 +55595,8 @@
     },
     {
       "path": "tools/export_source.py",
-      "bytes": 4268,
-      "sha256": "f96cc4d4d38827d9c52afb5836113a61343ae3d0c8f2f24410027f21f57f6537"
+      "bytes": 4307,
+      "sha256": "d25f4fa0586546d92cbd27697571dc62b2500f033304c95fa505f45efb4eb5b0"
     },
     {
       "path": "tools/install_assets.py",
