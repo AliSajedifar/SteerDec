@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "steerdec"
 version = "0.1.0"
-description = "User-guided service decomposition for Java monoliths with natural-language constraints and iterative refinement"
+description = "A two-stage, LLM-guided system that proposes microservice boundaries from Java source code and refines them with iterative graph search."
 requires-python = ">=3.11"
 license = {text = "Apache-2.0"}
 

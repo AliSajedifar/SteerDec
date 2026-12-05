@@ -1,47 +1,29 @@
 # SteerDec
 
-SteerDec helps you decide which parts of a Java monolith belong in the same service. Describe a design requirement in plain English, inspect the proposed grouping, then change it and ask for another round of refinement. The output shows which service owns each Java type, including classes and interfaces.
+SteerDec combines a large language model (LLM) with graph search to propose microservice boundaries for Java monoliths. In the first stage, the **Baseline Maker** builds a service map from the source code. In the second, the **Optimizer** revisits those boundaries one change at a time. The Optimizer can also start from another tool’s design.
 
-## Steer the grouping as you go
+## How it works
 
-Suppose you are splitting JPetStore. You know that an order and its line items belong together, but you want to see the rest of the design before deciding where the catalog belongs.
+**1. Build the first service map.** Calls between Java types show which parts of the program interact. Names of classes, methods and fields offer clues about what those parts do. For each eligible type, the Maker asks the LLM to select words from its own identifiers that describe its responsibility. It combines that evidence with the call graph and asks the model to propose a service count. A deterministic algorithm then assigns every analyzed type to exactly one service.
 
-| Your decision | What happened in the JPetStore study |
-| --- | --- |
-| **Set the starting rules.** Ask for four to five services and keep `Order` and `LineItem` together. Leave their destination open. | The Baseline Maker built four services. The two order classes shared `S03`. |
-| **Inspect and revise.** After seeing the grouping, ask to move `CatalogController` from `S04` to `S01` and keep it there. | SteerDec applied the edit and preserved the rule for the order classes. |
-| **Refine under your rules.** Let the Optimizer look for improvements. | It moved `Order` and `LineItem` together to `S02`. `CatalogController` stayed in `S01`. |
+**2. Refine the boundaries.** From the current map, the LLM can nominate six types worth examining. The Optimizer tries moving types between services or swapping them. It checks the active rules and scores each legal change by how much of each service’s connectivity stays inside its boundary. If the best change found in a round improves that score, the Optimizer saves it and searches again from the new map. When the search stops, you get the last accepted grouping.
 
-You can stop with the saved result or use it as the starting point for another request. The [steering guide](docs/steering.md) shows the public commands, the files to inspect and a second example in which a user changes an earlier decision. The JPetStore trace comes from a scripted research run with dedicated study adapters.
+On the **Plants** application, for example, the Optimizer started from a six-service design produced by MO2oM. In one accepted move it brought `Inventory`, `ShoppingCartBean`, `OrderItem` and `ShoppingBean` into the same service while keeping all six services. [Refining an existing design](docs/research-results.md#refining-an-existing-design)
+
+**Developers can guide either stage.** You can set a service count or range before construction, inspect the result, then ask in plain English to keep two classes together or pin one to a service. Subsequent refinement respects the accepted rules. [Steering walkthrough](docs/steering.md)
+
+## Evaluation
+
+The research study compared two ways to start the same Optimizer across **10 Java applications and 100 runs**. Each application had five runs from a Maker design and five from a grouping based on fully qualified Java names, with the same service count. **Maker starts reached a higher average final graph score (Q) on all ten applications.** The separately measured architectural metrics showed a mix of gains and tradeoffs. [Study design and results](docs/research-results.md#evaluation-and-limits)
 
 ## Try it
 
-**For a first run on your computer**, the [CPU quickstart](docs/quickstart.md) walks you through setup and the shop example. If your Python environment already has the numerical dependencies, run the example from the repository root with a fresh output filename:
+The [CPU quickstart](docs/quickstart.md) walks through setup and a six-class shop example. From the repository root, with the numerical dependencies installed, run:
 
 ```sh
 python -m steerdec construct --input examples/shop-affinities.json --output grouping.json
 ```
 
-Open `grouping.json`. Its three services group Invoice with Payment, Cart with Order, and Label with Shipment. This small example runs the grouping algorithm with a supplied service count and pairwise scores. It needs no model or GPU.
+Open `grouping.json` to see Invoice paired with Payment, Cart with Order, and Label with Shipment. This example exercises the constructor with a supplied service count. For the full LLM workflow on your own project, see the [runtime and model requirements](docs/installation.md) and [project workflows](docs/workflows.md).
 
-**To steer your own Java project**, follow the [scientific setup](docs/installation.md) and the [worked steering example](docs/steering.md). This path takes a prepared project, the separately supplied model and runtime assets, and a request saved as text. If you already have a proposed decomposition, you can also [import it and start directly with the Optimizer](docs/workflows.md#standard-external-partitions).
-
-## How the parts work together
-
-- **The user** can choose a service count or range, keep types together or separate, or pin a type to a service. After inspecting a saved grouping, you can change a rule or request a new placement.
-- **The Baseline Maker** combines connections in the code with terms the language model selects from source identifiers. For an unconstrained run the model also suggests a service count. The constructor uses this evidence to assign every admitted type to one service.
-- **The Optimizer** asks the model which types to inspect. The search engine tries transfers and swaps, checks the active rules and accepts automatic moves that improve its score, Q. A user-requested edit establishes a new starting point for that search.
-
-Read the [method](docs/architecture.md) for the construction and scoring details or the [research results](docs/research-results.md) for what the experiments measured.
-
-## Find your way around
-
-| If you want to… | Start here |
-| --- | --- |
-| Run, inspect or revise a grouping | [Workflows](docs/workflows.md) · [Commands](docs/commands.md) · [Output files](docs/outputs.md) |
-| Understand input and configuration | [Example inputs](examples/) · [Input format](examples/input-format.md) |
-| Read or extend the implementation | [Python package](steerdec/) · [Scientific components](components/README.md) · [Development guide](docs/development.md) |
-| Find the Optimizer used for the paper | [Paper Optimizer](research/README.md) |
-| Reproduce a source snapshot | [Contributing](CONTRIBUTING.md) · [Source exporter](tools/export_source.py) |
-
-SteerDec's own code, documentation and examples use the [Apache License 2.0](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) cover material with separate terms.
+[Architecture](docs/architecture.md) · [Implementation](components/README.md) · [Paper Optimizer](research/README.md) · [Development guide](docs/development.md) · [Apache-2.0 license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

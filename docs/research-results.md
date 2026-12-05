@@ -31,7 +31,19 @@ The full workspace declares 22 components and 19 routes. The exporter derives th
 
 ## Evaluation and limits
 
-The main study schedules 50 logical slots across ten systems and five seeds. Its original closed checkpoint had **49 valid chains, one retained failed Acemair attempt, and no primary Holm-adjusted rejection**. During documentation preparation, the separate A2 task returned an authenticated completion archive. The completed amendment now selects **50/50 logical chains from 51 physical main attempts**. It preserves the original failure, the other 49 selected chains, and all **350 historical observations** reused across seven comparator conditions.
+### Two starting designs across ten applications
+
+The updated research Optimizer ran five times per application from a saved Baseline Maker design and five times from a design derived from fully qualified Java names. The two groups used the same service count for each application and the same search settings. Both groups completed all 50 runs. In each group, 45 runs improved the native graph score Q over their own starting point and five retained the starting score. The Maker starts produced higher mean endpoint Q on all ten applications. The four independently measured architectural metrics showed tradeoffs across applications and starting designs.
+
+The broader comparison included five external methods using their saved partitions. The 100 runs above count the new Optimizer executions. [Paper Optimizer and configurations](../research/README.md)
+
+### Refining an existing design
+
+For Plants, the Optimizer also started from three externally produced partitions. It kept the six services from MO2oM, four from Data-Centric and nine from MonoEmbed. Q improved in each case. In the fourth accepted MO2oM move, `Inventory`, `ShoppingCartBean` and `OrderItem` moved from service 1, and `ShoppingBean` moved from service 4, all into service 3. All three partitions improved in structural modularity (SM) and had fewer externally accessed types per service (IFN). Static coupling and service-size balance had mixed outcomes.
+
+### Earlier comparative benchmark and its amendment
+
+The earlier benchmark scheduled 50 logical slots across ten systems and five seeds. Its original closed checkpoint had **49 valid chains, one retained failed Acemair attempt, and no primary Holm-adjusted rejection**. The completed A2 amendment selected **50/50 logical chains from 51 physical main attempts**. It preserved the original failure, the other 49 selected chains, and all **350 historical observations** reused across seven comparator conditions.
 
 A2 is an explicit post-outcome single-slot amendment made after the original analysis was visible. It completes the missing slot under the unchanged corrected A1 science, selecting the first valid corrected completion. It is not an unseen preregistration, a quality-selected retry, or a new independent benchmark system. The documentation task authenticated the returned archive and read its saved findings; it ran no science or statistical recomputation.
 
