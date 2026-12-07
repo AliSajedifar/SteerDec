@@ -25,8 +25,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6101,
-      "sha256": "907d5faed824f262264f13c45ec0494e418a18c5f6b07f8f9368d00c3fb18837"
+      "bytes": 10001,
+      "sha256": "fc7579c444e33219887b5eea3967487bb3bebbc07a655c3e427e8c45f49bb06e"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -51690,8 +51690,8 @@
     },
     {
       "path": "config/public-files.json",
-      "bytes": 918014,
-      "sha256": "175e7af46e9513c941758ef25ffadc0085e12f274d5d3aac71f94f4ad137d5d0"
+      "bytes": 918140,
+      "sha256": "304be57d60f8b6eb9ffb68951aa7ddf3fd2bcf3ec4e15598875123975fe92bc2"
     },
     {
       "path": "config/raw-intake-assets.json",
@@ -51717,6 +51717,26 @@
       "path": "docs/architecture.md",
       "bytes": 19041,
       "sha256": "4142b69b74d04a64ecac75bdfc7651bfa5034840696535a32db4e5a265e31823"
+    },
+    {
+      "path": "docs/badges/benchmark.svg",
+      "bytes": 614,
+      "sha256": "451c619185f7232bbae223eb7ae3e473a7ebc16d7b80b7c034c1ac63600ed934"
+    },
+    {
+      "path": "docs/badges/license.svg",
+      "bytes": 567,
+      "sha256": "179a6a2add05764425799127de5177bd60a500caa7cf9f74a0aa6ac33c5d05ad"
+    },
+    {
+      "path": "docs/badges/manuscript.svg",
+      "bytes": 589,
+      "sha256": "04556c7775c3db6ffbb590d15552358f1d96288baf90d2654e6a8bc8dd7b101b"
+    },
+    {
+      "path": "docs/badges/wins.svg",
+      "bytes": 596,
+      "sha256": "b7486e35a9faf2e804a13d63fd5c038cbf5ef13e8907688b193591651df72dd4"
     },
     {
       "path": "docs/commands.md",

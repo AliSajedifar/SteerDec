@@ -1,56 +1,90 @@
 # SteerDec
 
-SteerDec combines a large language model (LLM) with graph search to propose microservice boundaries for Java monoliths. Its **decomposition builder** uses the source code to construct a first service map. Its **decomposition refiner** uses graph search to improve that map or a compatible design supplied by another tool.
+**Steerable, Auditable Microservice Decomposition for Java Monoliths**
 
-Consider JPetStore. An architect knows that an order and its line items belong together. That settles one relationship in a program with 26 Java types. Where should the other types go? And if the architect later decides that catalog browsing must stay in a particular service, which parts of the design should still be free to move?
+[![Manuscript in preparation](docs/badges/manuscript.svg)](#project-status) [![10 Java systems and 5 comparison methods](docs/badges/benchmark.svg)](#steerdec-leads-in-158-of-200-benchmark-comparisons) [![158 of 200 pairwise wins, 79 percent](docs/badges/wins.svg)](#steerdec-leads-in-158-of-200-benchmark-comparisons) [![Apache 2.0 license](docs/badges/license.svg)](LICENSE)
 
-[How it works](#how-it-works) · [Benchmark](#how-do-the-boundaries-compare) · [Research studies](research/README.md) · [Try it](#try-it)
+Where should one service end and the next begin? In a Java shop application, a call graph shows which classes talk to each other. It takes knowledge of the business to say that an order and its line items must stay together, even when the team moves them to a different service.
 
-## How it works
+SteerDec builds a first service map and then revisits its boundaries. A language model reads names in the code and suggests where to look. Deterministic algorithms assign every Java type, test the proposed changes and record the moves that improve the design’s graph score. The architect can inspect a map, add a rule in plain English and continue from that version.
 
-The builder uses two clues. Calls between types show **which parts interact**. Words in class, method and field names suggest **what those parts do**. The LLM selects descriptive terms from each eligible type’s own identifiers and, when needed, proposes a service count. A deterministic algorithm combines the evidence and assigns every Java type in scope to one candidate service.
+- **Benchmark.** SteerDec had the better result in **158 of 200 comparisons (79%)** across ten Java systems, five other methods and four metrics. It kept a larger share of static call weight inside services in **45 of 50** comparisons.
+- **Independent refinement.** The refiner improved the average modularity and cross-service call measures on **all ten systems** when starting from types grouped by name. It also refined designs from **three other tools** on Plants.
+- **Architect control.** Two scripted dialogues followed a requirement from plain English through a design change. **All nine accepted moves** preserved the active rules.
+- **The LLM’s contribution.** Controlled studies varied the service count, the words used to group classes, the way search picked its next target and the choice of **four language models**.
 
-The refiner then works in rounds. The LLM can choose six types to examine. The search engine tries transfers and swaps, checks the architect’s active rules, and scores each legal change on the dependency graph. If the best move found in a round improves the refinement score *Q*, the refiner records the change. The next round can build on that version.
+<a id="how-it-works"></a>
 
-[![Architecture of SteerDec. Java source enters the builder. Its output, an imported design or an edited version can enter the refiner.](docs/figures/architecture.png)](docs/figures/architecture.pdf)
-*An architect can set a requirement before construction, inspect a recorded version, or let the search run on its own. Select any figure to open its full-size PDF.*
+## Two stages build and refine a service map
 
-## What can move in JPetStore?
+[![The builder turns Java code into a complete service map. The refiner can start from that map, an imported design or an architect’s saved edit.](docs/figures/architecture.png)](docs/figures/architecture.pdf)
 
-In a scripted walkthrough, the architect requested four to five services and asked to keep `Order` and `LineItem` together. The builder produced four services. After inspecting them, the architect placed `CatalogController` in `S01` and pinned it there. The refiner later moved the order pair from `S03` to `S02`. The order pair could change services together. The pin kept the catalog controller in `S01`.
+| Decision | LLM proposal | Deterministic execution |
+| --- | --- | --- |
+| Build the first map | Select words from each eligible type’s own names to describe its role. Propose a service count when needed. | Combine those words with static code dependencies and assign each type in scope to exactly one service. |
+| Refine a boundary | Pick six types worth examining, or decline. | In the main study, try moving up to four selected types to one service or swapping one for one. Save the best legal move found in the round if it raises the graph score, *Q*. |
+| Apply an architect’s request | Translate an English requirement into a rule or a proposed edit. | Check the named types, services and rules. Apply the accepted changes and carry the active rules into the next search. |
 
-[![Three JPetStore maps show the builder output, the catalog edit, and the order pair moving together during refinement.](docs/figures/jpetstore.png)](docs/figures/jpetstore.pdf)
+An architect can enter **before construction**, **after inspecting a starting map**, or **between refinement runs**. Eight edit commands cover adding or removing a service, reducing the count, placing types, keeping types together or apart, and forbidding or allowing only specified destinations. Automatic moves preserve the service count and keep every type assigned. [Steering commands and worked example](docs/steering.md)
 
-## How do the boundaries compare?
+## SteerDec leads in 158 of 200 benchmark comparisons
 
-We compared the complete two-stage method with five other decomposition methods on **ten Java systems**, ranging from 23 to 536 types. We averaged five observations per system and method, using saved outputs for the five comparison methods. Across four architectural metrics, **SteerDec had the more favorable mean in 158 of 200 comparisons (79%)**. Each comparison pairs one system, one other method and one metric.
+Each comparison pairs SteerDec with one other method on one system and one metric. We averaged five observations per system and method, using saved results for MSExtractor, HierDec, MO2oM-Hard, Data-Centric and MonoEmbed. Ten systems × five methods gives 50 comparisons per metric.
 
-The clearest result was for communication across boundaries. In **45 of 50** comparisons, a smaller share of the statically observed call weight crossed between SteerDec’s proposed services. In the chart, each row is one application; the teal diamond is SteerDec. [How to read the four measures](research/README.md#reading-the-benchmark)
+| Architectural measure | SteerDec mean | Pooled peer mean | SteerDec wins |
+| --- | ---: | ---: | ---: |
+| SM ↑ · strength of connections inside services relative to those between services | 0.108 | 0.052 | 43/50 |
+| Static ICP ↓ · share of static call weight crossing service boundaries | 0.359 | 0.594 | **45/50** |
+| IFN ↓ · average number of types per service accessed from another service | 2.70 | 4.21 | 33/50 |
+| NED ↓ · share of types in services with fewer than 5 or more than 20 types | 0.314 | 0.541 | 37/50 |
 
-[![Ten systems compared across structural modularity, cross-service call weight, exposed types per service, and service sizes. Favorable counts are 43, 45, 33 and 37 out of 50.](docs/figures/benchmark.png)](docs/figures/benchmark.pdf)
+[![Per-system results for all six methods across the four architectural measures. Each teal diamond is SteerDec.](docs/figures/benchmark.png)](docs/figures/benchmark.pdf)
 
-## Can the refiner improve a design it did not build?
+Apache Roller makes the call measure tangible. SteerDec proposed **19 services**, with **48.5%** of static call weight crossing their boundaries. HierDec proposed **395 services**, with **93.9%** crossing. HierDec had fewer externally accessed types per service. [Benchmark details](research/README.md#reading-the-benchmark)
 
-We ran the same refiner five times per application from each of two starts, for **100 runs**. One start came from the builder. The other grouped types by their fully qualified Java names at the same service count. Builder starts reached higher mean final *Q* on all ten systems. Starting from the name-sorted designs, refinement improved mean structural modularity and reduced mean cross-service call weight on every system.
+## The same refiner improves designs it did not build
 
-We also imported actual decompositions of Plants from MO2oM-Hard, Data-Centric and MonoEmbed. The refiner kept their original service counts of six, four and nine. All three gained in *Q* and structural modularity. The orange arrow marks a small rise in the share of cross-service call weight for MO2oM-Hard.
+[![Refinement of name-sorted starts on ten systems and of three imported Plants designs, showing each design before and after search.](docs/figures/refinement.png)](docs/figures/refinement.pdf)
 
-[![Before and after refinement from name-sorted designs on ten systems and from three other tools’ designs on Plants.](docs/figures/refinement.png)](docs/figures/refinement.pdf)
+- **Start from names alone.** We grouped types by their fully qualified Java names, matched the builder’s service count and ran each starting strategy five times per system. From name-sorted starts, *Q* rose in **45/50 runs**. Mean SM improved from **0.009 to 0.037** and Static ICP from **0.799 to 0.591**, with both measures improving on every system. Starting from the builder still yielded higher final *Q* in **49/50 matched pairs** and on average on all ten systems.
+- **Start from another tool.** On Plants, we imported the complete maps from MO2oM-Hard, Data-Centric and MonoEmbed. All three retained their respective **6, 4 and 9 services** and improved in *Q*, SM and IFN. For MO2oM-Hard, the share of types in unusually sized services fell from **0.351 to zero**. [Imported designs and outcomes](research/README.md#starting-from-someone-elses-design)
 
-## What if the architect changes a decision?
+## Architects can revise a decision and keep earlier rules
 
-In a separate scripted Plants case, the architect asked for exactly five services. They initially pinned `AccountServlet` and `LoginInfo` to `S01`, then explicitly moved both pins to `S02`. The earlier instruction to keep `ImageServlet` separate still held. Across the JPetStore and Plants dialogues, **all nine accepted refinement moves preserved every active constraint**. [Use the public steering commands](docs/steering.md)
+**JPetStore · Keep a pair together without fixing its destination.** The architect asked for four to five services and required `Order` and `LineItem` to stay together. The builder chose four. After inspection, the architect pinned `CatalogController` to S01. That edit lowered *Q* from **2.66 to 2.48**. The refiner then moved the order pair from S03 to S02 while the catalog controller stayed put. Two accepted moves brought *Q* to **2.72**.
 
-[![Five recorded versions of Plants. The account pair moves to S01 and later back to S02 when both pins change. ImageServlet remains separate.](docs/figures/plants.png)](docs/figures/plants.pdf)
+[![JPetStore before the edit, after the catalog pin, and after the order pair moved together.](docs/figures/jpetstore.png)](docs/figures/jpetstore.pdf)
 
-## Try it
+**Plants · Change the destination without losing the separation rule.** The architect asked for exactly five services, then pinned `AccountServlet` and `LoginInfo` to S01 and kept `ImageServlet` separate. With those pins in force, seven accepted moves raised *Q* from **2.91 to 3.48** and brought NED from **0.19 to zero**. The architect then moved both pins to S02. The separation still held, and the next search kept that design.
 
-The [CPU quickstart](docs/quickstart.md) groups six shop classes into three services. With the documented dependencies installed, run this from the repository root with a fresh output filename:
+[![Plants timeline showing seven moves under the original pins, followed by the architect’s revision and a final run with no accepted moves.](docs/figures/plants.png)](docs/figures/plants.pdf)
+
+In the original scripted dialogues, three of five requests translated as intended on the first response. After targeted translation checks, **all five fresh requests** did. Across the two repaired dialogues, all **nine** accepted moves respected every active rule.
+
+## Controlled studies behind the design
+
+- **Which builder decisions matter?** Holding the code evidence fixed, the LLM’s service count gave better NED than a size-based rule on five systems and tied on five. At a common service count, model-selected words beat an selector that favors words rare in the project on SM on six systems, tied on one and trailed on three.
+- **Where should search look first?** After two fresh sets of moves had been evaluated, LLM-guided search had higher mean recorded *Q* than both graph-based selection rules on all ten systems. At the final endpoint, it led the boundary rule on three systems and the reference rule on one.
+- **Does the choice of language model matter?** We compared Qwen2.5-14B, Qwen3-14B, Gemma 4 12B and DeepSeek-Coder-V2-Lite-Instruct on JPetStore and Plants. Qwen3 reached the highest mean final *Q* on both. On JPetStore it used 156 calls across five runs, versus 26 for Qwen2.5. [Study designs and results](research/README.md#which-decisions-benefit-from-the-language-model)
+
+## Explore the repository
+
+| Directory | Start here to… |
+| --- | --- |
+| [steerdec/](steerdec/) | Find the public Python CLI and its entry points. |
+| [components/](components/README.md) | Follow the implementations of construction, refinement and steering. |
+| [research/](research/README.md) | Read the experiments and find the paper configuration. |
+| [docs/](docs/) | Install the software and follow a workflow on your own inputs. |
+| [examples/](examples/) | Inspect the sample inputs and a structured design requirement. |
+
+**Build a first map on CPU.** After the quickstart setup, run this from the repository root. The example groups six shop classes into three services with a supplied service count.
 
 ```sh
 python -m steerdec construct --input examples/shop-affinities.json --output grouping.json
 ```
 
-Open `grouping.json` to find Cart paired with Order, Invoice with Payment, and Label with Shipment. This example uses a supplied service count. For the full LLM workflow, see [installation](docs/installation.md) and the [project workflows](docs/workflows.md).
+**Steer a design.** Follow the worked example to submit an English requirement, inspect the saved grouping and revise it. The scientific workflow uses the documented model assets and runtime. [CPU quickstart](docs/quickstart.md) · [Steering walkthrough](docs/steering.md) · [Import a design](docs/workflows.md#standard-external-partitions) · [CLI reference](docs/commands.md)
 
-*Manuscript in preparation.* [Research studies and the LLM’s contribution](research/README.md) · [Architecture](docs/architecture.md) · [Implementation](components/README.md) · [Development guide](docs/development.md) · [Apache-2.0 license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+## Project status
+
+Manuscript in preparation. [Installation](docs/installation.md) · [Paper configuration](research/README.md#run-the-research-configuration) · [Development guide](docs/development.md) · [Apache-2.0 license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
