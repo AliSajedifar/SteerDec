@@ -12,8 +12,8 @@ SteerDec gives the language model a specific decision in each stage. In the **De
 
 ### Key results at a glance
 
-- **79% pairwise wins (158/200).** Across ten Java systems, five comparison methods and four architectural metrics, SteerDec kept a larger share of static call weight inside service boundaries in **45/50 comparisons** and achieved higher structural modularity in **43/50**.
-- **Plain-English steering at three points.** Architects can set requirements before construction, edit a starting map before refinement, or revise a saved result between runs. Across two scripted cases with the repaired translator, **all five fresh requests** were interpreted as intended on the first response, and **all nine accepted moves** respected the active rules.
+- **158/200 pairwise wins (79%) against five research baselines.** We compared SteerDec with MSExtractor, HierDec, MO2oM-Hard, Data-Centric and MonoEmbed on ten Java systems and four architectural metrics. SteerDec averaged **more than twice the structural modularity** of the pooled baselines (0.108 vs. 0.052, 43/50 wins). Its mean share of static call weight crossing service boundaries was **about 40% lower** (0.359 vs. 0.594, **45/50 wins**). Its mean IFN and NED were also lower than the pooled peer means.
+- **Plain-English steering at three points.** Architects can set requirements before construction, edit a starting map before refinement, or revise a saved result between runs. With targeted translation checks in place, **all five fresh requests** across two scripted cases translated as intended on the first response. The refiner then accepted **nine moves with zero active-rule violations**.
 - **One refiner for compatible service maps.** Starting from types grouped by name, the refiner raised its graph score in **45/50 runs**. On **all ten systems**, mean modularity rose and a smaller share of static call weight crossed service boundaries. On Plants it also refined maps from **three other tools** while preserving each tool’s service count.
 - **Controlled studies of the LLM’s contribution.** We varied the choice of source terms, the number of services and the way search selected its next target. We also compared four language models on the same refiner to see how the choice of model affected the final map and the work it took to get there.
 
@@ -33,7 +33,7 @@ Before construction, an architect can give an exact service count, specify a ran
 
 ## SteerDec leads in 158 of 200 benchmark comparisons
 
-We evaluated the full builder-and-refiner pipeline on ten Java systems ranging from 23 to 536 types. Five systems came from earlier decomposition studies, and five were additional open-source applications. For each system and metric, we compared SteerDec’s mean over five observations with the corresponding mean from saved runs of MSExtractor, HierDec, MO2oM-Hard, Data-Centric and MonoEmbed. That gives **50 comparisons per metric**, with each system contributing equally.
+To compare SteerDec with the state of the art in microservice decomposition, we selected five research baselines from the 2022–2026 literature. We evaluated ten Java systems with 23–536 types, including five from earlier studies and five additional open-source applications. For each system and metric, we compared SteerDec’s mean over five observations with the corresponding mean from each baseline’s saved runs, giving **50 comparisons per metric**. The benchmark uses the single-assignment view of Mo2oM (MO2oM-Hard) and the fixed-representation variant of MonoEmbed. [MSExtractor](https://doi.org/10.1016/j.infsof.2022.106996) · [HierDec](https://doi.org/10.1145/3530019.3530040) · [Mo2oM](https://arxiv.org/abs/2508.07486) · [Data-Centric](https://doi.org/10.1016/j.infsof.2026.108141) · [MonoEmbed](https://doi.org/10.1007/s10664-025-10732-z)
 
 | Architectural measure | SteerDec mean | Pooled peer mean | SteerDec wins |
 | --- | ---: | ---: | ---: |
@@ -45,13 +45,13 @@ We evaluated the full builder-and-refiner pipeline on ten Java systems ranging f
 
 [![Per-system results for all six methods across the four architectural measures. Each teal diamond is SteerDec.](docs/figures/benchmark.png)](docs/figures/benchmark.pdf)
 
-Apache Roller’s 536 types illustrate why it helps to read two measures together. HierDec’s **395 services** averaged 0.74 externally accessed types per service, compared with 6.25 for SteerDec’s **19 services**. When we measured how much static call weight crossed a boundary, **93.9% crossed in HierDec’s design and 48.5% in SteerDec’s**. [Reading the benchmark](research/README.md#reading-the-benchmark)
+On **Apache Roller** (536 Java types), HierDec divided the system into **395 services**, averaging 0.74 externally accessed types per service. SteerDec used **19 services** and averaged 6.25. Looking at the calls between those services gives a different view of the same designs. With SteerDec, **48.5%** of static call weight crossed a boundary, nearly half of HierDec’s **93.9%**. [Reading the benchmark](research/README.md#reading-the-benchmark)
 
 ## A refiner for designs built elsewhere
 
-**Starting from Java names.** To isolate what the refiner could contribute, we grouped types by fully qualified name and gave each application the same service count as its builder-produced map. From those name-sorted starts, the refiner raised *Q* in **45/50 runs**. Mean modularity rose and mean cross-service call weight fell on every application, bringing the ten-system averages from **0.009 to 0.037** for SM and **0.799 to 0.591** for Static ICP. Giving the same refiner a builder-produced map yielded a higher final *Q* in **49/50 matched pairs** and a higher mean endpoint on all ten systems.
+**Starting from Java names.** To isolate what the refiner could contribute, we grouped types by fully qualified name and gave each application the same service count as its builder-produced map. From those name-sorted starts, the refiner raised *Q* in **45/50 runs**. Mean modularity rose and mean cross-service call weight fell on every application, with ten-system averages of **SM 0.009 → 0.037** and **Static ICP 0.799 → 0.591**. Giving the same refiner a builder-produced map yielded a higher final *Q* in **49/50 matched pairs** and a higher mean endpoint on all ten systems.
 
-**Starting from another tool’s output.** Each external tool supplied its own complete grouping of the 37 Java types in Plants. The refiner took MO2oM-Hard’s six services, Data-Centric’s four and MonoEmbed’s nine as given, then improved *Q*, SM and IFN for all three maps. In the MO2oM-Hard map, the share of types in services outside the 5–20 size range fell from **0.351 to zero** while the map still contained six services. [Imported designs and results](research/README.md#starting-from-someone-elses-design)
+**Starting from another tool’s output.** Each external tool supplied its own complete grouping of the 37 Java types in Plants. The refiner took MO2oM-Hard’s six services, Data-Centric’s four and MonoEmbed’s nine as given, then improved *Q*, SM and IFN for all three maps. In the six-service MO2oM-Hard map, all types ended up in services within the 5–20 size range (**NED 0.351 → 0.000**). [Imported designs and results](research/README.md#starting-from-someone-elses-design)
 
 [![Refinement of name-sorted starts on ten systems and of three imported Plants designs, showing each design before and after search.](docs/figures/refinement.png)](docs/figures/refinement.pdf)
 
@@ -59,13 +59,13 @@ Apache Roller’s 536 types illustrate why it helps to read two measures togethe
 
 ### JPetStore · Keep an order together while pinning the catalog
 
-The architect asked for four to five services and wanted `Order` and `LineItem` to remain together wherever they ended up. After the builder returned four services, the architect inspected the map and pinned `CatalogController` to S01. Although that edit lowered *Q* from **2.66 to 2.48**, it left the order pair free to move together. Over two accepted moves, the refiner shifted the pair from S03 to S02 while the catalog controller stayed in S01, bringing *Q* to **2.72**.
+The architect asked for four to five services and wanted `Order` and `LineItem` to remain together wherever they ended up. After the builder returned four services, the architect inspected the map and pinned `CatalogController` to S01. Although that edit lowered *Q* from 2.66 to 2.48, it left the order pair free to move together. Over two accepted moves, the refiner shifted the pair from S03 to S02 while the catalog controller stayed in S01, raising the score from its edited value (**Q 2.48 → 2.72**).
 
 [![JPetStore before the edit, after the catalog pin, and after the order pair moved together.](docs/figures/jpetstore.png)](docs/figures/jpetstore.pdf)
 
 ### Plants · Change a pin and carry the earlier rule forward
 
-With exactly five services requested, the architect pinned `AccountServlet` and `LoginInfo` to S01 and asked to keep `ImageServlet` separate. Under those rules, seven automatic moves raised *Q* from **2.91 to 3.48** and reduced NED from **0.19 to zero**. When the architect later moved both pins to S02, the separation rule carried over and the next search retained that version.
+With exactly five services requested, the architect pinned `AccountServlet` and `LoginInfo` to S01 and asked to keep `ImageServlet` separate. Under those rules, seven automatic moves improved the graph score (**Q 2.91 → 3.48**) and brought every type into a service within the 5–20 size range (**NED 0.19 → 0.00**). When the architect later moved both pins to S02, the separation rule carried over and the next search retained that version.
 
 [![Plants timeline showing seven moves under the original pins, followed by the architect’s revision and a final run with no accepted moves.](docs/figures/plants.png)](docs/figures/plants.pdf)
 
@@ -74,7 +74,7 @@ The two dialogues let us check both what SteerDec understood and what it subsequ
 ## Controlled studies behind the design
 
 - **Choosing terms and service counts.** With term selection held fixed, the LLM’s choice of service count gave better size balance (NED) than a size-based rule on five systems and tied on the other five. Holding the count fixed let us test a different decision. Compared with selecting up to five terms per type by highest inverse document frequency (IDF), selecting terms with the LLM yielded higher SM on six systems, equal SM on one and lower SM on three.
-- **Choosing where to search.** After two fresh sets of candidate moves had been evaluated, LLM-guided search had higher mean recorded *Q* than both graph-based selection rules on all ten systems. By the end of the runs, it led the boundary rule on three systems and the reference rule on one.
+- **Choosing where to search.** After two fresh neighborhood evaluations, the LLM-guided refiner had higher mean recorded *Q* than both graph-based rules on **all ten systems**. By the end of the runs, it led Boundary on three systems and Reference on one. Across complete runs, the search averaged **5.7k candidate evaluations with the LLM**, compared with **10.3k for Boundary** and **24.7k for Reference**.
 - **Changing the language model.** We compared Qwen2.5-14B, Qwen3-14B, Gemma 4 12B and DeepSeek-Coder-V2-Lite-Instruct on JPetStore and Plants. Qwen3 reached the highest mean final *Q* on both systems, using 156 calls across five JPetStore runs compared with 26 for Qwen2.5. [Study designs and results](research/README.md#which-decisions-benefit-from-the-language-model)
 
 ## Repository map and quickstart
