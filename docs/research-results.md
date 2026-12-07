@@ -2,6 +2,8 @@
 
 [Project](../README.md) · [Method](architecture.md) · [Steering case study](steering.md) · [Developer guide](development.md)
 
+The [illustrated project overview](../README.md) and [research studies](../research/README.md) use *decomposition builder* and *decomposition refiner*. In the code and earlier experiment records these components are called Baseline Maker and Optimizer.
+
 The recorded GPU runs in this case study used the reviewed predecessor. SteerDec is a renamed successor with its own source bindings.
 
 ## Problem and intended use
