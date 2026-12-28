@@ -148,7 +148,7 @@ def _publish(final):
 
 
 def live_result(answer, out):
-    if answer['status'] == 'NO_INTENT':
+    if answer['status'] in ('NO_INTENT', 'NATIVE_NOT_APPLICABLE'):
         return answer
     finalized = _finalize_locked(Path(out)/'OPTIMIZER_RESULT_STATE.json', live=answer)
     return dict(finalized, operation_status=answer['status'], reused=answer['status']=='REUSED_COMPLETE',

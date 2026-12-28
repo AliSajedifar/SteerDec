@@ -176,13 +176,41 @@ def resolve(ref, catalog, kind):
     return matches[0]
 
 
+def service_namespace(catalog, commands, generated=None):
+    # Imported aliases can already be ambiguous. Preserve them until referenced.
+    # An owner is distinct from its spelling, even for an imported new: ID.
+    owners = {}
+    for service in catalog:
+        for field in ('id', 'name', 'handle', 'fqn'):
+            alias = service.get(field)
+            if alias is not None:
+                owners.setdefault(alias, set()).add(('existing', service['id']))
+    proposed = set()
+    for command in commands:
+        if command['op'] != 'add_service':
+            continue
+        ref = command['ref']
+        aliases = {ref}
+        if 'name' in command:
+            aliases.add(command['name'])
+        if generated is not None:
+            aliases.add(generated[ref])
+        for alias in aliases:
+            owners.setdefault(alias, set()).add(('new', ref))
+        proposed.update(aliases)
+    for alias in sorted(proposed):
+        require(len(owners[alias]) == 1, 'NEEDS_CLARIFICATION',
+                dict(reference=alias, service_owners=sorted(owners[alias])))
+    return owners
+
+
 def validate_plan(plan, base_id, entity_catalog, service_catalog):
     require(type(plan) is dict and set(plan) == {'schema_version', 'base_snapshot_id', 'commands'} and
             plan['schema_version'] == VERSION, 'INVALID_PLAN', 'Exact v1 plan required')
     require(plan['base_snapshot_id'] == base_id, 'STALE_BASE', 'Selected snapshot changed')
     require(type(plan['commands']) is list and 1 <= len(plan['commands']) <= 32, 'INVALID_PLAN', 'Expected 1..32 commands')
-    commands = deepcopy(plan['commands']); refs = set(); names = {s.get('name') for s in service_catalog}
-    existing = {s.get(key) for s in service_catalog for key in ('id', 'name', 'handle', 'fqn')}
+    commands = deepcopy(plan['commands'])
+    refs = set()
     for c in commands:
         require(type(c) is dict and c.get('op') in FIELDS, 'INVALID_PLAN', 'Unknown command')
         required, optional = FIELDS[c['op']]
@@ -191,20 +219,27 @@ def validate_plan(plan, base_id, entity_catalog, service_catalog):
             ref = c['ref']; name = c.get('name')
             require(type(ref) is str and ref.startswith('new:') and len(ref) > 4 and ref not in refs,
                     'INVALID_PLAN', 'Unique new: service ref required')
-            require(ref not in existing, 'NEEDS_CLARIFICATION',
-                    'Temporary reference also identifies an existing service: ' + ref)
-            if name is not None:
-                require(type(name) is str and 0 < len(name.strip()) <= 120 and name not in names,
-                        'CONFLICT', 'Service name must be unique and nonempty')
-                names.add(name)
+            if 'name' in c:
+                require(type(name) is str and 0 < len(name.strip()) <= 120,
+                        'INVALID_PLAN', 'Expected a nonblank service name of at most 120 characters')
             refs.add(ref)
+    owners = service_namespace(service_catalog, commands)
+
+    def service(alias):
+        require(type(alias) is str and alias.strip() and alias in owners,
+                'INVALID_PLAN', 'Unknown service: ' + str(alias))
+        matches = owners[alias]
+        require(len(matches) == 1, 'NEEDS_CLARIFICATION',
+                dict(reference=alias, candidates=sorted(key for _, key in matches)))
+        kind, key = next(iter(matches))
+        require(kind != 'new' or alias == key, 'INVALID_PLAN', 'Use the explicit new: service ref')
+        return key
+
     for c in commands:
         if 'entities' in c:
             c['entities'] = ids([resolve(e, entity_catalog, 'TYPE') for e in ids(c['entities'])])
             require(c['op'] not in ('together', 'separate') or len(c['entities']) >= 2, 'INVALID_PLAN', 'At least two TYPEs')
             require(c['op'] != 'separate' or len(c['entities']) == 2, 'NEEDS_CLARIFICATION', 'Separate must be pairwise')
-        def service(s):
-            return s if s in refs else resolve(s, service_catalog, 'service')
         if 'service' in c: c['service'] = service(c['service'])
         if 'services' in c: c['services'] = ids([service(s) for s in ids(c['services'])])
         if c['op'] == 'reduce_count':
@@ -222,14 +257,18 @@ def apply(plan, partition, active_rules, service_catalog, entity_catalog, *, bas
     catalog = deepcopy(service_catalog); original_services = {s['id'] for s in catalog}
     require(set(owners.values()) == original_services, 'INVALID_PLAN', 'Parent must occupy every declared service')
     rules = normalize_rules(active_rules, entities, original_services); before_rules = deepcopy(rules)
-    refs = {}; edit_key = digest(dict(base=base_snapshot_id, commands=commands, lineage=lineage))
+    edit_key = digest(dict(base=base_snapshot_id, commands=commands, lineage=lineage))
     if creation_scope is not None:
         require(type(creation_scope) is str and len(creation_scope)==64, 'BINDING_ERROR', 'Revision/request creation scope required')
         edit_key = digest(dict(version='user-service-creation-v2', scope=creation_scope, commands=commands))
+    # Keep the original creation digest over normalized commands. Check the
+    # resulting IDs against every alias before applying even the first command.
+    refs = {c['ref']: 'U-' + digest([edit_key, c['ref']]) for c in commands if c['op'] == 'add_service'}
+    service_namespace(catalog, commands, refs)
     for c in commands:
         if c['op'] == 'add_service':
-            sid = 'U-' + digest([edit_key, c['ref']])
-            refs[c['ref']] = sid; catalog.append(dict(id=sid, name=c.get('name', sid)))
+            sid = refs[c['ref']]
+            catalog.append(dict(id=sid, name=c.get('name', sid)))
     def target(s): return refs.get(s, s)
     pins = {}; replacements = []; retired = set(); reductions = []
     for c in commands:

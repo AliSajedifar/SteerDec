@@ -328,6 +328,9 @@ def _run_state_locked(from_state, out, cache, ctx):
         require(a.checked_reference(final['record']['edited_parent'],final['path'])==start['path'],'BINDING_ERROR','Completed request start')
         return dict(status='REUSED_COMPLETE',next_state=str(final['path']),revision_id=final['revision_id'],new_model_calls=0,
                     invocation=invocation('REUSED_COMPLETE'),translation_calls=0)
+    limit = a.native_limit(selected)
+    if limit is not None:
+        return limit
     resources=None;tick=time.perf_counter()
     def close():
         nonlocal resources

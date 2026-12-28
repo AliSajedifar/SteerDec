@@ -90,12 +90,17 @@ def execute(a, runs, *, submission=None):
                         'ACCEPTED_SCIENTIFIC_INPUT_CHANGED')
             if row.get('descriptor_sha256'):
                 require(bundle['descriptor_sha256'] == row['descriptor_sha256'], 'DESCRIPTOR_HASH')
+            # Maker owns this prior. It never gates imported partitions or CPU construction.
+            bounds(len(bundle['type_order']))
             items = prepare_run(bundle['descriptor'], out/key, a.source_root)
             check_features(bundle, items[0], read(out/key/'SOURCE_RECEIPT.json'))
             bundles[key] = bundle
             prepared[key] = items
         except Exception as exc:
-            block(key, 'source', 'BLOCKED_SOURCE', exc)
+            if str(exc) == 'INPUT_DOMAIN_CONFLICT':
+                block(key, 'K_domain', 'MAKER_DOMAIN_CONFLICT', exc)
+            else:
+                block(key, 'source', 'BLOCKED_SOURCE', exc)
 
     from prepared_input import pair
     freeze = dict(version=VERSION, created_UTC=now(), config_sha256=digest(cfg),

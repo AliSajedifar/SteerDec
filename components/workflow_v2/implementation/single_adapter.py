@@ -134,20 +134,16 @@ def prepare(descriptor,base,run_id,study,release,plan_path,completion_status=Non
         reg['accepted_input'] = read(Path(plan_path).parent/'ACCEPTED_INPUT.json')
     validate_registration(reg)
     exact(study/'REGISTRATION.json',reg)
-    if plan['native_profile'] == 'workflow_small_n':
-        from steerdec.pilot_contracts import PilotConfig
-        native_config = PilotConfig.from_dict(bound['snapshot']['input']['original']['context']['configuration'])
-        required = read(release/'metadata/R2_TEMPLATE.json')['effective_profile']['focus_components']
-        require(required == 6, 'REGISTERED_FOCUS_SIZE')
-        count = len(native_config.components)
-        if count < required:
-            applicability = dict(status='NATIVE_NOT_APPLICABLE', selectable_components=count, required=required,
-                                 baseline=str(a['base']), seal_sha256=digest(a['seal']),
-                                 maker_manifest_sha256=plan['maker_manifest_sha256'],
-                                 native_manifest_sha256=plan['release_manifest_sha256'],
-                                 optimizer_started=False, native_model_calls=0)
-            exact(study/'BINDING_CHECK.json', applicability)
-            return None, None, a, applicability
+    from workflow_applicability import focus
+    count, required = focus(release, bound['snapshot']['input']['original']['context']['configuration'])
+    if count < required:
+        applicability = dict(status='NATIVE_NOT_APPLICABLE', selectable_components=count, required=required,
+                             baseline=str(a['base']), seal_sha256=digest(a['seal']),
+                             maker_manifest_sha256=plan['maker_manifest_sha256'],
+                             native_manifest_sha256=plan['release_manifest_sha256'],
+                             optimizer_started=False, native_model_calls=0)
+        exact(study/'BINDING_CHECK.json', applicability)
+        return None, None, a, applicability
     snapshot=bound['snapshot'];inp=snapshot['input'];state=inp['original']['parent'];k=a['b']['chosen_K'];q=snapshot['start']['parent_Q']
     source=study/'input';data=source/'pair_data'
     envelope=dict(origin=ORIGIN,project=subject,k=k,validated_state=state,validated_configuration=cfg,lineage=reg)

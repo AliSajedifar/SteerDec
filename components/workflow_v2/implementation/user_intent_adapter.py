@@ -196,6 +196,23 @@ def publish_edit(parent, plan, out, *, request_id=None, acceptance=None):
     return load_parent(out/'EDITED_START.json')
 
 
+def native_limit(parent):
+    from workflow_applicability import focus
+    from workflow_usage import invocation
+    count = len(parent['entities'])
+    if parent.get('derived_binding'):
+        bound = read(parent['derived_binding'])
+        cfg = bound['snapshot']['input']['original']['context']['configuration']
+    else:
+        cfg, _ = original_partition(parent['auth'])
+    selectable, required = focus(RELEASE, cfg)
+    if count < required or selectable < required:
+        return dict(status='NATIVE_NOT_APPLICABLE', selected_parent=str(parent['path']),
+                    revision_id=parent['revision_id'], TYPE_count=count, selectable_components=selectable,
+                    required=required, optimizer_started=False, new_model_calls=0, translation_calls=0,
+                    invocation=invocation('NATIVE_NOT_APPLICABLE'))
+
+
 def prepare_native(parent, study):
     from prepared_input import check_pair
     from workflow_calibration import load
@@ -207,6 +224,8 @@ def prepare_native(parent, study):
     from r2_pair.common import exact as native_exact
     study = Path(study).resolve(); require(not study.exists(), 'OUTPUT_EXISTS', 'Fresh optimizer namespace required')
     require(parent['kind'] in (ORIGIN, PARTITION_START), 'BINDING_ERROR', 'Explicit native start required')
+    limit = native_limit(parent)
+    require(limit is None, 'NATIVE_NOT_APPLICABLE', limit)
     origin = parent['kind']
     bound = read(parent['derived_binding']); snapshot = bound['snapshot']; inp = snapshot['input']; state = inp['original']['parent']
     cfg = inp['original']['context']['configuration']; k = len(cfg['service_ids']); q = snapshot['start']['parent_Q']
@@ -335,7 +354,7 @@ def command_schema(base_id):
 
 
 COMMAND_MEANING = {
-    'add_service': 'Create one service. ref is a unique new:<label> reference usable by later commands; name is optional, unique, nonblank, at most 120 characters.',
+    'add_service': 'Create one service. Use its unique new:<label> ref throughout this batch. Optional name is nonblank and at most 120 characters. Neither ref nor name may identify another service, existing or proposed.',
     'remove_service': 'Retire the referenced service and redistribute its members subject to all active rules.',
     'reduce_count': 'Remove count services; count is a positive reduction, not a target K. Host chooses deterministic retirements.',
     'place': 'Move every listed TYPE to service AND persistently pin each there, including TYPEs already there. Optional replace_prior_pin=true only for an explicitly requested change of an earlier pin.',
@@ -620,6 +639,9 @@ def _run_one_cycle(from_state, text, out, cache, *, plan_check=None):
     from intent_receipt import submission, accepted, MEMBERS, reservation_path
     from workflow_usage import invocation
     selected = load_parent(from_state)
+    limit = native_limit(selected)
+    if limit is not None:
+        return limit
     submitted = submission(selected, text, out, sha((RELEASE/'metadata/RELEASE_IDENTITIES.json').read_bytes()))
     request_id = submitted['request_id']
     directory = out.with_name(out.name + '.translation')
