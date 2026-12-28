@@ -57,7 +57,7 @@ All rows below follow `python -B -m steerdec run ROUTE --`. Paths are supplied v
 | `report maker-parent` | `--descriptor D --baseline SUBJECT_DIR --baseline-run-id current_monolith --out FILE` | Deterministic saved-Maker authentication and reference envelope. |
 | `report run-state` | `--from-state STATE --out NEW_DIR --cache K` | Native binding, one model/native episode, then finalization. |
 | `report apply-intent` | `--from-state STATE --intent-file TEXT --out NEW_DIR --cache K` | Translation/edit/native episode, except blank `NO_INTENT`. |
-| `report pre-maker` | `--descriptor D --out NEW_DIR --cache K` | Ordinary or constrained Maker. Optional `--intent-file` **or** `--spec-file`, `--source-root`, `--provider-data`, `--config`. Defaults use the pinned standard component; the two submission forms are mutually exclusive. |
+| `report pre-maker` | `--descriptor D --out DIR` | Supply `--cache K` for live work. Optional `--intent-file` **or** `--spec-file`, `--source-root`, `--provider-data` and `--config`. Omit the cache for offline completion with a verified seal and the original submission. |
 | `report finalize` | `--from-state COMPLETED_STATE` | Authenticates fixed endpoints and builds/preserves reports beside the state; may compute official metrics. |
 | `report observe` | `--from-state COMPLETED_STATE --out REPORT_DIR` | Authenticated native observation supplement; optional `--calls-file` must match the already-bound member. |
 | `report ordinary-report` | `--composite DIR --producer production --out FILE` | Authenticates a sealed, closed ordinary endpoint and derives its presentation offline. Also accepts `small_n`, `production_v1` and `previous_production`. |
@@ -71,11 +71,11 @@ All rows below follow `python -B -m steerdec run ROUTE --`. Paths are supplied v
 | `partition convert-fqn` | `--project D --mapping FILE --out FILE` | Exact-unique-FQN conversion; complete service mapping required. |
 | `pre-maker catalog` | `--descriptor D --out FILE` | Source catalog for a structured pre-Maker specification. |
 | `pre-maker preview` | `--descriptor D --out FILE --spec-file FILE` | Compiles/validates a structured specification and K policy; this mode does not translate text. |
-| `pre-maker execute` | `--descriptor D --out NEW_DIR --cache K` | Same submission and completion rules as `report pre-maker`. Supply at most one text or JSON object file. |
+| `pre-maker execute` | `--descriptor D --out DIR` | Same live and offline rules as `report pre-maker`. Supply at most one text or JSON object file. |
 | `pre-maker verify` | `--out EXISTING_DIR` | Feature receipt verification; not a provider/readiness test. |
 | `intent apply-intent` | `--from-state STATE --intent-file TEXT --out NEW_DIR --cache K` | Direct standard cycle. The reporting facade also finalizes the result. |
 
-The `ordinary run` raw command and required asset/toolchain flags are shown in [workflows](workflows.md#raw-java-input). `raw-intake prepare|baseline|run` requires `--assets`, `--out` and exactly one of `--source-root`/`--prepared-descriptor`. Baseline/run additionally require `--baseline-out`, `--provider-data`, `--cache`; raw mode needs the declared checkout/toolchain arguments. It does not take ordinary's `--expected-commit` flag: the outer ordinary composite owns that precheck. Prepared-descriptor mode explicitly reports `parser_executed=false`.
+The `ordinary run` command and toolchain arguments are shown in [workflows](workflows.md#raw-java-input). `raw-intake prepare|baseline|run` requires `--assets`, `--out` and exactly one of `--source-root` or `--prepared-descriptor`. Baseline and run also require `--baseline-out`, `--provider-data` and `--cache`. The composite carries its expected commit, checkout, repository key and tree into preparation and carries the accepted descriptor and manifest hashes through baseline generation and registration. Standalone prepared-descriptor mode reports `parser_executed=false`.
 
 ## Optional and historical routes
 

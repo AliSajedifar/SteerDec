@@ -1,6 +1,6 @@
 # Quickstart: group six Java classes into three services
 
-The shop example gives SteerDec six class names and a score for how closely each pair belongs together. You ask for three services. The constructor returns the membership of each service, with every class assigned once. Use a writable checkout on a volume supporting hard links. The command runs on CPU using the files in this repository. [Shop input](../examples/shop-affinities.json)
+The shop example gives SteerDec six class names and a score for how closely each pair belongs together. You ask for three services. The CPU constructor returns the membership of each service, with every class assigned once. A read-only checkout works with writable output and temporary storage. [Shop input](../examples/shop-affinities.json)
 
 ## Run it on Windows
 

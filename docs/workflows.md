@@ -62,7 +62,7 @@ python -B -m steerdec run maker -- \
   --cache "$STEERDEC_PROVIDER_CACHE"
 ```
 
-The current Maker checks the prepared input before provider setup. It uses the unchanged configuration and provider data at the paths above. If no subject passes admission, the source failure remains in the output and no provider starts. For a valid subject, Maker makes bounded source-token selections and one K decision. The single subject directory is `maker/current_monolith/`.
+Maker checks the prepared descriptor and manifest, the source identity and the selected files before provider setup. It accepts a registered method config with identical bytes and the original or exactly relocated calibration files. If no subject passes admission, the source failure remains in the output and no provider starts. For a valid subject, Maker makes bounded source-token selections and one K decision. The single subject directory is `maker/current_monolith/`.
 
 A blocked invocation exits unsuccessfully, even if `FINAL_SEAL.json` was written. Preserve all its evidence. Successful publication requires a `SEALED` terminal, timing, `BASELINE.json`, `BASELINE_EXPORT.json`, `CONSUMER_HANDOFF.json`, a matching seal and a `COMPLETE` barrier in `../ALL_OUTPUTS_SEALED.json` with one run and one final baseline. Parent creation and reload check that these records agree.
 
@@ -129,9 +129,11 @@ python -B -m steerdec run report -- pre-maker \
 
 For text, replace `--spec-file ...` with `--intent-file /content/my-requirements.txt`. Direct `pre-maker execute` and `report pre-maker` reject repeated or conflicting forms and require a JSON object for a supplied specification. JSON `null` is invalid. Direct `preview` requires the specification alone. Text can invoke one translation. A structured input skips translation. Effective constraints still use Maker's concern and construction path. An exact or singleton K can avoid a K call. See [the method](architecture.md#constraints-and-explicit-cycles).
 
-For an effective constrained request, inspect `PRODUCTION_RECEIPT.json` and `FINAL_PARTITION.json`; its native parent is `constrained-maker/standard/EXTERNAL_ROOT.json`. Pass that parent explicitly to `report run-state` with a fresh output directory. Data-only admission is not native optimization.
+For an effective constrained request, keep `maker/CONSTRAINED_SEAL.json`, `TIMING.json`, the provider attempts, `FINAL_PARTITION.json`, `TERMINAL_STATUS.json` and `PRODUCTION_RECEIPT.json`. The last receipt permits selection only when the earlier records agree. The native parent is `constrained-maker/standard/EXTERNAL_ROOT.json`. Pass it explicitly to `report run-state` with a fresh output directory. Data-only admission starts no native episode.
 
-Omission, blank text or a validated empty specification delegates to ordinary Maker and records which form was submitted. Use `current_monolith` with `maker-parent`. For nonblank text translated to empty, keep the translation, `legacy/current_monolith`, `DELEGATED_COMPLETION.json` and `DELEGATED_MAKER_PARENT.json` together. A raw response alone never permits reuse. Preserve rejected or uncertain calls for reconciliation. The command will not retry them automatically.
+If publication failed after a sound seal, repeat the same command with the original input, submission, output path and calibration bytes. Omit `--cache` to allow only offline completion. `COMPLETED_OFFLINE` preserves earlier failures and unknown or failed cleanup. `SUCCESS` describes a clean first attempt. `COMPLETED_AFTER_RETRY` retains the preceding attempts. A reserved call with missing or uncertain evidence blocks further dispatch. With a cache, a verified pending operation may still issue never-reserved calls.
+
+Omission, blank text or a validated empty specification delegates to ordinary Maker and records which form was submitted. Use `current_monolith` with `maker-parent`. For nonblank text translated to empty, keep the translation, `CALL_RESERVATIONS.json`, `DELEGATION.json`, `legacy/current_monolith`, `DELEGATED_COMPLETION.json` and `DELEGATED_MAKER_PARENT.json` together. Only the original complete delegated run can finish that reservation. A raw response alone never permits reuse.
 
 ## Constraints after Maker and explicit continuation
 
@@ -143,9 +145,9 @@ python -B -m steerdec run report -- apply-intent \
   --out "$STEERDEC_RUN_ROOT/edit-cycle" --cache "$STEERDEC_PROVIDER_CACHE"
 ```
 
-A fresh cycle translates once, edits the selected revision, invokes one native episode and reports. The next selectable state is `edit-cycle/OPTIMIZER_RESULT_STATE.json`. `edit-cycle/EDITED_START.json` contains the edit before native movements. Keep its references to the accepted translation. Blank text returns `NO_INTENT` and starts no provider or edit. Reusing the same completed cycle reports zero new calls.
+A fresh cycle checks native eligibility before translation, edits the selected revision, invokes one native episode and reports. The next selectable state is `edit-cycle/OPTIMIZER_RESULT_STATE.json`. `edit-cycle/EDITED_START.json` contains the edit before native movements. Keep its references, the sibling reservation and the translation directory. Blank text returns `NO_INTENT` and starts no provider or edit. Reusing the same completed cycle reports zero new calls.
 
-Plans can add or remove services, reduce the count, place or pin TYPEs, enforce together or separate rules, forbid destinations and restrict allowed destinations. A temporary `new:...` reference must be distinct from all current service IDs and names, regardless of command order. Existing IDs with that prefix remain valid. There is no generic rename, unpin or rule deletion. Native improvement is measured from the edited start.
+Plans can add or remove services, reduce the count, place or pin TYPEs, enforce together or separate rules, forbid destinations and restrict allowed destinations. Check temporary references, display names and service IDs across the entire batch. Each alias must identify a single service regardless of command order. Different aliases can refer to the same service. Existing IDs with the `new:` prefix remain valid. There is no generic rename, unpin or rule deletion. Native improvement is measured from the edited start.
 
 For a later continuation without a new edit:
 
@@ -198,8 +200,10 @@ python -B -m steerdec run ordinary -- run \
   --cache "$STEERDEC_PROVIDER_CACHE" --run-id my-first-raw-run --out "$STEERDEC_RUN_ROOT/raw-composite"
 ```
 
-This is a fresh raw composite: intake → Maker → authenticated ordinary native binding → endpoint/report. Repeat `--production-root` only for actual declared production roots. `--exclude` and `--build-descriptor` scope intake; they are not filters to improve scores. Checkout drift, parser/kit mismatch, or unsealed Maker completion blocks the chain.
+This fresh composite runs intake, Maker, ordinary native binding and reporting in sequence. Repeat `--production-root` only for actual declared production roots. `--exclude` and `--build-descriptor` scope intake. Checkout, tree, parser package, descriptor and manifest must agree from preparation through readback. The report displays the verified commit. Keep the accepted bundle. A standalone prepared input needs no live checkout.
 
-For `small-n run` use the same arguments with `--release "$STEERDEC_ROOT/components/workflow_v2/small_n"` and `--maker-release "$STEERDEC_ROOT/components/workflow_v2/ordinary"`. The latter defaults to the current ordinary selector. Below six selectable components, `NATIVE_NOT_APPLICABLE` preserves the sealed baseline, starts no optimizer and exits unsuccessfully. A successful small-N native run needs its own reader.
+For `small-n run` use the same arguments with `--release "$STEERDEC_ROOT/components/workflow_v2/small_n"` and `--maker-release "$STEERDEC_ROOT/components/workflow_v2/ordinary"`. The latter defaults to the current ordinary selector. A successful small-N native run needs its own reader.
+
+Both composites and standard native episodes need six distinct selectable components. If Maker completed but fewer than six are available, `NATIVE_NOT_APPLICABLE` preserves that baseline, starts no optimizer and exits unsuccessfully. The ordinary Maker prior has its own bounds. At N=3 the interval is empty (`MAKER_DOMAIN_CONFLICT`). At N=4 it permits K=3. Fixed-K CPU construction uses separate bounds. An imported assignment with two occupied services can still be measured when it meets the native mass and occupancy rules.
 
 Use `report ordinary-report --composite "$STEERDEC_RUN_ROOT/raw-composite" --producer production --out "$STEERDEC_RUN_ROOT/raw-presentation.json"` for the ordinary adapter. Use `--producer small_n` for its small-N counterpart. `export-composite` admits a verified rule-free endpoint as a new standard attribution root and links previous authority in a separate receipt. See the [command reference](commands.md) for historical readers.
