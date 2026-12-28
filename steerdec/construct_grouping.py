@@ -43,6 +43,9 @@ def group_from_affinities(source, code, producer_sha256):
         # A mixed numeric array can silently promote JSON booleans to 0 or 1.
         if any(type(value) not in (int, float) for row in rows for value in row):
             raise ValueError(f"{key} entries must be JSON numbers")
+        # Distinct large JSON integers can round to the same float64.
+        if any(rows[i][j] != rows[j][i] for i in range(n) for j in range(i)):
+            raise ValueError(f"{key} must be symmetric")
         try:
             values = np.asarray(rows, dtype=np.float64)
         except OverflowError as exc:
