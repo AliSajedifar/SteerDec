@@ -19,7 +19,8 @@ def reconcile(out, key, auth, reg, bound, result, seal, archive, members, audit,
     from ordinary_results import facts, binding
     import presentation
     import single_report
-    from wrapper_observations import check_status, phase_files, reconcile_phases, seconds, usage_times, utc
+    from wrapper_observations import (check_status, historical_usage, phase_files, reconcile_phases,
+                                      seconds, usage_times, utc)
     historical = key in ('production_v1', 'previous_production')
     files = dict(results=out/'report/RUN_RESULTS.json', usage=out/'report/USAGE.json',
                  evaluation=out/'report/OFFICIAL_INTENT.json', initial_binding=out/'optimizer/BINDING_CHECK.json',
@@ -37,17 +38,19 @@ def reconcile(out, key, auth, reg, bound, result, seal, archive, members, audit,
         if not historical:
             usage = single_report.usage(out, auth, result, archive)
             usage_times(usage, False)
+        commands = {}
         if files['usage'].is_file():
             # Legacy zero defaults are checked as that writer emitted them.
             # They are not promoted to authenticated current counts.
-            prior_usage = single_report.usage(out) if historical else deepcopy(usage)
+            prior_usage = historical_usage(single_report.usage, out, files) if historical else deepcopy(usage)
             saved_usage = read(files['usage'])
             usage_times(saved_usage, historical)
-            if not historical:
-                for stage, command in prior_usage['stage_commands'].items():
-                    if command is None:
-                        # Keep a lost command unknown in reconstructed usage.
-                        prior_usage['stage_commands'][stage] = saved_usage['stage_commands'][stage]
+            commands = saved_usage['stage_commands']
+            for stage, command in prior_usage['stage_commands'].items():
+                if command is None:
+                    # Check the embedded observation in its phase. Do not copy
+                    # it into the reconstructed usage as an independent record.
+                    prior_usage['stage_commands'][stage] = commands[stage]
             same(saved_usage, prior_usage, 'USAGE')
         statuses = []
         for name, field in (('composite_status', 'original_status'), ('composite_failure', 'secondary_failure')):
@@ -64,8 +67,8 @@ def reconcile(out, key, auth, reg, bound, result, seal, archive, members, audit,
             statuses.append(status)
             observations[field] = status
         created = utc(read(out/'RUN_PLAN.json')['created_UTC'])
-        observations['wrapper_timing'] = reconcile_phases(files, statuses, created)
         sealed = utc(seal['sealed_UTC'])
+        observations['wrapper_timing'] = reconcile_phases(files, statuses, created, sealed, commands)
         finished = [utc(s['completed_UTC']) for s in statuses if s.get('completed_UTC') is not None]
         need(created <= sealed and all(sealed <= end for end in finished), 'COMPOSITE_SEAL_TIME')
         start = binding(auth, reg, bound, cold, audit['campaign_manifest']['budgets']['candidate_rows'], digest(reg))

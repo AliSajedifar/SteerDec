@@ -62,7 +62,27 @@ def phase_files(out):
             for suffix in ('start', 'end') for path in sorted(folder.glob('*/*.' + suffix + '.json'))}
 
 
-def reconcile_phases(files, statuses, created):
+def historical_usage(reader, out, files):
+    """Use the frozen calculation even when a command clock is missing.
+
+    Both earlier writers unconditionally read the two command files. Supply
+    None only for a lost clock, without changing their modules or creating a
+    replacement file. No other missing input gets this exception.
+    """
+    from types import FunctionType
+    absent = {files[key] for key in ('parser_command', 'maker_command') if not files[key].exists()}
+    if not absent:
+        return reader(out)
+    original = reader.__globals__['read']
+
+    def retained(path):
+        return None if path in absent else original(path)
+
+    scoped = FunctionType(reader.__code__, dict(reader.__globals__, read=retained), reader.__name__)
+    return scoped(out)
+
+
+def reconcile_phases(files, statuses, created, sealed, commands):
     """Match the pinned wrapper's snapshot without synthesizing absent ENDs."""
     from wrapper_phases import saved_phases
     observations = {k:v for k,v in files.items() if k.startswith('wrapper_phase/')}
@@ -109,7 +129,12 @@ def reconcile_phases(files, statuses, created):
     for i, row in sorted(spans.items()):
         if i in starts:
             need(starts[i]['started_at'] == row['started_at'], 'CONFLICTING_WRAPPER_START')
-        need(utc(row['started_at']) >= created, 'WRAPPER_BEFORE_COMPOSITE')
+        start = utc(row['started_at'])
+        need(start >= created, 'WRAPPER_BEFORE_COMPOSITE')
+        if i == 6:
+            need(start >= sealed, 'WRAPPER_REPORT_BEFORE_SEAL')
+        else:
+            need(utc(row['ended_at'] or row['started_at']) <= sealed, 'WRAPPER_PHASE_AFTER_SEAL')
         for status in statuses:
             if status.get('completed_UTC') is not None:
                 need(utc(row['ended_at'] or row['started_at']) <= utc(status['completed_UTC']),
@@ -118,6 +143,21 @@ def reconcile_phases(files, statuses, created):
                 need(row['wall_seconds'] <= status['wall_seconds'], 'WRAPPER_EXCEEDS_COMPOSITE')
             if i == 6 and (status['status'] == 'COMPLETE' or status.get('report_complete') is True):
                 need(row['status'] != 'FAILED', 'FAILED_PHASE_FOR_COMPLETE_REPORT')
+    for i, (stage, key) in enumerate((('parser', 'parser_command'), ('Maker', 'maker_command'))):
+        path = files[key]
+        command = read(path) if path.is_file() else commands.get(stage)
+        if command is None:
+            need(not path.is_file(), 'INVALID_COMPOSITE_COMMAND')
+            continue
+        left, right = interval(command, 'started_UTC', 'ended_UTC', 'seconds')
+        need(type(command['returncode']) is int and command['returncode'] == 0 and
+             created <= left <= right <= sealed, 'INVALID_COMPOSITE_COMMAND')
+        if i in spans:
+            parent = spans[i]
+            need(utc(parent['started_at']) <= left and
+                 (parent['ended_at'] is None or right <= utc(parent['ended_at'])) and
+                 (parent['wall_seconds'] is None or command['seconds'] <= parent['wall_seconds']),
+                 'COMMAND_OUTSIDE_WRAPPER_PHASE')
     for sequence in ((0, 1, 2, 3, 6), (4, 5)):
         previous = None
         for i in sequence:
@@ -173,10 +213,7 @@ def check_status(status, historical, result, usage, *, secondary=False):
 
 
 def usage_times(value, historical):
-    for command in value['stage_commands'].values():
-        if command is not None:
-            interval(command, 'started_UTC', 'ended_UTC', 'seconds')
-            need(type(command['returncode']) is int and command['returncode'] == 0, 'COMPOSITE_CHILD_FAILED')
+    need(value['stage_commands'].keys() == {'parser', 'Maker'}, 'INVALID_COMPOSITE_COMMANDS')
     if historical:
         for record in value['calls']:
             interval(record, 'started_UTC', 'ended_UTC', 'model_wall_seconds')

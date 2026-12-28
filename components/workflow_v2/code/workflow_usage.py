@@ -1,4 +1,5 @@
 """Shared observation reducer over sealed native members, never adjacent logs."""
+from datetime import datetime, timedelta
 from pathlib import Path
 import hashlib
 import math
@@ -19,6 +20,13 @@ def unavailable(reason):
 
 def nonnegative(value):
     return type(value) in (int,float) and math.isfinite(value) and value>=0
+
+
+def utc(value):
+    need(isinstance(value, str), 'INVALID_OBSERVATION_TIMESTAMP')
+    stamp = datetime.fromisoformat(value)
+    need(stamp.utcoffset() == timedelta(0), 'INVALID_OBSERVATION_UTC')
+    return stamp
 
 
 def calls_from_member(members, audit, hint=None):
@@ -137,7 +145,16 @@ def native_observations(result, archive, evidence_root, record, calls_hint=None)
                  (not completion['response_received'] or len(requests) == 1), 'OBSERVATION_RESPONSE_STATUS')
             received=completion['response_received']
             provider = completion.get('provider_object')
-            if received and isinstance(provider, dict) and type(provider.get('done')) is bool:
+            # The replay client also decodes JSON on HTTP failures. A done
+            # flag in an error envelope cannot prove a completed generation.
+            http = completion.get('http_status')
+            if requests and 'status' in requests[0]:
+                status = requests[0]['status']
+                need((type(status) is int) == received and (http is None or http == status),
+                     'OBSERVATION_HTTP_STATUS')
+                http = status
+            if (received and http == 200 and isinstance(provider, dict) and 'error' not in provider
+                    and type(provider.get('done')) is bool):
                 done = provider['done']
             usage=completion.get('usage')
             need(usage is None or isinstance(usage,dict),'OBSERVATION_USAGE_TYPE')
@@ -174,7 +191,10 @@ def native_observations(result, archive, evidence_root, record, calls_hint=None)
         need(span.get('arm') in (None,aid),'OBSERVATION_TIMING_ARM')
         need(all(span.get(k) is None or nonnegative(span[k]) for k in ('wall_seconds','cpu_seconds')),
              'OBSERVATION_TIMING_VALUE')
-        observed=span.get('duration_status')=='OBSERVED' and bool(span.get('ended_at'))
+        start = utc(span['started_at']) if span.get('started_at') is not None else None
+        end = utc(span['ended_at']) if span.get('ended_at') is not None else None
+        need(start is None or end is None or start <= end, 'OBSERVATION_TIMING_ORDER')
+        observed = span.get('duration_status') == 'OBSERVED' and start is not None and end is not None
         timings.append(dict(span,wall_seconds=span.get('wall_seconds') if observed else None,
                             cpu_seconds=span.get('cpu_seconds') if observed else None,additive=False))
     cutoff = [t for t in timings if t.get('duration_status') == 'OPEN_AT_ARCHIVE_CUTOFF']
@@ -299,7 +319,9 @@ def public_timing(edited, native):
     if value.get('request_id') != edited['record'].get('request_id') or value.get('revision_id') != edited['revision_id']:
         return unavailable('TIMING_DOES_NOT_BELONG_TO_EDITED_REVISION')
     seconds = value.get('invocation_seconds', value.get('seconds'))
-    need(nonnegative(seconds), 'INVALID_PUBLIC_TIMING')
+    episode = read(path.parent/'EPISODE.json')
+    need(nonnegative(seconds) and utc(episode['attempt_started_UTC']) <= utc(episode['started_UTC'])
+         <= utc(value['completed_UTC']), 'INVALID_PUBLIC_TIMING')
     original = original_invocation(edited, native)
     work = original['value']
     need(value['invocation_id'] == original['invocation_id'] and raw(value['invocation']) == raw(work)
