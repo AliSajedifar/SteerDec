@@ -112,6 +112,7 @@ def _execute_locked(a):
                           applicability=receipt, phase_clocks=saved_phases(out), invocation=work,
                           new_model_calls=work['physical_starts'])
             exact(out/'COMPOSITE_STATUS.json', status)
+            stage='delivery'
             print(json.dumps(status), flush=True)
             from workflow_applicability import native_exit_code
             return native_exit_code(status)
@@ -158,6 +159,7 @@ def _execute_locked(a):
             work = cost['invocation']
             report_fixed(out,auth,receipt,result,seal,cost)
         report_complete = True
+        stage='status_publication'
         status = dict(status='COMPLETE', mode=plan['mode'], one_public_invocation=True,
                       invocation=work, new_model_calls=work['physical_starts'], baseline_sealed=True,
                       scientific_endpoint_complete=True, scientifically_closed=True,
@@ -165,6 +167,7 @@ def _execute_locked(a):
                       wall_seconds=time.perf_counter()-tick, source_fallback_v2='OFF',
                       experimental_repair='OFF', phase_clocks=saved_phases(out))
         exact(out/'COMPOSITE_STATUS.json', status)
+        stage='delivery'
         print(json.dumps(status), flush=True)
     except BaseException as exc:
         # A failed report never revokes a confirmed endpoint. Do not infer a
@@ -180,17 +183,25 @@ def _execute_locked(a):
                        scientific_endpoint_complete=endpoint_complete, scientifically_closed=endpoint_complete,
                        report_complete=report_complete, delivery_complete=False,
                        error=type(exc).__name__+': '+str(exc), traceback=traceback.format_exc(),
-                       quality_retry=False, phase_clocks=saved_phases(out))
+                       quality_retry=False, phase_clocks=None)
+        try:
+            failure['phase_clocks'] = saved_phases(out)
+        except (OSError, ValueError, TypeError, AttributeError) as observation:
+            failure['phase_error'] = type(observation).__name__ + ': ' + str(observation)
         if endpoint_complete:
             failure.update(endpoint_seal=str(out/'optimizer/ENDPOINT_SEAL.json'),
                            closure=result['arms'][0]['closure'], known_maker_calls=maker_calls,
                            recovery=['report', 'ordinary-report', '--composite', str(out), '--producer',
                                      'small_n' if profile == 'workflow_small_n' else 'production', '--out', 'NEW_REPORT.json'])
-            print(json.dumps(failure, sort_keys=True), flush=True)
         destination = out/'COMPOSITE_STATUS.json'
         if destination.exists():
             destination = out/'COMPOSITE_FAILURE.json'
         exact(destination, failure)
+        if endpoint_complete and stage != 'delivery':
+            try:
+                print(json.dumps(failure, sort_keys=True), flush=True)
+            except (OSError, ValueError):
+                pass  # The failure is durable. Preserve its original exception.
         raise
 
 

@@ -45,7 +45,7 @@ def usage(out, auth, result, archive):
     return dict(schema='steerdec-composite-usage-v2', stages=stages, invocation=work,
                 total_scientific_calls=work['physical_starts'], native_provenance=provenance, native_timings=timing,
                 Maker_model_identity=model, optimizer_provider=provider,
-                stage_commands={k:read(out/n) for k,n in [('parser','PREPARE_COMMAND.json'),('Maker','MAKER_COMMAND.json')]},
+                stage_commands={k:read(out/n) if (out/n).is_file() else None for k,n in [('parser','PREPARE_COMMAND.json'),('Maker','MAKER_COMMAND.json')]},
                 timing_note='Model spans are nested within stage clocks. Cache counts are included in prompt counts.',
                 monetary_cost=None, compute_units=None)
 

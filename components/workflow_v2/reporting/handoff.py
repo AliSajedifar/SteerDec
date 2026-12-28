@@ -26,6 +26,10 @@ def maker_parent(descriptor, baseline, out, run_id):
         return p.summary(a.load_parent(out))
 
 
+def original_observations(verified):
+    return {key:verified[key] for key in ('original_status', 'secondary_failure', 'wrapper_timing')}
+
+
 def export_composite(composite, producer, out, receipt, admission):
     import optimizer_partition as p
     import user_intent_adapter as a
@@ -47,13 +51,13 @@ def export_composite(composite, producer, out, receipt, admission):
     need(Fraction(parent['Q_exact']) == Fraction(verified['Q_exact']) and parent['rules'] == empty_rules(), 'EXPORTED_NATIVE_Q_OR_RULE_MISMATCH')
     value = dict(schema='steerdec-production-endpoint-export-v2', partition=ref(out, receipt), standard_root=ref(parent['path'], receipt),
         report_conflict=verified['report_conflict'], original_evidence={k:ref(v['path'], receipt) for k,v in verified['evidence'].items()},
-        producing_release=producer, original_status=verified['original_status'], evidence_root_identity=verified['evidence_root_identity'], verification=verified['native_verification'],
+        producing_release=producer, **original_observations(verified), evidence_root_identity=verified['evidence_root_identity'], verification=verified['native_verification'],
         endpoint_state_id=verified['endpoint_state_id'], Q_exact=verified['Q_exact'], scientific_closure=verified['closure'],
         attribution='NEW_STANDARD_ROOT_AT_IMPORTED_ENDPOINT; earlier production history linked only by this receipt',
         new_model_calls=0)
     atomic_create(receipt, value)
     return dict(status='EXPORTED_ADMITTED_RELOADED', partition=str(out), receipt=str(receipt), root=p.summary(parent),
-                new_model_calls=0, delivery_complete=False, original_status=verified['original_status'])
+                new_model_calls=0, delivery_complete=False, **original_observations(verified))
 
 
 def ordinary_report(composite, producer, out):
@@ -74,9 +78,9 @@ def ordinary_report(composite, producer, out):
         before=verified['initial_official'], after=verified['endpoint_official'],
         deltas={k:presentation.metric(k,verified['initial_official'][k],verified['endpoint_official'][k]) for k in presentation.METRICS},
         Q=dict(before=verified['initial_Q_exact'],after=verified['Q_exact'],signed=str(Fraction(verified['Q_exact'])-Fraction(verified['initial_Q_exact']))),
-        original_status=verified['original_status'], original_usage=verified['original_usage'],
+        **original_observations(verified), original_usage=verified['original_usage'],
         scientific_endpoint_complete=True, scientifically_closed=True,
-        report_complete=True, native=verified['native'], new_model_calls=0, original_timing='See unchanged composite evidence', delivery_complete=False)
+        report_complete=True, native=verified['native'], new_model_calls=0, delivery_complete=False)
     try:
         atomic_create(out,value)
     except Exception as exc:
@@ -88,5 +92,5 @@ def ordinary_report(composite, producer, out):
         raise
     return dict(status='DERIVED_REPORT_COMPLETE',path=str(out),new_model_calls=0,
                 observed_originals=verified['observed_originals'],
-                original_status=verified['original_status'], scientific_endpoint_complete=True,
+                **original_observations(verified), scientific_endpoint_complete=True,
                 scientifically_closed=True, report_complete=True, delivery_complete=False)
