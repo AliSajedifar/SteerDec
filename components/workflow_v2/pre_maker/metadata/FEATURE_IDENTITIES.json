@@ -6,25 +6,26 @@
   "layer": {
     "parent": "pre_maker_v11",
     "parent_sha256": "c8168cd3483521fa57c672406259f9f160b8fbf48db3f2e3e15a2a8632066731",
-    "resolver_sha256": "4a8f3bd463e8e78abc973f4dab84f2b4f51746cd43266170ec2bdb87007b499c",
+    "resolver_sha256": "07d01f21a71687f2846abee069717c37f7c48ff94fd8aec61ce7fff9714ab66c",
     "overrides": {
       "implementation/pre_maker_intent.py": "pre_maker/implementation/pre_maker_intent.py",
       "implementation/pre_maker_recovery.py": "pre_maker/implementation/pre_maker_recovery.py",
       "implementation/pre_maker_runtime.py": "pre_maker/implementation/pre_maker_runtime.py",
+      "implementation/pre_maker_translate.py": "pre_maker/implementation/pre_maker_translate.py",
       "implementation/submission.py": "submission.py",
       "metadata/PINS.json": "pre_maker/metadata/PINS.json"
     }
   },
-  "version": "STEERDEC_PRE_MAKER_INTENT_V2",
+  "version": "STEERDEC_PRE_MAKER_INTENT_V2_1",
   "default_enabled": false,
   "files": {
     "implementation/pre_maker_construct.py": "be3f2ce97e62cb69c791fb8c6237762de8eaaa18b9fe72310f66766823ed663a",
-    "implementation/pre_maker_intent.py": "66b94c84a2ba6b568bd56b947d76507a5dc6098b66fa27b1fe5c5895bba7a7f0",
-    "implementation/pre_maker_recovery.py": "47c15fe060e1c959ea61d48aba302122dc806ed8605014a3f6fca2cea1c20b95",
+    "implementation/pre_maker_intent.py": "c9939af061c52abc0f227a82a2c5cebcc7a61e17655b564ffe7c93c3dca099b9",
+    "implementation/pre_maker_recovery.py": "b5ddae6ecef83484f51eb5f155d9bb58af27093ab2716fdb4817ae4e3cd6b320",
     "implementation/pre_maker_runtime.py": "a8988d650c117e00cc848654ea71bb57a60b0c8d3a543890946086876f0b4054",
     "implementation/pre_maker_spec.py": "787255d70d5a5a1f16eecff5b749ccc86c291c78d1e5608ce3bcbbe78907eae3",
-    "implementation/pre_maker_translate.py": "18d5392861f563e38136794d33bfead8780c2ab3fb87b7345d005215a2056ee5",
+    "implementation/pre_maker_translate.py": "e2ca6d7d5d2c8880c5637c6bfe8869316f00d5dc86550a7465bf7310a65e632c",
     "implementation/submission.py": "173ad42399bb66287bab09ee8d549698c819dfc4e69862abab28f6a0608fd30b",
-    "metadata/PINS.json": "08325a68435272f070a32b074a5b9bbb333b700cb96a83f81972ea968fa2b27d"
+    "metadata/PINS.json": "bfcbe4474aad4f4bdfd8b1081ef8c56f9f8508d0027957187d6ef59fe4468aa9"
   }
 }

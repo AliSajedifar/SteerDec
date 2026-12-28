@@ -1,10 +1,10 @@
 {
-  "version": "steerdec-pre-maker-intent-v2",
-  "standard_manifest_sha256": "2af7184d5410a062101ecbac797edda5b070bcac2d1427b927eaf07a0d2aa796",
+  "version": "steerdec-pre-maker-intent-v2.1",
+  "standard_manifest_sha256": "b501765adfe8c926e30279d009a312e8cd1cef3569cc6cf911aa79fb0ffceeb4",
   "method_config_sha256": "0270032f0853da7856be7cca4719ad298508184a5135f2cfc29daaad6916e0e6",
   "restoration_receipt_sha256": "277fbcf8cf969d13a241b7e44930207df3756857f8d623c65b280d6b730d6c2e",
-  "production_pointer_sha256": "b1f332091dbd2ea11d90892fe984ae3e00a180ed28c866bd1f8d38849d83e31b",
-  "frozen_member_count": 764,
+  "production_pointer_sha256": "4ec7fcf67f59eff1d256aa18969553d7bae1f32808bbab01b70ffa2379d72f1d",
+  "frozen_member_count": 772,
   "maker_sources": [
     {
       "root": "components",
@@ -14,7 +14,7 @@
     {
       "root": "standard",
       "path": "code/baseline_maker_v1/run.py",
-      "sha256": "3d80d1f3a153cfd8b66c08a1774f0e4b77568d33bd5ce056e927f557ec28b251"
+      "sha256": "b57e4d71b3a98a7f19badab8de89bee00d332da6c63fab17b6fdf23cb3cb393b"
     },
     {
       "root": "standard",
@@ -83,23 +83,58 @@
     },
     {
       "root": "standard",
+      "path": "implementation/workflow_publication.py",
+      "sha256": "af6888aebd3f2a6cb2e67c8098b024245b1c9c2a31b4def531bf5a9251535031"
+    },
+    {
+      "root": "standard",
+      "path": "implementation/workflow_staging.py",
+      "sha256": "40fc258e89ef87b0dec36298f0276c1d56a65e9552abdd15231358d8aceaef6a"
+    },
+    {
+      "root": "standard",
+      "path": "implementation/optimizer_partition.py",
+      "sha256": "6883b903cd42a7e9508170f2f940d55975987f8656b0c5e1a5bfe763b24b342b"
+    },
+    {
+      "root": "standard",
+      "path": "code/workflow_operations.py",
+      "sha256": "1bbf48d7c9e15a40bf2d9dd75039a25bc6163449176dc0005ba9a8f3b2e74bc6"
+    },
+    {
+      "root": "standard",
+      "path": "code/workflow_inputs.py",
+      "sha256": "ea87b9e2fca008a6e80f6062c35d3e086f7fb8706965cf1775537a1cc2d1879d"
+    },
+    {
+      "root": "standard",
+      "path": "code/workflow_calibration.py",
+      "sha256": "c92744281292a9825747bcd7bd5351edf9dc487e2dedefb016720e5aa95bd182"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k54/provider.py",
+      "sha256": "7173c370155728077378574872bdeeaab144c10b82ae81f30b395cc33b95d459"
+    },
+    {
+      "root": "standard",
       "path": "code/prepared_input.py",
-      "sha256": "fdc06cd461456c7bc4bbde189878806281392117999fcd473ab0504ad620d733"
+      "sha256": "1cfef1179b6621997cc8dd033e06d5574ffc9d675ffa36211d85c9aa853da34d"
     },
     {
       "root": "standard",
       "path": "code/global_k55/protocol.py",
-      "sha256": "643a78bcdb51c4fe1613bc66079ef621855bf41d73bb1c84efce13bd257fbe0c"
+      "sha256": "e306cbfb6da3bdcdc0afd9eb9276892ccc82f200878894b05162c1230464ec25"
     },
     {
       "root": "standard",
       "path": "code/baseline_maker_v1/completion.py",
-      "sha256": "7b4fc2a984062d43791c544b05b1d359acf8a3ac21f2208c6b2184f5314e45c7"
+      "sha256": "fe6bf9a72182ef545672d339475cb663afd8685b2731a18547a45d68823fd6f0"
     },
     {
       "root": "standard",
       "path": "code/steerdec/user_intent.py",
-      "sha256": "38fb873e4712326c6e1793fc3cd8e98079fbf01a17eb8b009b1c713154486657"
+      "sha256": "3a1d87ba56a11b9e5f5a3465566c97da6e0cac241cc02f2975b220d26de97097"
     }
   ],
   "default_enabled": false,

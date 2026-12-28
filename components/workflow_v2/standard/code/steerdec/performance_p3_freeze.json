@@ -3,7 +3,7 @@
     "exact_owned_cache.py": "23b113a166e4749631a052404c1dcfb388fae3747349bf8cf7c8afb644743587",
     "medium_capacity.py": "48bd4eaf07944e5c61923b39b13bc657d0af16b8c1deb0bd9a5554c80cc1dc46",
     "negative_focus.py": "a24a6126f8b3ecbeca1486be5642c95d625eb980f7cfc2e9254c4cf74cd5a4fd",
-    "user_intent.py": "38fb873e4712326c6e1793fc3cd8e98079fbf01a17eb8b009b1c713154486657",
+    "user_intent.py": "3a1d87ba56a11b9e5f5a3465566c97da6e0cac241cc02f2975b220d26de97097",
     "verifier_refinement.py": "2b81f01f33b08bb0b4830dc92a72bd5ece435ea43e27f7b11413977c387af4ac",
     "vgr_assessment.py": "a81a606c1591911f07ce07fc58c7558b8e4a0ab6bcf2a958baaa8ff58de9efaa",
     "weighted_assessment_p1.py": "e11307ae9d394898b4df4e5961c17828dd84a511cfb323167e35f1aee85e1370",
@@ -21,7 +21,7 @@
     "C"
   ],
   "semantic_reference": "unchanged weighted_representation / weighted_pilot; P1 full independent recount",
-  "user_intent_successor": "Workflow v2 retains revision-scoped allocation, rejects ambiguous temporary references and orders unnamed TYPEs by canonical ID.",
+  "user_intent_successor": "Workflow v2 retains revision-scoped allocation, checks the complete proposed service namespace and orders unnamed TYPEs by canonical ID.",
   "workflow_parent_freeze_sha256": "70c7f5bd0dcd2976add30f4e9dbe8ed212b611547470923623c76e4800f73b7e",
   "workflow_revision": "steerdec-workflow-v2"
 }

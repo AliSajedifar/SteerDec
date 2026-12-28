@@ -6,7 +6,7 @@
   "layer": {
     "parent": "reporting",
     "parent_sha256": "7ff846f71b1d8c1070fbeb25477aa8ae15fc04a210962e7f98444652e6057375",
-    "resolver_sha256": "4a8f3bd463e8e78abc973f4dab84f2b4f51746cd43266170ec2bdb87007b499c",
+    "resolver_sha256": "07d01f21a71687f2846abee069717c37f7c48ff94fd8aec61ce7fff9714ab66c",
     "overrides": {
       "PINS.json": "reporting/PINS.json",
       "bundle_runtime.py": "reporting/bundle_runtime.py",
@@ -16,26 +16,30 @@
       "maker_completion.py": "code/baseline_maker_v1/completion.py",
       "no_intent.py": "reporting/no_intent.py",
       "observations.py": "reporting/observations.py",
+      "ordinary_results.py": "reporting/ordinary_results.py",
       "prepared_input.py": "prepared_input.py",
       "presentation.py": "reporting/presentation.py",
       "production_worker.py": "reporting/production_worker.py",
       "steerdec_complete.py": "reporting/steerdec_complete.py",
-      "submission.py": "submission.py"
+      "submission.py": "submission.py",
+      "workflow_inputs.py": "code/workflow_inputs.py"
     }
   },
   "files": {
-    "PINS.json": "4ccfcbb41012e0d46ba12058d57517ef8077ad3f6a46681b1cb166c4d92ca13f",
+    "PINS.json": "a3fdc8c18e6c06ac38b019b0d12cb027b08a28ede1333c5de89f3e6940c4a2b8",
     "bundle_runtime.py": "5540dacac3eedb2517f7172d6fd6836e8fb2909b3ab99fca69bd0444ba1452a8",
-    "finalize.py": "12e62f2adfea095fe3e6261bc5049158dfb2eff78244bbfac08a3cf88eb5d813",
+    "finalize.py": "fb144daded6d16b284f33c5fcb96806877ee4c003be44ac0dc49e0ff90d8fe2d",
     "fixed_metrics.py": "09ff499c81e070589ead93f09087ed6c2adccb3df9bb21e77db286aaadcdc666",
-    "handoff.py": "41dd1b55d47542e01129adc714d079768fb47e895d8bf839915fe9188f67a8a4",
-    "maker_completion.py": "7b4fc2a984062d43791c544b05b1d359acf8a3ac21f2208c6b2184f5314e45c7",
+    "handoff.py": "578b583d7577205858cafeb69546f83fad9bf45c5f11e74c41eb5e7a0248ba97",
+    "maker_completion.py": "fe6bf9a72182ef545672d339475cb663afd8685b2731a18547a45d68823fd6f0",
     "no_intent.py": "6dc4422cb7717bac192c0f580f424ff5590f7d0fc50e6411bfd6a62b04c25018",
-    "observations.py": "2dcc88c94896f1c10093503fdaa61cb87ca05dab6e02f7303f4877940a25a9ef",
-    "prepared_input.py": "fdc06cd461456c7bc4bbde189878806281392117999fcd473ab0504ad620d733",
+    "observations.py": "b8d9665758ef85e1b615a7a72deb14c73113bc46bee54d5f2ed04b73827968f7",
+    "ordinary_results.py": "0e2d1b14fddd5d6fa65d3c2520330cbe4ec56edea9cea353192f17dd5d261882",
+    "prepared_input.py": "1cfef1179b6621997cc8dd033e06d5574ffc9d675ffa36211d85c9aa853da34d",
     "presentation.py": "32975479777b74de7ed7841b789838b5d54e94f899f50961faa62059fc70d01f",
-    "production_worker.py": "59d2e2f84607b997a925bde4d564acbe8c90889a9e14df70fcd13ae57e5237bb",
-    "steerdec_complete.py": "6cf80eeaaeba10c81b3cb09b018b86a132ddf02727c88fb7c30b8ff216d2bf3a",
-    "submission.py": "173ad42399bb66287bab09ee8d549698c819dfc4e69862abab28f6a0608fd30b"
+    "production_worker.py": "756b2dd41244084d5af2a737901d2867fd32fde9ac786f2d09d321e8a0aecfba",
+    "steerdec_complete.py": "ca1f74d5124e24022cb053adc5ce5af5848977898476d4b306577da51216551b",
+    "submission.py": "173ad42399bb66287bab09ee8d549698c819dfc4e69862abab28f6a0608fd30b",
+    "workflow_inputs.py": "ea87b9e2fca008a6e80f6062c35d3e086f7fb8706965cf1775537a1cc2d1879d"
   }
 }

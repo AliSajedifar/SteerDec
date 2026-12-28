@@ -64109,47 +64109,60 @@
     },
     {
       "path": "config/manifests/workflow_intake.json",
-      "sha256": "e5af438df6722b7d1ae6de157241fe79e5283cbd6f1f4f6e11e0082a81cf9e00",
-      "members": 4
+      "sha256": "168fe9cce1aeb90260a9e9b7cfd180d73a12839c1e8a516d4d0de8cbd70bb8c7",
+      "members": 5
     },
     {
       "path": "components/workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "f1812e937fa9ecb8e57285188d5161d4e3c0af0a1772cf014554ec4f165185af",
-      "members": 742,
+      "sha256": "8167e41518372c030c01a520b4e8f7806b4a0aa415738259d7956b8894455899",
+      "members": 748,
       "parent_sha256": "ed0f1c741a206acf902634c5dc95645798f01028c8ca46f94d56d7c02a076cc9"
     },
     {
       "path": "components/workflow_v2/small_n/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "eeef651435d5634c6993743c4becd1c6f8a2bc846dc38b56ca79599f3d99c016",
-      "members": 742,
+      "sha256": "81359734c5548bde40a9bed4d6c4675fab10a8a7b4fc830096a4220e17a4b514",
+      "members": 748,
       "parent_sha256": "f0c2ef3206789c65cc380746c134ad5fa8df414864ef32a82e64dbc6279b3126"
     },
     {
       "path": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "2af7184d5410a062101ecbac797edda5b070bcac2d1427b927eaf07a0d2aa796",
-      "members": 764,
+      "sha256": "b501765adfe8c926e30279d009a312e8cd1cef3569cc6cf911aa79fb0ffceeb4",
+      "members": 772,
       "parent_sha256": "4c102112a7cc93e9645856ff768a74be80d27d062a526c492ec290f2a45f873f"
     },
     {
       "path": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "3b1089935750530f7a89d1c73a6b052bf700c72cd294cd23fe1dc5be7331a3fe",
+      "sha256": "678fea4be7b4efb9d21576b9ecba06e448d44226a13dacaa9175265192da50c9",
       "members": 8,
       "parent_sha256": "c8168cd3483521fa57c672406259f9f160b8fbf48db3f2e3e15a2a8632066731"
     },
     {
       "path": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "07bb15ab7c09e001779d9d6a502e9e277c35525154bd6db8d7fe532aac1e9cf1",
-      "members": 13,
+      "sha256": "561d83ed9a338b1604a7550c571e38db15fd99ea9ce8d3f3fca5e1f1c3c16a8b",
+      "members": 15,
       "parent_sha256": "7ff846f71b1d8c1070fbeb25477aa8ae15fc04a210962e7f98444652e6057375"
     }
   ],
   "qualification": "UNEXECUTED_DISTRIBUTION_BOUNDARY",
   "reviewed_parent_archive_sha256": "a198c1062599273dbb5b1160a2d29ea2212dee306589c2ff08a7694100d52fd0",
   "workflow_v2": {
+    "reviewed_head": {
+      "commit": "c6ffc2be7680dce13d6a1c9ce174a00b3539d8cf",
+      "selector_sha256": "b1f332091dbd2ea11d90892fe984ae3e00a180ed28c866bd1f8d38849d83e31b",
+      "manifests": {
+        "workflow_intake": "e5af438df6722b7d1ae6de157241fe79e5283cbd6f1f4f6e11e0082a81cf9e00",
+        "workflow_ordinary": "f1812e937fa9ecb8e57285188d5161d4e3c0af0a1772cf014554ec4f165185af",
+        "workflow_small_n": "eeef651435d5634c6993743c4becd1c6f8a2bc846dc38b56ca79599f3d99c016",
+        "workflow_standard": "2af7184d5410a062101ecbac797edda5b070bcac2d1427b927eaf07a0d2aa796",
+        "workflow_pre_maker": "3b1089935750530f7a89d1c73a6b052bf700c72cd294cd23fe1dc5be7331a3fe",
+        "workflow_reporting": "07bb15ab7c09e001779d9d6a502e9e277c35525154bd6db8d7fe532aac1e9cf1"
+      },
+      "compatibility": "Read with this exact Git revision and the original evidence paths. Current producers require operation reservations, source pairs and receipt bindings absent from that revision."
+    },
     "base_commit": "ef3c5f8f256cf26a218d167dd6bc38ed52fc4ad4",
     "release_resolver": {
       "path": "components/workflow_v2/release_view.py",
-      "sha256": "4a8f3bd463e8e78abc973f4dab84f2b4f51746cd43266170ec2bdb87007b499c"
+      "sha256": "07d01f21a71687f2846abee069717c37f7c48ff94fd8aec61ce7fff9714ab66c"
     },
     "previous_selector": {
       "path": "components/ordinary/CURRENT_RELEASE.json",
@@ -64157,10 +64170,10 @@
     },
     "current_selector": {
       "path": "components/CURRENT_RELEASE.json",
-      "sha256": "b1f332091dbd2ea11d90892fe984ae3e00a180ed28c866bd1f8d38849d83e31b"
+      "sha256": "4ec7fcf67f59eff1d256aa18969553d7bae1f32808bbab01b70ffa2379d72f1d"
     },
-    "default_lineage": "workflow-ordinary-f1812e93",
-    "registry_sha256": "66774c559e7c45cd3a5884358b57864026706cf7f6fd849332725a35909330f2",
+    "default_lineage": "workflow-ordinary-8167e415",
+    "registry_sha256": "4d6a05a5a06a93f97548ed177a94b7ced4fb6b5594c4217352eaa1bb79b596f6",
     "member_resolution": "Layer overrides are relative to components/workflow_v2. Other logical members use the named parent root, including its unchanged external placements.",
     "changes": "Acceptance, recovery, provenance, fixed endpoint validation, usage and public dispatch. Original constructor, exact Q, budgets and focus policy retained.",
     "restoration": "Parent restoration receipts apply only to their original versions. Effective code hashes come from the corresponding successor files map.",
