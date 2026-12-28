@@ -100,6 +100,12 @@ def _finalize_locked(from_state, live=None):
             work = live['invocation'] if live else invocation('OFFLINE_FINALIZATION')
             progress.update(status='ENDPOINT_REPORT_FAILED', detail=str(exc), invocation=work,
                             new_model_calls=work['physical_starts'])
+            if live and live['status'] != 'REUSED_COMPLETE':
+                from workflow_attempts import failed_publication
+                try:
+                    failed_publication(final, progress)
+                except Exception as secondary:
+                    progress['status_write_error'] = str(secondary)
             print(json.dumps(progress, sort_keys=True), flush=True)
             raise
 
@@ -178,16 +184,8 @@ def _publish(final):
             need(derived_path.read_bytes() == raw(derived), 'CONFLICTING_REPORT:' + str(derived_path))
         derived_ref = dict(path=derived_path.name, sha256=hashlib.sha256(raw(derived)).hexdigest())
         timing = public_timing(edited, safe['usage']['optimizer'])
-        evidence = {}
-        # Only the operation that produced the start can claim its failure.
-        if not edited.get('historical_reader'):
-            name = 'PARTITION_STATUS.json' if edited['kind'] == a.PARTITION_START else 'FEATURE_STATUS.json'
-            candidate = edited['path'].parent/name
-            if candidate.is_file():
-                failure = read(candidate)
-                if (failure.get('request_id') == edited['record']['request_id'] and
-                        failure.get('revision_id') == edited['revision_id']):
-                    evidence[name] = ref(candidate, receipt_path)
+        from workflow_attempts import evidence as attempt_evidence
+        evidence, earlier = attempt_evidence(edited, final, receipt_path)
         references = dict(native_archive=record['native_archive'],
                           native_calls_member=safe['usage']['provenance']['calls_member'])
         link = safe['usage']['translation'].get('ownership')
@@ -199,6 +197,9 @@ def _publish(final):
                                producer_sha256=record['producer_sha256'],
                                report_at_first_finalization=first_report,
                                producer_failures=evidence, delivery='UNVERIFIED')
+        if not edited.get('historical_reader'):
+            original_status.update(invocation_id=read(a.checked_reference(record['episode'], path))['invocation_id'],
+                                   earlier_attempt_failures=earlier)
         stable = dict(schema='steerdec-offline-report-finalization-v2', original_status=original_status,
             result_state=ref(path, receipt_path), original_report=original_ref,
             derived_report=derived_ref, scientific_endpoint_complete=True,

@@ -578,14 +578,16 @@ def execute_native(selected,edited,out,m,source,resources,close,progress,mode):
         def factory():
             gate=NativeGate(focus_language().NativeGate(native.converter,native.vocabulary,out/'optimizer/native-focus'))
             return ObservedClient(client,out/'optimizer/MODEL_CALLS.jsonl'),accounting,gate,close
-        from uuid import uuid4
+        from workflow_attempts import history
         from workflow_staging import reserve_episode
-        reserve_episode(out, dict(started_UTC=now(), namespace=str(out), invocation_id=progress.setdefault('invocation_id', uuid4().hex),
+        reserve_episode(out, dict(history(edited, progress), started_UTC=now(), namespace=str(out),
               edited_snapshot_id=edited['base_snapshot_id'],
               request_id=edited['record']['request_id'], revision_id=edited['revision_id'], mode=mode,
               edited_sha256=edited['artifact_sha256'], manifest_sha256=file_digest(m), limits=m['budgets']))
+        progress.update(episode_sha256=sha((out/'EPISODE.json').read_bytes()), stage='OPTIMIZER')
         with adapter_scope():
             result=run_pair(m,out/'optimizer/r2',source=source,arm_loader=checked_load,provider_factory=factory,export_mode='compact-v1')
+        progress['stage'] = 'ENDPOINT_PUBLICATION'
         exact(out/'optimizer/R2_RESULT.json',result)
         endpoint,verification=read_endpoint(result,evidence_root=out/'optimizer/r2')
         exact(out/'optimizer/ENDPOINT_SEAL.json',dict(endpoint=endpoint,verification=verification,result_sha256=file_digest(result),official_evaluation=False))
@@ -615,7 +617,7 @@ def execute_native(selected,edited,out,m,source,resources,close,progress,mode):
             except Exception as exc:
                 progress['usage_error'] = str(exc)
             raise
-        progress.update(endpoint_progress(completed))
+        progress.update(endpoint_progress(completed), stage='LIVE_REPORT')
         observations = account()
         answer = report(out, selected, edited, result, endpoint, completed, observations=observations)
         progress['report_complete'] = True
@@ -633,13 +635,10 @@ def endpoint_progress(completed):
 
 
 def record_failure(destination, name, failure, progress):
+    from workflow_attempts import record
+    record(destination, name, failure, progress)
     if progress.get('scientific_endpoint_complete'):
-        failure.update(progress, status='ENDPOINT_PUBLICATION_FAILED')
         print(canonical(failure), flush=True)
-    target = destination/(name + '.json')
-    if target.exists():
-        target = destination/(name + '.' + digest(failure) + '.json')
-    exact(target, failure)
 
 
 def run_feature(from_state,intent_file,out,cache, *, plan_check=None, finish=None):
@@ -680,7 +679,8 @@ def _run_one_cycle(from_state, text, out, cache, *, plan_check=None):
 
     def acquire():
         from r2_pair.cli import provider
-        return provider(Path(cache), directory/'provider')
+        progress['stage'] = 'PROVIDER_SETUP'
+        return provider(Path(cache), directory/'provider'/progress['invocation_id'])
 
     require(sha(Path(from_state).read_bytes()) == selected['artifact_sha256'],
             'STALE_BASE', 'Parent manifest changed before translation')
@@ -719,18 +719,21 @@ def _run_one_cycle(from_state, text, out, cache, *, plan_check=None):
                 not any((directory/name).exists() for name in MEMBERS
                         if name not in ('SUBMISSION.json','REQUEST.json')), 'UNKNOWN_NOT_REISSUED',
                 'Previous translation has no usable acceptance record')
-    from uuid import uuid4
-    progress = dict(translation_reused=recovered, invocation_id=uuid4().hex)
+    import workflow_attempts
+    progress = dict(workflow_attempts.begin(), translation_reused=recovered)
     try:
         if not recovered:
             setup = time.perf_counter()
             resources = acquire()
             setup_path = directory/'SETUP_TIMING.json'
             if setup_path.exists():
-                setup_path = directory/('SETUP_TIMING.' + uuid4().hex + '.json')
+                setup_path = directory/('SETUP_TIMING.' + progress['invocation_id'] + '.json')
             exact(setup_path, dict(seconds=time.perf_counter()-setup, request_id=request_id,
+                  invocation_id=progress['invocation_id'],
                   scope='Pinned runtime acquisition, empty model load and verification'))
+            progress['stage'] = 'TRANSLATION'
             plan = translate(text, selected, directory, *resources[:2], invocation_id=progress['invocation_id'])
+        progress.update(stage='EDIT_PUBLICATION', translation_calls=int(not recovered))
         if plan_check is not None:
             plan_check(selected, deepcopy(plan))
         if out.exists():
@@ -741,6 +744,7 @@ def _run_one_cycle(from_state, text, out, cache, *, plan_check=None):
                     'DUPLICATE_MISMATCH', 'Published edit belongs to another request')
         else:
             edited = publish_edit(selected, plan, out, request_id=request_id, acceptance=acceptance)
+        progress['stage'] = 'NATIVE_BIND'
         m, source, _, _ = prepare_native(edited, out/'optimizer')
         if recovered:
             resources = acquire()
@@ -748,7 +752,8 @@ def _run_one_cycle(from_state, text, out, cache, *, plan_check=None):
         answer = execute_native(selected, edited, out, m, source, resources, close, progress, mode)
         close()
         work = progress['invocation']
-        exact(out/'TIMING.json', dict(invocation_seconds=time.perf_counter()-started, completed_UTC=now(),
+        progress['stage'] = 'PUBLIC_TIMING'
+        exact(out/'TIMING.json', dict(invocation_id=progress['invocation_id'], invocation_seconds=time.perf_counter()-started, completed_UTC=now(),
               request_id=request_id, revision_id=edited['revision_id'], invocation=work,
               translation_calls=work['translation_calls'], scope='Nested spans are not additive'))
         return dict(answer, invocation=work, new_model_calls=work['physical_starts'],

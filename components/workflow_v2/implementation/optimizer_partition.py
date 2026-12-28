@@ -343,19 +343,23 @@ def _run_state_locked(from_state, out, cache, ctx):
     # Admission, current cold restore and authority all precede provider setup.
     if start is None:
         start = publish_start(selected, out, request_id)
-    progress = {}
+    import workflow_attempts
+    progress = workflow_attempts.begin()
     try:
         m,source_dir,_,_=a.prepare_native(start,out/'optimizer')
         from r2_pair.cli import provider
-        resources=provider(Path(cache),out/'provider')
+        progress['stage'] = 'PROVIDER_SETUP'
+        resources = provider(Path(cache), out/'provider'/progress['invocation_id'])
         answer=a.execute_native(selected,start,out,m,source_dir,resources,close,progress,'FRESH')
         close()
         work = progress['invocation']
-        exact(out/'TIMING.json',dict(seconds=time.perf_counter()-tick,completed_UTC=now(),translation_calls=0,
+        progress['stage'] = 'PUBLIC_TIMING'
+        exact(out/'TIMING.json',dict(invocation_id=progress['invocation_id'], seconds=time.perf_counter()-tick,completed_UTC=now(),translation_calls=0,
               request_id=request_id,revision_id=start['revision_id'],invocation=work))
         return dict(answer,invocation=work,new_model_calls=work['physical_starts'],translation_calls=0)
     except BaseException as exc:
         failure = dict(request_id=request_id, revision_id=start['revision_id'],
+                       elapsed_seconds=time.perf_counter()-tick,
                        status=getattr(exc,'status','FAILED'), detail=str(exc),
                        traceback=traceback.format_exc(), retry=False)
         a.record_failure(out, 'PARTITION_STATUS', failure, progress)

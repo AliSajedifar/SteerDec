@@ -251,7 +251,9 @@ def episode_work(edited, episode, native):
     from intent_receipt import reservation_path
     from workflow_staging import episode_reservation
     out = edited['path'].parent
-    need(episode['namespace'] == str(out) and digest(read(episode_reservation(out))) == digest(episode),
+    from uuid import UUID
+    need(UUID(episode['invocation_id']).hex == episode['invocation_id'] and
+         episode['namespace'] == str(out) and digest(read(episode_reservation(out))) == digest(episode),
          'NATIVE_EPISODE_RESERVATION')
     manifest = read(out/'optimizer/r2/PAIR.json')
     need(episode['manifest_sha256'] == digest(manifest) and episode['limits'] == manifest['budgets']
@@ -286,8 +288,9 @@ def public_timing(edited, native):
         return unavailable('TIMING_DOES_NOT_BELONG_TO_EDITED_REVISION')
     seconds = value.get('invocation_seconds', value.get('seconds'))
     need(nonnegative(seconds), 'INVALID_PUBLIC_TIMING')
-    work = episode_work(edited, read(path.parent/'EPISODE.json'), native)
-    need(raw(value['invocation']) == raw(work) and type(value['translation_calls']) is int
+    episode = read(path.parent/'EPISODE.json')
+    work = episode_work(edited, episode, native)
+    need(value['invocation_id'] == episode['invocation_id'] and raw(value['invocation']) == raw(work) and type(value['translation_calls']) is int
          and value['translation_calls'] == work['translation_calls'], 'CONFLICTING_PUBLIC_INVOCATION')
     known = work['physical_starts'] is not None and work['completed_responses'] is not None
     return dict(status='RECORDED' if known else 'PARTIAL', complete=known, value=value,
