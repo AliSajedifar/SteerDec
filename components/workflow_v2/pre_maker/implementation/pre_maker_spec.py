@@ -240,6 +240,25 @@ def mass_support(units, domains, services, minimum, cap):
             and sum(min(cap, possible[s]) for s in services) >= n)
 
 
+def shared_capacity(units, domains, k, minimum, cap):
+    """Check declared pools of destinations and their complements, without enumerating subsets."""
+    restricted = {}
+    for unit, destinations in zip(units, domains):
+        if len(destinations) < k:
+            pool = frozenset(destinations)
+            restricted[pool] = restricted.get(pool, 0) + len(unit)
+    n = sum(map(len, units))
+    for pool in restricted:
+        inside, outside = len(pool), k - len(pool)
+        # Mass confined to either side has to fit and leave enough for the other.
+        confined = sum(m for choices, m in restricted.items() if choices <= pool)
+        excluded = sum(m for choices, m in restricted.items() if choices.isdisjoint(pool))
+        if (confined > min(inside * cap, n - outside * minimum) or
+                excluded > min(outside * cap, n - inside * minimum)):
+            return False
+    return True
+
+
 def unit_capacity(n, k, limits):
     # Even a single indivisible unit must leave enough for every other service.
     return min(limits['maximum'], n - (k - 1) * limits['minimum'])
@@ -281,6 +300,8 @@ def supports_count(units, spec, k, limits, n):
         if not forced:
             break
     if not mass_support(units, domains, services, minimum, cap):
+        return False
+    if not shared_capacity(units, domains, k, minimum, cap):
         return False
     # Match distinct units to occupied services. Additional mass may be
     # needed even when each service has a candidate of its own.
