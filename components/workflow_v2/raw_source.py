@@ -71,13 +71,16 @@ def retained_scope(folder, cfg, bundle, canonical):
     root = bundle['descriptor'].parent
     verify_projection(folder, cfg, canonical, root)
     contract = raw_contract()['members']
-    # adapter_finish reads precisely the pin's members. The enclosing asset
+    # workflow_finish reads precisely the pin's members. The enclosing asset
     # manifest may also contain files that do not belong to this implementation.
     path = folder/'ADAPTER_PIN.json'
     require(identity(path) == contract[path.name], 'RAW_ADAPTER_PIN_CHANGED')
     pin = read(path)
     implementation = read(root/'implementation-binding.json')
     renderer = read(root/'renderer-binding.json')
+    workflow = read(marker('workflow_intake'))['files']
+    require({k: v['sha256'] for k, v in implementation['integration_binding'].items()} == workflow,
+            'RAW_INTEGRATION_BINDING')
     require(pin['schema'] == implementation['schema'] == 'veriarch-java-adapter-implementation-v1' and
             pin['repository_head'] == implementation['repository_head'] and
             pin['members'] and implementation['members'] == pin['members'] and

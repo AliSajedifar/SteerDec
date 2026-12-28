@@ -27,11 +27,11 @@ def retained():
     return module
 
 
-def project(kit, assets, out, cfg):
+def project(kit, assets, out, cfg, selection):
     """Use the verified kit for projection, then admit exactly what it published."""
     from prepared_input import admit, check_features
     from m2m_adapters.veriarch_java.full_batch import stage_prepare
-    from adapter_finish import finish
+    from workflow_finish import finish
     from global_k54.source import prepare, source_root_adapter
 
     from raw_source import retained_scope, verify_package
@@ -55,7 +55,7 @@ def project(kit, assets, out, cfg):
                   adapter_root=str(assets/'adapter'), adapter_pin=str(assets/'ADAPTER_PIN.json'))
     work = out/'projection'
     root, prepared = stage_prepare(config, subject, work)
-    descriptor = finish(config, subject, work, root, prepared)
+    descriptor = finish(config, subject, work, root, prepared, selection)
     accepted = admit(descriptor)
     scientific = accepted['d']['scientific_binding']
     need(scientific['subject'] == subject['subject_id'] and scientific['commit'] == cfg['commit'] and
@@ -104,10 +104,13 @@ def prepare_raw(kit, args, plan):
     java = args.java_home.resolve()
     need(args.repository_key, 'REPOSITORY_KEY_REQUIRED')
     need(args.production_root, 'DECLARED_PRODUCTION_ROOT_REQUIRED')
+    from raw_scope import declarations, verify_scope
     cfg = dict(checkout=str(root), repository_key=args.repository_key, commit=commit, tree=tree,
                roots=[dict(path=p, role='PRODUCTION') for p in args.production_root], exclusions=args.exclude,
                build_descriptor=args.build_descriptor, java_home=str(java),
-               direct_maven=direct_maven(args, out, contract), out=str(out))
+               out=str(out))
+    declarations(cfg)
+    cfg['direct_maven'] = direct_maven(args, out, contract)
     ordered = classpath_names(contract)
     need(kit.identity(assets/'ASSET_MANIFEST.json')['sha256'] == contract['asset_manifest_sha256']
          and kit.read(assets/'ASSET_MANIFEST.json') == contract['members'], 'RAW_KIT_CONTRACT_CHANGED')
@@ -139,14 +142,13 @@ def prepare_raw(kit, args, plan):
                 out/'commands/02-fresh-metadata.json')
     verify_maven(out, cfg['direct_maven'], live=True)
     authority = kit.authority(cfg, assets, out)
-    from raw_scope import verify_scope
-    verify_scope(out, cfg, kit.read(authority))
+    selection = verify_scope(out, cfg, kit.read(authority))
     kit.command([java/'bin/java', '-Xmx512m', '-jar', parser, authority, 'VALIDATED_ANALYSIS_PACKAGE'],
                 out/'commands/03-fresh-parser.json')
     need(kit.git(root, 'status', '--porcelain') == '', 'CHECKOUT_MUTATED')
     need(kit.git(root, 'rev-parse', 'HEAD') == commit and kit.git(root, 'rev-parse', 'HEAD^{tree}') == tree,
          'CHECKOUT_CHANGED')
-    return project(kit, assets, out, cfg)
+    return project(kit, assets, out, cfg, selection)
 
 
 def baseline(kit, args, release, descriptor, accepted):

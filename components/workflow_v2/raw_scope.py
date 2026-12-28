@@ -44,6 +44,24 @@ def relative(value):
     return normalized
 
 
+def declarations(cfg):
+    roots = sorted({relative(row['path']) for row in cfg['roots']}, key=java_key)
+    excluded = {relative(p) for p in cfg['exclusions']}
+    require('.' not in excluded, 'Cannot exclude the entire repository from production intake')
+    # SourceInventoryBuilder measures the literal "." as one UTF-16 unit.
+    # An equal-length nested name can lose to it in sorted encounter order.
+    if '.' in roots:
+        ambiguous = [p for p in roots if java_key(p) > java_key('.') and len(java_key(p)) == 2]
+        require(not ambiguous, 'Ambiguous one-character production root alongside "." in the pinned Java '
+                'inventory. Choose unambiguous production roots: ' + str(ambiguous))
+    return roots, excluded
+
+
+def contains(root, path):
+    """Both arguments are normalized repository-relative paths."""
+    return root == '.' or path == root or path.startswith(root + '/')
+
+
 def rules(cfg):
     """PrepareCheckout passes SourceRootSpec paths but original exclusions to ScopeRule."""
     version = 'additional-java-engineering-v1'
@@ -92,17 +110,17 @@ def inventory(cfg, snapshot):
     require(content == snapshot['contentManifestHash'] and sid == snapshot['snapshotId'], 'RAW_SNAPSHOT_HASH')
     unit = identifier('unit', snapshot=sid, buildSystem='MAVEN', modulePath='')
     roots = {}
-    for path in sorted({relative(row['path']) for row in cfg['roots']}, key=java_key):
+    declared, excluded = declarations(cfg)
+    for path in declared:
         roots[path] = identifier('root', unit=unit, path='' if path == '.' else path,
                                  role='PRODUCTION', origin='DECLARED_BUILD')
-    excluded = {relative(p) for p in cfg['exclusions']}
     selected, decisions = [], []
     for row in entries:
         path = row['path']
         if not path.endswith('.java'):
             continue
-        removed = any(path == p or path.startswith(p + '/') for p in excluded)
-        owners = [p for p in roots if p == '.' or path == p or path.startswith(p + '/')]
+        removed = any(contains(p, path) for p in excluded)
+        owners = [p for p in roots if contains(p, path)]
         if removed or not owners:
             segments = set(path.lower().split('/'))
             terminal = next((name for name, labels in EXCLUDED if labels & segments), 'UNSUPPORTED_SOURCE_ROLE')
@@ -232,6 +250,31 @@ def retained_members(cfg):
     return (*RETAINED, Path(cfg['direct_maven']['executable']).name)
 
 
+def bind_source_index(index, declared, selection, *, assign):
+    """Join normalized files to the inventory's actual winning root, before sealing and on replay."""
+    unit, roots, entries = selection
+    require(len(declared) == len(roots) and {r['path']: r['id'] for r in declared} == roots and
+            all(r['build_unit_id'] == unit and r['source_set_role'] == 'PRODUCTION' and
+                r['origin'] == 'DECLARED_BUILD' and r['inclusion_state'] == 'INCLUDED'
+                for r in declared), 'RAW_SOURCE_ROOT_IDENTITY')
+    files = {r['path']: (r['sourceId'], roots[r['sourceRootPath']], r['byteLength'], r['contentSha256'],
+                         r['encoding']) for r in entries}
+    require(len(entries) == len(index['files']) and
+            {r['path']: (r['native_id'], r['source_root_id'], r['bytes'], r['sha256'], r['encoding'])
+             for r in index['files']} == files, 'RAW_SOURCE_FILE_IDENTITY')
+    for row in index['types']:
+        source = files[row['path']]
+        require(row['source_root_id'] == source[1] and row['source_sha256'] == source[3],
+                'RAW_TYPE_SOURCE_IDENTITY')
+    for rows in (index['files'], index['types']):
+        for row in rows:
+            require(row['build_unit_id'] == unit or (assign and row['build_unit_id'] is None),
+                    'RAW_SOURCE_BUILD_UNIT_CONFLICT')
+            if assign:
+                row['build_unit_id'] = unit
+    return files
+
+
 def verify_projection(out, cfg, canonical, root):
     """Join the inventory, validated package and adapter output by native identity."""
     authority = read(out/'authority.yaml')
@@ -248,22 +291,10 @@ def verify_projection(out, cfg, canonical, root):
                 [(snapshot, cfg['repository_key'], cfg['commit'])]
             and [(r['id'], r['repository_snapshot_id'], r['build_system']) for r in canonical['build_units']] ==
                 [(unit, snapshot, 'MAVEN')] and
-            len(canonical['source_roots']) == len(roots) and coverage['source_roots'] == canonical['source_roots']
-            and {r['path']: r['id'] for r in canonical['source_roots']} == roots and
-            all(r['build_unit_id'] == unit and r['source_set_role'] == 'PRODUCTION' and
-                r['origin'] == 'DECLARED_BUILD' and r['inclusion_state'] == 'INCLUDED'
-                for r in canonical['source_roots']), 'RAW_SOURCE_ROOT_IDENTITY')
-    files = {r['path']: (r['sourceId'], roots[r['sourceRootPath']], r['byteLength'], r['contentSha256'],
-                         r['encoding']) for r in entries}
-    require(len(entries) == len(index['files']) == len(canonical['source_files']) == coverage['files'] and
+            coverage['source_roots'] == canonical['source_roots'], 'RAW_SOURCE_ROOT_IDENTITY')
+    files = bind_source_index(index, canonical['source_roots'], (unit, roots, entries), assign=False)
+    require(len(entries) == len(canonical['source_files']) == coverage['files'] and
             all(r['source_set_role'] == 'PRODUCTION' and r['inclusion_state'] == 'INCLUDED'
                 for r in canonical['source_files']) and
             {r['path']: (r['id'], r['source_root_id'], r['original_byte_length'], r['original_hash'], r['encoding'])
-             for r in canonical['source_files']} == files and
-            all(r['build_unit_id'] == unit for r in index['files']) and
-            {r['path']: (r['native_id'], r['source_root_id'], r['bytes'], r['sha256'], r['encoding'])
-             for r in index['files']} == files, 'RAW_SOURCE_FILE_IDENTITY')
-    for row in index['types']:
-        source = files[row['path']]
-        require(row['source_root_id'] == source[1] and row['build_unit_id'] == unit and
-                row['source_sha256'] == source[3], 'RAW_TYPE_SOURCE_IDENTITY')
+             for r in canonical['source_files']} == files, 'RAW_SOURCE_FILE_IDENTITY')
