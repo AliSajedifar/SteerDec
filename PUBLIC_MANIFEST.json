@@ -51750,13 +51750,13 @@
     },
     {
       "path": "docs/figures/architecture.pdf",
-      "bytes": 62352,
-      "sha256": "0ac877ff6f60051e5d93c5718db9a5ec2cb92d7625e339c0beafe93e1833da88"
+      "bytes": 56386,
+      "sha256": "736795025a5c19582d5376ae0e0f515207a63b861594903c0ec95fe1799cf874"
     },
     {
       "path": "docs/figures/architecture.png",
-      "bytes": 400792,
-      "sha256": "68ea3e853df02bcb3969742c5dcaac57f3cdcee21b6682348e061a2df4b8a85e"
+      "bytes": 282536,
+      "sha256": "7443e2f2c711cd3ebac046e4590ff3acbf5e6642b097b48b6f9c266e8bd28a8c"
     },
     {
       "path": "docs/figures/benchmark.pdf",
