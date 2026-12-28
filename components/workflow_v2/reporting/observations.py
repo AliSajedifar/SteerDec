@@ -6,7 +6,7 @@ VERSION = 'steerdec-saved-observations-v2'
 
 
 def publish(from_state,out,*,calls_hint=None):
-    from workflow_usage import native_observations, translation_usage, public_timing
+    from workflow_usage import native_observations, translation_usage, public_timing, original_invocation
     import user_intent_adapter as a
     import user_intent_state as s
     path=Path(from_state).resolve();destination=Path(out).resolve()/'OBSERVATIONS.v2.json'
@@ -28,6 +28,7 @@ def publish(from_state,out,*,calls_hint=None):
             provenance=provenance,
             observations=dict(native_usage=usage,native_timings=timing,
                 translation_usage=translation_usage(edited, selected),
+                original_invocation=original_invocation(edited, usage),
                 public_invocation_timing=public_timing(edited, usage)),
             reader=dict(feature_manifest_sha256=sha(HERE/'metadata/FEATURE_IDENTITIES.json'),
                 pins_sha256=sha(HERE/'PINS.json'),standard_producer=PINS['dependencies']['standard']['sha256']),

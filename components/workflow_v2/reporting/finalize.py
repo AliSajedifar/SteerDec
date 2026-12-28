@@ -123,7 +123,7 @@ def original_bytes(path, producer_bytes, presentation_report, references):
 def _publish(final):
     import user_intent_adapter as a
     import user_intent_state as s
-    from workflow_usage import public_timing, invocation
+    from workflow_usage import original_invocation, public_timing, invocation
     started = time.perf_counter()
     path = final['path']
     out = path.parent
@@ -185,7 +185,8 @@ def _publish(final):
         derived_ref = dict(path=derived_path.name, sha256=hashlib.sha256(raw(derived)).hexdigest())
         timing = public_timing(edited, safe['usage']['optimizer'])
         from workflow_attempts import evidence as attempt_evidence
-        evidence, earlier = attempt_evidence(edited, final, receipt_path)
+        work = original_invocation(edited, safe['usage']['optimizer'])
+        evidence, earlier = attempt_evidence(edited, final, receipt_path, work['value'])
         references = dict(native_archive=record['native_archive'],
                           native_calls_member=safe['usage']['provenance']['calls_member'])
         link = safe['usage']['translation'].get('ownership')
@@ -198,7 +199,7 @@ def _publish(final):
                                report_at_first_finalization=first_report,
                                producer_failures=evidence, delivery='UNVERIFIED')
         if not edited.get('historical_reader'):
-            original_status.update(invocation_id=read(a.checked_reference(record['episode'], path))['invocation_id'],
+            original_status.update(invocation_id=work['invocation_id'], original_invocation=work['value'],
                                    earlier_attempt_failures=earlier)
         stable = dict(schema='steerdec-offline-report-finalization-v2', original_status=original_status,
             result_state=ref(path, receipt_path), original_report=original_ref,
@@ -226,7 +227,7 @@ def _publish(final):
                     report_complete=True, delivery_complete=False, result_state=str(path),
                     report=str(derived_path), receipt=str(receipt_path), new_model_calls=0,
                     invocation=invocation('OFFLINE_FINALIZATION'), finalization_work=stable['new_calls'],
-                    original_status=original_status,
+                    original_status=original_status, original_invocation=work,
                     original_usage=dict(report=str(derived_path), field='report.usage',
                                         translation_status=safe['usage']['translation']['status'],
                                         optimizer_status=safe['usage']['optimizer']['status']))

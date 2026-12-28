@@ -277,6 +277,18 @@ def episode_work(edited, episode, native):
     return invocation(mode, native, translations=translations)
 
 
+def original_invocation(edited, native):
+    """The reservation owns the work even when publication stopped before TIMING.json."""
+    if edited.get('historical_reader'):
+        return unavailable('NO_BOUND_HISTORICAL_EPISODE')
+    from global_k54.common import read
+    episode = read(edited['path'].parent/'EPISODE.json')
+    work = episode_work(edited, episode, native)
+    known = work['physical_starts'] is not None and work['completed_responses'] is not None
+    return dict(status='RECORDED' if known else 'PARTIAL', complete=known, value=work,
+                invocation_id=episode['invocation_id'], reason=None if known else 'UNKNOWN_PHYSICAL_COUNTS')
+
+
 def public_timing(edited, native):
     """Timing is observational. Its counts must describe the authenticated episode."""
     from global_k54.common import read, raw
@@ -288,10 +300,9 @@ def public_timing(edited, native):
         return unavailable('TIMING_DOES_NOT_BELONG_TO_EDITED_REVISION')
     seconds = value.get('invocation_seconds', value.get('seconds'))
     need(nonnegative(seconds), 'INVALID_PUBLIC_TIMING')
-    episode = read(path.parent/'EPISODE.json')
-    work = episode_work(edited, episode, native)
-    need(value['invocation_id'] == episode['invocation_id'] and raw(value['invocation']) == raw(work) and type(value['translation_calls']) is int
-         and value['translation_calls'] == work['translation_calls'], 'CONFLICTING_PUBLIC_INVOCATION')
-    known = work['physical_starts'] is not None and work['completed_responses'] is not None
-    return dict(status='RECORDED' if known else 'PARTIAL', complete=known, value=value,
-                reason=None if known else 'UNKNOWN_PHYSICAL_COUNTS', sha256=sha(path))
+    original = original_invocation(edited, native)
+    work = original['value']
+    need(value['invocation_id'] == original['invocation_id'] and raw(value['invocation']) == raw(work)
+         and type(value['translation_calls']) is int and value['translation_calls'] == work['translation_calls'],
+         'CONFLICTING_PUBLIC_INVOCATION')
+    return dict(original, value=value, sha256=sha(path))

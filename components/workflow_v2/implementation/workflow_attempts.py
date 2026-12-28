@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from uuid import uuid4
 
-from global_k54.common import read, exact, now, sha
+from global_k54.common import read, exact, now, sha, raw
 from steerdec.user_intent import require
 
 
@@ -88,7 +88,7 @@ def failed_publication(final, progress):
     record(episode_path.parent, stem, failure, ownership)
 
 
-def evidence(edited, final, receipt):
+def evidence(edited, final, receipt, work):
     """Only the registered attempt can report a failure of this endpoint."""
     import user_intent_adapter as a
     if edited.get('historical_reader'):
@@ -116,7 +116,15 @@ def evidence(edited, final, receipt):
             require(belongs(candidate, value, edited) and value['failure_target'] == name and
                     value['attempt_started_UTC'] == episode['attempt_started_UTC'] and
                     value['episode_sha256'] == sha(path.read_bytes()) and
+                    value['stage'] in ('ENDPOINT_PUBLICATION', 'LIVE_REPORT', 'PUBLIC_TIMING', 'REPORT_FINALIZATION') and
                     value.get('endpoint_revision', final['revision_id']) == final['revision_id'],
                     'BINDING_ERROR', 'Endpoint failure ownership')
+            if 'closure' in value:
+                require(raw(value['closure']) == raw(final['record']['closure']),
+                        'BINDING_ERROR', 'Failure closure conflicts with the endpoint')
+            if 'invocation' in value:
+                require(raw(value['invocation']) == raw(work) and
+                        raw(value['new_model_calls']) == raw(work['physical_starts']),
+                        'BINDING_ERROR', 'Failure counters conflict with the original episode')
             current[name] = a.reference(candidate, receipt)
     return current, prior
