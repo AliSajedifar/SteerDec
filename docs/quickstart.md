@@ -59,7 +59,7 @@ if ($services.Count -ne 3 -or @($services | Where-Object { $_.entities.Count -eq
 
 ## Use your own project
 
-For another fixed-K example, copy the JSON and pass its new path to `--input`. Keep both square matrices in exactly the order of `types`. With N distinct TYPEs, `service_count` must be a whole number from 3 through `min(30, N)`. Use a symmetric nonnegative affinity with zero diagonal and symmetric source-cosine values in [0, 1]. The CPU command verifies the pinned constructor subset and needs no external scientific assets. The shop matrices are teaching data. A real Java workflow derives its source evidence, affinities and K upstream and seals the resulting ownership.
+For another fixed-K example, copy the JSON and pass its new path to `--input`. Both square matrices must follow `types` order and contain finite JSON numbers. Integers and decimals can be mixed. Even one `true` or `false` is invalid. With N distinct TYPEs, `service_count` is an integer from 3 through `min(30, N)`. Use a symmetric nonnegative affinity with zero diagonal and symmetric source-cosine values in [0, 1]. The CPU command verifies the pinned constructor subset and needs no external scientific assets. The shop matrices are teaching data. A real Java workflow derives source evidence, affinities and K upstream and seals the resulting ownership.
 
 | What you already have | How to get a project result |
 |---|---|
