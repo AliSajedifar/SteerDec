@@ -64109,36 +64109,36 @@
     },
     {
       "path": "config/manifests/workflow_intake.json",
-      "sha256": "8701cf9d1103e4d39a0be7565517241cb23273610454d914030aa90d643a7e22",
+      "sha256": "0871cf0312b6b5f3c9e04b8f07cd8cd7c67bc3b9d7c5c85e2ebf8c41d0d3b3f1",
       "members": 7
     },
     {
       "path": "components/workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "86ba7b0d3b9407b360370591d16da8e4a05c7d15c803c01093dd5754db202812",
+      "sha256": "ade9a7c1c55b01819017769ab26d063ef316415c21a6a8866db5be2d7f6236e3",
       "members": 750,
       "parent_sha256": "ed0f1c741a206acf902634c5dc95645798f01028c8ca46f94d56d7c02a076cc9"
     },
     {
       "path": "components/workflow_v2/small_n/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "197539c0a0c3c7b3a1321c2e7f3adc75be093ae44efafacd233c437cd5283940",
+      "sha256": "6426355afa96677ca6fe62d4f6ac6e477876f62dc367488c085de6ba16d9ebc0",
       "members": 750,
       "parent_sha256": "f0c2ef3206789c65cc380746c134ad5fa8df414864ef32a82e64dbc6279b3126"
     },
     {
       "path": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "e6184332835e574259d1cc0cc885b3db2954164f0fdf3735584b044b40f7c377",
+      "sha256": "9dab89a4160f81e9a5584a927dc6b5fe65c1ed2f5e89064d35b4d544515fcb64",
       "members": 776,
       "parent_sha256": "4c102112a7cc93e9645856ff768a74be80d27d062a526c492ec290f2a45f873f"
     },
     {
       "path": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "14eed4300bf2d0ccf19936df74ddc631bde6ecfc54435954b846f72d031f591b",
+      "sha256": "23920ca33573768360923303f1493d93ebb91ffacd142d9a2f3db58baa6c5ce3",
       "members": 8,
       "parent_sha256": "c8168cd3483521fa57c672406259f9f160b8fbf48db3f2e3e15a2a8632066731"
     },
     {
       "path": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "e232b81ea760cfb478dbd240577a1f57d510934bc6ac81e9d2c6dd364c63e795",
+      "sha256": "1467434b1241229c6d1d6bd0366da691fc9418e398bdbc518513058805487467",
       "members": 17,
       "parent_sha256": "7ff846f71b1d8c1070fbeb25477aa8ae15fc04a210962e7f98444652e6057375"
     }
@@ -64170,10 +64170,10 @@
     },
     "current_selector": {
       "path": "components/CURRENT_RELEASE.json",
-      "sha256": "e89a45d20f44f8eb0394b6a81a6655ad09aac09846eaa3c0d3c02bfdbc561dda"
+      "sha256": "afac1cbb193163d42de0b948f25f363fca900ba8e11854d776b6e677414204cc"
     },
-    "default_lineage": "workflow-ordinary-86ba7b0d",
-    "registry_sha256": "4e9a04956b3b60efd7591eaf067f8091cc9ffbbd9390eb25a07b1626769aca99",
+    "default_lineage": "workflow-ordinary-ade9a7c1",
+    "registry_sha256": "c40ec46a2e052e722171bbfe3f0e558cfc60716e98fceaf95f1398c223f26a35",
     "member_resolution": "Layer overrides are relative to components/workflow_v2. Other logical members use the named parent root, including its unchanged external placements.",
     "changes": "Profile-bound constrained planning, ordinary delegation preview, resumable endpoint export, Maven distribution and Java root evidence, composite timing and CPU input validation. The default scientific method, exact Q, budgets and focus policy remain unchanged.",
     "restoration": "Parent restoration receipts apply only to their original versions. Effective code hashes come from the corresponding successor files map.",

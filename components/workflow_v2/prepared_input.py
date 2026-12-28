@@ -185,6 +185,12 @@ def scientific_identity(root, descriptor, members):
             all(type(r["entity_mass"]) in (int, float) and r["entity_mass"] == 1 and
                 r["entity_ids"] == [r["component_id"]] for r in atoms),
             "Supported source TYPE axis and base constraints required")
+    # V3Contract itself cannot be constructed with an inverted interval,
+    # independent of the later choice of service count or ownership.
+    minimum, maximum = native_limits(future, len(axis))
+    require(minimum <= maximum,
+            f"Unsupported future_profile.minimum_service_mass {minimum} exceeds native maximum {maximum} "
+            f"for {len(axis)} TYPEs and maximum_mass_denominator {future['maximum_mass_denominator']}")
     return axis
 
 
