@@ -4,7 +4,7 @@ import math
 from global_k54.common import read, digest, sha
 from steerdec.user_intent import require
 
-VERSION = 'STEERDEC_PRE_MAKER_INTENT_V2_2'
+VERSION = 'STEERDEC_PRE_MAKER_INTENT_V2_3'
 ENVELOPE = 'steerdec-constrained-draft-v1'
 
 
@@ -87,7 +87,7 @@ def terminal(out):
 
 
 def check(parent, prospective=None):
-    """Check selection without routing back through load_parent or importing a feature."""
+    """Reconcile the selected root with the planning rules pinned by this standard release."""
     import user_intent_adapter as a
     import optimizer_partition as partition
     root = parent['path'].resolve()
@@ -137,12 +137,38 @@ def check(parent, prospective=None):
     required = dict(terminal=out/'TERMINAL_STATUS.json', timing=out/'TIMING.json', standard_root=root,
                     descriptor=parent['auth']['descriptor'], final_partition=out/'FINAL_PARTITION.json',
                     seal=seal_path, submission=out/'SUBMISSION.json', policy=out/'K_POLICY.json',
+                    specification=out/'SPECIFICATION.json', construction=out/'maker/CONSTRUCTION_RECEIPT.json',
                     K_decision=out/'maker/K_DECISION.json', constructed_partition=out/'CONSTRUCTED_PARTITION.json')
     require(all(refs[k] == path for k,path in required.items()), 'BINDING_ERROR', 'Publication references')
     final = partition.public_content(parent)
     final['native_state'] = dict(a.reference(root, refs['final_partition']), revision_id=parent['revision_id'])
     decision = read(refs['K_decision'])
     policy = read(refs['policy'])
+    import pre_maker_spec as sm
+    auth = parent['auth']
+    spec = read(refs['specification'])
+    trace = read(refs['construction'])
+    sizes = [len(row['entities']) for row in final['services']]
+    cat = sm.catalog(auth)
+    if submission['intent'] is None:
+        require(spec == sm.compile_spec(submission['structured'], cat),
+                'BINDING_ERROR', 'Constrained submission differs from the sealed specification')
+    else:
+        validation = refs['translation_VALIDATION.json']
+        require(submission['structured'] is None and validation == out/'translation/VALIDATION.json' and
+                read(validation)['specification_sha256'] == digest(spec),
+                'BINDING_ERROR', 'Translation differs from the sealed specification')
+    require(spec == sm.compile_spec(spec, cat) and
+            seal['specification_sha256'] == decision['specification_sha256'] == digest(spec) and
+            spec['rules'] == parent['rules'] and seal['rules_sha256'] == digest(spec['rules']) and
+            digest(policy) == digest(sm.choose_policy(auth, spec)) == digest(decision['domain']) and
+            decision['chosen_K'] in policy['allowed_K'] and
+            parent['catalog'] == sm.service_catalog(spec, decision['chosen_K']) and
+            (policy['chosen_K'] is None or policy['chosen_K'] == decision['chosen_K']) and
+            seal['construction_sha256'] == digest(trace) and trace['committed_K'] == decision['chosen_K'] and
+            trace['minimum'] == policy['mass_limits']['minimum'] and trace['capacity'] == policy['mass_limits']['maximum'] and
+            all(trace['minimum'] <= size <= trace['capacity'] for size in sizes),
+            'BINDING_ERROR', 'Constrained planning or mass guard changed')
     require(final == read(refs['final_partition']) and
             digest(read(refs['constructed_partition'])['payload']) == seal['partition_sha256'] and
             read(refs['constructed_partition']) == read(root.parent/'PARTITION.json') and

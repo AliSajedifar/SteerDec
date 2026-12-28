@@ -35,16 +35,29 @@ def group_from_affinities(source, code, producer_sha256):
         raise ValueError("service_count must be an integer from 3 to min(30, number of TYPEs)")
 
     def matrix(key):
-        array = np.asarray(data[key])
-        if array.dtype.kind not in "iuf" or array.shape != (len(types), len(types)):
-            raise ValueError(f"{key} must be a numeric square matrix on the supplied TYPE order")
-        values = array.astype(np.float64)
+        rows = data[key]
+        n = len(types)
+        if not isinstance(rows, list) or len(rows) != n or not all(
+                isinstance(row, list) and len(row) == n for row in rows):
+            raise ValueError(f"{key} must be a square matrix on the supplied TYPE order")
+        # A mixed numeric array can silently promote JSON booleans to 0 or 1.
+        if any(type(value) not in (int, float) for row in rows for value in row):
+            raise ValueError(f"{key} entries must be JSON numbers")
+        # Distinct large JSON integers can round to the same float64.
+        if any(rows[i][j] != rows[j][i] for i in range(n) for j in range(i)):
+            raise ValueError(f"{key} must be symmetric")
+        try:
+            values = np.asarray(rows, dtype=np.float64)
+        except OverflowError as exc:
+            raise ValueError(f"{key} entries must fit finite float64 values") from exc
         if not np.all(np.isfinite(values)) or not np.array_equal(values, values.T) or np.any(values < 0):
             raise ValueError(f"{key} must be finite, symmetric and nonnegative")
         return values
 
     affinity = matrix("affinity")
     source_cosine = matrix("source_cosine")
+    if np.any(np.diag(affinity) != 0):
+        raise ValueError("affinity must have a zero diagonal")
     if np.any(source_cosine > 1):
         raise ValueError("source_cosine values must be in [0, 1]")
     packages = [name.rpartition(".")[0] for name in types]

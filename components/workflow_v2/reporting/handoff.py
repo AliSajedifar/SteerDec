@@ -31,33 +31,8 @@ def original_observations(verified):
 
 
 def export_composite(composite, producer, out, receipt, admission):
-    import optimizer_partition as p
-    import user_intent_adapter as a
-    from steerdec.user_intent import empty_rules
-    verified = inspect_composite(composite, producer)
-    out, receipt, admission = Path(out).resolve(), Path(receipt).resolve(), Path(admission).resolve()
-    need(out != receipt and not out.exists() and not receipt.exists() and not admission.exists(), 'FRESH_EXPORT_DESTINATIONS_REQUIRED')
-    auth = p.authenticate_source(verified['descriptor'])
-    payload = dict(schema_version=p.VERSION, project=p.project_identity(auth),
-        services=[dict(id=sid, name=sid, entities=[e for e in auth['type_order'] if verified['assignment'][e] == sid]) for sid in verified['services']],
-        constraints=empty_rules(), producer=dict(name='SteerDec production composite endpoint', version='2'))
-    normalized = p.normalize(payload, auth)
-    need(normalized['assignment'] == verified['assignment'], 'EXPORT_ENDPOINT_OWNERS_MISMATCH')
-    atomic_create(out, payload)
-    parent = p.admit(verified['descriptor'], out, admission)
-    # A fresh scope forces full reload of the newly admitted root.
-    parent = a.load_parent(parent['path'])
-    p.payload_agrees(normalized, parent)
-    need(Fraction(parent['Q_exact']) == Fraction(verified['Q_exact']) and parent['rules'] == empty_rules(), 'EXPORTED_NATIVE_Q_OR_RULE_MISMATCH')
-    value = dict(schema='steerdec-production-endpoint-export-v2', partition=ref(out, receipt), standard_root=ref(parent['path'], receipt),
-        report_conflict=verified['report_conflict'], original_evidence={k:ref(v['path'], receipt) for k,v in verified['evidence'].items()},
-        producing_release=producer, **original_observations(verified), evidence_root_identity=verified['evidence_root_identity'], verification=verified['native_verification'],
-        endpoint_state_id=verified['endpoint_state_id'], Q_exact=verified['Q_exact'], scientific_closure=verified['closure'],
-        attribution='NEW_STANDARD_ROOT_AT_IMPORTED_ENDPOINT; earlier production history linked only by this receipt',
-        new_model_calls=0)
-    atomic_create(receipt, value)
-    return dict(status='EXPORTED_ADMITTED_RELOADED', partition=str(out), receipt=str(receipt), root=p.summary(parent),
-                new_model_calls=0, delivery_complete=False, **original_observations(verified))
+    from endpoint_export import publish
+    return publish(composite, producer, out, receipt, admission, inspect_composite, original_observations)
 
 
 def ordinary_report(composite, producer, out):

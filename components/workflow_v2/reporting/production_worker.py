@@ -205,6 +205,8 @@ def _inspect(key, composite, release):
                 Q_exact=endpoint['Q']['exact'], initial_Q_exact=bound['snapshot']['start']['parent_Q'],
                 closure=closure, native=arm, endpoint_state_id=endpoint['state']['state_id'],
                 evidence={k:dict(path=str(p.resolve()),sha256=sha(p)) for k,p in evidence.items()},
+                observed_paths={k:str(p) for k,p in paths.items()},
+                prepared_manifest_sha256=sha(Path(auth['descriptor']).parent/'manifest.json'),
                 evidence_root_identity=review.get('evidence_root_identity'), native_verification=verified,
                 initial_official=initial, endpoint_official=final, source_binding=auth['d']['scientific_binding'],
                 baseline_assignment=auth['h']['assignment'], endpoint_assignments=endpoint['state']['assignments'])

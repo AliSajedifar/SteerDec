@@ -3,7 +3,7 @@ from pathlib import Path
 
 from global_k54.common import read, digest, require, sha
 from prepared_input import admit, check_features, pair, parser_digest, identity
-from raw_scope import RETAINED, verify_projection
+from raw_scope import retained_members, verify_projection
 from release_view import marker, raw_contract, classpath_names
 
 
@@ -55,7 +55,7 @@ def verify_package(out, cfg):
 def check_freeze(folder, cfg):
     freeze = read(folder/'PREPARATION_FREEZE.json')
     require(cfg == freeze['checkout'] == read(folder/'intake-config.json') and
-            freeze['version'] == 'STEERDEC_RAW_INTAKE_V2' and
+            freeze['version'] == 'STEERDEC_RAW_INTAKE_V2_1' and
             freeze['intake_manifest_sha256'] == checksum(marker('workflow_intake')) and
             freeze['retained_manifest_sha256'] == checksum(marker('intake')) and
             freeze['kit_sha256'] == raw_contract()['asset_manifest_sha256'] and
@@ -71,22 +71,26 @@ def retained_scope(folder, cfg, bundle, canonical):
     root = bundle['descriptor'].parent
     verify_projection(folder, cfg, canonical, root)
     contract = raw_contract()['members']
-    # adapter_finish reads precisely the pin's members. The enclosing asset
+    # workflow_finish reads precisely the pin's members. The enclosing asset
     # manifest may also contain files that do not belong to this implementation.
     path = folder/'ADAPTER_PIN.json'
     require(identity(path) == contract[path.name], 'RAW_ADAPTER_PIN_CHANGED')
     pin = read(path)
     implementation = read(root/'implementation-binding.json')
     renderer = read(root/'renderer-binding.json')
+    workflow = read(marker('workflow_intake'))['files']
+    require({k: v['sha256'] for k, v in implementation['integration_binding'].items()} == workflow,
+            'RAW_INTEGRATION_BINDING')
     require(pin['schema'] == implementation['schema'] == 'veriarch-java-adapter-implementation-v1' and
             pin['repository_head'] == implementation['repository_head'] and
             pin['members'] and implementation['members'] == pin['members'] and
             all(contract.get('adapter/'+k) == v for k,v in pin['members'].items()) and
             renderer['members'] == {n.removeprefix('renderer/'):v for n,v in contract.items()
                                     if n.startswith('renderer/')}, 'RAW_ADAPTER_BINDING')
-    require(all((folder/name).resolve(strict=True) == folder/name for name in RETAINED),
+    retained = retained_members(cfg)
+    require(all((folder/name).resolve(strict=True) == folder/name for name in retained),
             'REDIRECTED_PREPARATION_MEMBER')
-    return {name: checksum(folder/name) for name in RETAINED}
+    return {name: checksum(folder/name) for name in retained}
 
 
 _OMITTED = object()

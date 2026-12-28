@@ -118,7 +118,17 @@ python -B -m steerdec run pre-maker -- catalog \
   --descriptor "$STEERDEC_DESCRIPTOR" --out "$STEERDEC_RUN_ROOT/pre-catalog.json"
 ```
 
-The published catalog supplies the exact `catalog_id` and TYPE references. Fill [pre-maker-spec.example.json](../examples/pre-maker-spec.example.json) using that catalog, or write an explicit UTF-8 natural-language request. Every declared service needs a nonblank ID. Handles, IDs and display names must identify a single service even when no rule mentions it. Preview and generation apply the same checks. Submit **one** of text or structured input.
+The catalog supplies the exact `catalog_id` and TYPE references. Fill [pre-maker-spec.example.json](../examples/pre-maker-spec.example.json) using that catalog, or write a UTF-8 request. Every declared service needs a nonblank ID. Handles, IDs and display names must identify a single service even when no rule mentions it.
+
+For a structured request, inspect the producer and K policy before generation.
+
+```sh
+python -B -m steerdec run pre-maker -- preview \
+  --descriptor "$STEERDEC_DESCRIPTOR" --spec-file /content/my-pre-maker-spec.json \
+  --out "$STEERDEC_RUN_ROOT/pre-preview.json"
+```
+
+Read `delegated`, `producer`, `K_policy.allowed_K` and `planned_calls`. The number of concern pages depends on the later page plan. To request generation, submit one form.
 
 ```sh
 python -B -m steerdec run report -- pre-maker \
@@ -127,15 +137,17 @@ python -B -m steerdec run report -- pre-maker \
   --provider-data "$STEERDEC_ROOT/components/standard_partition/release/code"
 ```
 
-For text, replace `--spec-file ...` with `--intent-file /content/my-requirements.txt`. Direct `pre-maker execute` and `report pre-maker` reject repeated or conflicting forms and require a JSON object for a supplied specification. JSON `null` is invalid. Direct `preview` requires the specification alone. Text can invoke one translation. A structured input skips translation. Effective constraints still use Maker's concern and construction path. An exact or singleton K can avoid a K call. See [the method](architecture.md#constraints-and-explicit-cycles).
+For text, replace `--spec-file ...` with `--intent-file /content/my-requirements.txt`. Direct `pre-maker execute` and `report pre-maker` reject repeated or conflicting forms. A specification must be a JSON object. Preview accepts a specification alone. Structured input skips translation. Nonblank text can invoke one translation after the input-only mass check. The translated restrictions are checked before further inference. An exact or singleton constrained K skips K generation. See [the method](architecture.md#constraints-and-explicit-cycles).
 
 For an effective constrained request, keep `maker/CONSTRAINED_SEAL.json`, `TIMING.json`, the provider attempts, `FINAL_PARTITION.json`, `TERMINAL_STATUS.json` and `PRODUCTION_RECEIPT.json`. The last receipt permits selection only when the earlier records agree. The native parent is `constrained-maker/standard/EXTERNAL_ROOT.json`. Pass it explicitly to `report run-state` with a fresh output directory. Data-only admission starts no native episode.
 
 If publication failed after a sound seal, repeat the same command with the original input, submission, output path and calibration bytes. Omit `--cache` to allow only offline completion. `COMPLETED_OFFLINE` preserves earlier failures and unknown or failed cleanup. `SUCCESS` describes a clean first attempt. `COMPLETED_AFTER_RETRY` retains the preceding attempts. A reserved call with missing or uncertain evidence blocks further dispatch. With a cache, a verified pending operation may still issue never-reserved calls.
 
-Omission, blank text or a validated empty specification delegates to ordinary Maker and records which form was submitted. Use `current_monolith` with `maker-parent`. For nonblank text translated to empty, keep the translation, `CALL_RESERVATIONS.json`, `DELEGATION.json`, `legacy/current_monolith`, `DELEGATED_COMPLETION.json` and `DELEGATED_MAKER_PARENT.json` together. Only the original complete delegated run can finish that reservation. A raw response alone never permits reuse.
+Omission, blank text or a valid empty specification delegates to ordinary Maker. An empty specification can omit `catalog_id`. Any supplied ID must match. At N=3 an empty request has no allowed K and preview reports `MAKER_DOMAIN_CONFLICT`. At N=4 ordinary Maker schedules one K request even though only 3 is allowed. Use `current_monolith` with `maker-parent` after ordinary delegation.
 
-Keep `provider_attempts/`, `setup_attempts/` and `failures/` with the parent. The v2.2 delegated receipt binds the translation, child request, parent location and retained attempt history. `SUCCESS_DELEGATED` indicates a clean attempt. `COMPLETED_DELEGATED_WITH_HISTORY` preserves the child's sealed result alongside earlier failures or additional attempts. Check `parent_provider.cleanup_status` for `COMPLETE`, `FAILED` or `UNKNOWN`.
+For nonblank text translated to empty, keep the translation, `CALL_RESERVATIONS.json`, `DELEGATION.json`, `legacy/current_monolith`, `DELEGATED_COMPLETION.json` and `DELEGATED_MAKER_PARENT.json` together. Only the original complete delegated run can finish that reservation. A raw response alone never permits reuse.
+
+Keep `provider_attempts/`, `setup_attempts/` and `failures/` with the parent. The v2.3 delegated receipt binds the translation, ordinary selection policy, child request, parent location and retained attempt history. `SUCCESS_DELEGATED` indicates a clean attempt. `COMPLETED_DELEGATED_WITH_HISTORY` preserves the child's sealed result alongside earlier failures or additional attempts. Check `parent_provider.cleanup_status` for `COMPLETE`, `FAILED` or `UNKNOWN`.
 
 ## Constraints after Maker and explicit continuation
 
@@ -202,12 +214,30 @@ python -B -m steerdec run ordinary -- run \
   --cache "$STEERDEC_PROVIDER_CACHE" --run-id my-first-raw-run --out "$STEERDEC_RUN_ROOT/raw-composite"
 ```
 
-This fresh composite runs intake, Maker, ordinary native binding and reporting in sequence. Repeat `--production-root` only for actual declared production roots. `--exclude` and `--build-descriptor` scope intake. Checkout, tree, parser package, descriptor and manifest must agree from preparation through readback. The report displays the verified commit.
+This fresh composite runs intake, Maker, ordinary native binding and reporting in sequence. Repeat `--production-root` for additional production roots. Set `--build-descriptor` to the repository-relative Maven descriptor. Checkout, tree, parser package, descriptor and manifest must agree from preparation through readback.
 
-Preserve the complete preparation directory, including `ADAPTER_PIN.json`, `scope.json`, `intake/source-inventory.json`, the Java path ledger, build records and retained source snapshot. `INPUT_PREPARATION.json` binds the effective roots, exclusions, Maven selection, file inventory and adapter members. The child, registration and composite reader check that evidence against the accepted input without consulting the live checkout. An independently supplied prepared bundle retains its own file-only admission path.
+For a repository-root layout use `--production-root .` with explicit exclusions such as `--exclude src/test --exclude target`. Only use this when all remaining tracked Java files are production inputs. File identities stay repository-relative, for example `src/Foo.java`. A more specific matching root such as `src/main/java` wins. The pinned Java selector compares literal path lengths. A single UTF-16 unit such as `x` can tie with `.` and lose to it in sorted order. Intake rejects that conflicting combination before Java or Maven. Excluding the entire repository is also invalid.
+
+Preserve the complete preparation directory, including `ADAPTER_PIN.json`, `scope.json`, `intake/source-inventory.json`, the Java path ledger, build records and source snapshot. Keep `MAVEN_DISTRIBUTION.json`, the copied ZIP, content-addressed POSIX launcher and both settings files together. `INPUT_PREPARATION.json` binds the effective roots, exclusions, Maven selection, file inventory and adapter members. The child, registration and composite reader check that evidence without the live checkout or Maven home. An independently supplied prepared bundle retains its file-only admission path.
 
 For `small-n run` use the same arguments with `--release "$STEERDEC_ROOT/components/workflow_v2/small_n"` and `--maker-release "$STEERDEC_ROOT/components/workflow_v2/ordinary"`. The latter defaults to the current ordinary selector. A successful small-N native run needs its own reader.
 
 Both composites and standard native episodes need six distinct selectable components. If Maker completed but fewer than six are available, `NATIVE_NOT_APPLICABLE` preserves that baseline, starts no optimizer and exits unsuccessfully. The ordinary Maker prior has its own bounds. At N=3 the interval is empty (`MAKER_DOMAIN_CONFLICT`). At N=4 it permits K=3. Fixed-K CPU construction uses separate bounds. An imported assignment with two occupied services can still be measured when it meets the native mass and occupancy rules.
 
-Use `report ordinary-report --composite "$STEERDEC_RUN_ROOT/raw-composite" --producer production --out "$STEERDEC_RUN_ROOT/raw-presentation.json"` for the ordinary adapter. Use `--producer small_n` for its small-N counterpart. `export-composite` admits a verified rule-free endpoint as a new standard attribution root and links previous authority in a separate receipt. See the [command reference](commands.md) for historical readers.
+Use `report ordinary-report --composite "$STEERDEC_RUN_ROOT/raw-composite" --producer production --out "$STEERDEC_RUN_ROOT/raw-presentation.json"` for the ordinary adapter. Use `--producer small_n` for its small-N counterpart. See the [command reference](commands.md) for historical readers.
+
+### Export a composite endpoint
+
+To start a new standard history from a sealed, rule-free composite endpoint, keep the original evidence and use three separate destinations outside it.
+
+```sh
+python -B -m steerdec run report -- export-composite \
+  --composite "$STEERDEC_RUN_ROOT/raw-composite" --producer production \
+  --out "$STEERDEC_RUN_ROOT/import/partition.json" \
+  --receipt "$STEERDEC_RUN_ROOT/import/receipt.json" \
+  --admission "$STEERDEC_RUN_ROOT/import/standard"
+```
+
+Start with absent destinations. The partition and receipt must be files outside the admission directory and its `.staging` sibling. Reserve the adjacent `.operation.lock` paths. The exporter checks the producer, endpoint, exact Q, empty rules and original evidence. It writes the two files before publishing `standard/EXTERNAL_ROOT.json`. The receipt links the new root to its earlier history.
+
+After an interruption keep all files and repeat the same command with the same producer and paths. The exporter revalidates the operation and existing bytes, completes missing publication steps and reloads the root. It never requests model work. Preserve conflicting or unidentified files for review.

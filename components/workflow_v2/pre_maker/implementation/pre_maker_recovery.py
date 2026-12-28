@@ -187,25 +187,27 @@ def check_pending(out, auth, cat, ledger):
         require(translated or not (started or delegated or reserved), 'UNKNOWN_NOT_REISSUED',
                 'Downstream evidence requires the original translation')
         if not translated:
+            sm.constrained_domain(auth)
             from pre_maker_translate import payload as translation_payload
             require(prepared <= {out/'translation'}, 'UNKNOWN_NOT_REISSUED', 'Unbound pending call')
             check_unissued(out/'translation', translation_payload(submission['intent'], cat), 'translation')
-            return None, False
+            return None, None, False
         spec = verified_translation(out, cat, repair=not (work/'CONSTRAINED_SEAL.json').exists()
                                     and not delegated)
         reserved.remove(out/'translation')
     else:
         require(not translated and out/'translation' not in prepared, 'BINDING_ERROR', 'Unexpected translation')
         spec = sm.compile_spec(submission['structured'], cat)
-    if sm.empty(spec):
+    if sm.delegates(None, spec, cat):
+        sm.ordinary_policy(auth)
         require(translated and not (started or reserved or prepared), 'BINDING_ERROR', 'Conflicting delegation')
         if delegated:
             require((out/'DELEGATION.json').is_file() and (out/'legacy').is_dir(),
                     'UNKNOWN_NOT_REISSUED', 'Delegation evidence survived without its reservation or child')
-            verify_delegation(out, spec)
-        return spec, False
+            verify_delegation(auth, out, spec)
+        return spec, None, False
     require(not delegated, 'BINDING_ERROR', 'Unexpected delegated operation')
-    policy = sm.choose_policy(auth['type_order'], spec)
+    policy = sm.choose_policy(auth, spec)
     for name, value in (('SPECIFICATION.json', spec), ('K_POLICY.json', policy)):
         if (out/name).exists():
             require(read(out/name) == value, 'BINDING_ERROR', 'Request changed: ' + name)
@@ -216,7 +218,7 @@ def check_pending(out, auth, cat, ledger):
              'K_PROFILE.json', 'K_PROFILE_RECEIPT.json', 'K_CAPACITY.json'))
     if not (out/'DISPATCH_PLAN.json').exists():
         require(not (reserved or prepared or after_pages), 'UNKNOWN_NOT_REISSUED', 'Missing bound page plan')
-        return spec, False
+        return spec, policy, False
     require(read(out/'DISPATCH_PLAN.json') == plan_binding(out), 'BINDING_ERROR', 'Page plan changed')
     require(model is not None, 'UNKNOWN_NOT_REISSUED', 'Bound plan without model evidence')
     source = auth['f']
@@ -289,7 +291,7 @@ def check_pending(out, auth, cat, ledger):
         require(all(saved[k] == v for k,v in decision.items()) and
                 saved['A_sha256'] == sha(a.tobytes()) and saved['profile_sha256'] == digest(profile) and
                 saved['specification_sha256'] == digest(spec), 'BINDING_ERROR', 'K decision changed')
-    return spec, not pending and (not model_k or bool(reserved))
+    return spec, policy, not pending and (not model_k or bool(reserved))
 
 
 def retain_array(path, array):
@@ -398,19 +400,20 @@ def verify_calls(out, cat, source, spec, policy, decision):
                 decision['domain'] == policy and decision['valid'] is True, 'BINDING_ERROR', 'Fixed K changed')
 
 
-def delegation(out, spec):
+def delegation(auth, out, spec):
     import workflow_publication as publication
     return dict(form='translated_empty', submission_sha256=digest(read(out/'SUBMISSION.json')),
                 specification_sha256=digest(spec), destination=str(out/'legacy'),
+                K_policy=sm.ordinary_policy(auth),
                 provider_history=publication.provider_history(out),
                 earlier_failures=publication.failure_history(out))
 
 
-def verify_delegation(out, spec):
+def verify_delegation(auth, out, spec):
     from workflow_operations import CallLedger
     CallLedger(out, read(out/'SUBMISSION.json')).reconcile([out/'translation'])
     saved = read(out/'DELEGATION.json')
-    expected = delegation(out, spec)
+    expected = delegation(auth, out, spec)
     failures = expected['earlier_failures']
     prior = saved['earlier_failures']
     # A failure during child delivery can follow the immutable reservation.
@@ -421,13 +424,13 @@ def verify_delegation(out, spec):
 
 def child_request(auth, out, spec):
     from prepared_input import check_pair
-    verify_delegation(out, spec)
+    verify_delegation(auth, out, spec)
     return dict(form='translated_empty', submission_sha256=digest(read(out/'SUBMISSION.json')),
                 specification_sha256=digest(spec), delegation_sha256=sha((out/'DELEGATION.json').read_bytes()),
                 prepared_input=dict(source=check_pair(auth), scientific_binding=auth['d']['scientific_binding']))
 
 
-DELEGATED_SCHEMA = 'steerdec-delegated-maker-completion-v2.2'
+DELEGATED_SCHEMA = 'steerdec-delegated-maker-completion-v2.3'
 
 
 def delegated_record(auth, cat, out, *, publish_parent=False):
@@ -569,11 +572,13 @@ def verify_sealed(auth,cat,out,cfg):
         seal['project']==partition.project_identity(auth) and seal['catalog_id']==cat['catalog_id'] and
         seal['canonical_source_order_sha256']==digest(auth['type_order']) and source['type_ids']==auth['type_order'] and
         source['source_binding']==auth['f']['source_binding'] and seal['config_sha256']==digest(cfg),'BINDING_ERROR','Sealed source/configuration changed')
-    require(spec==sm.compile_spec(spec,cat) and policy==sm.choose_policy(auth['type_order'],spec) and
+    require(spec==sm.compile_spec(spec,cat) and digest(policy)==digest(sm.choose_policy(auth,spec)) and
         seal['specification_sha256']==digest(spec) and seal['policy_sha256']==digest(policy) and
         seal['K_decision_sha256']==digest(decision) and decision['chosen_K'] in policy['allowed_K'],
         'BINDING_ERROR','Sealed request/K binding')
     require(seal['construction_sha256']==digest(trace) and trace['version']==VERSION and
+        trace['minimum']==policy['mass_limits']['minimum'] and trace['capacity']==policy['mass_limits']['maximum'] and
+        all(trace['minimum'] <= len(core) <= trace['capacity'] for core in trace['final_cores']) and
         seal['partition_sha256']==digest(public) and seal['rules_sha256']==digest(spec['rules']),
         'BINDING_ERROR','Sealed constructor/partition binding')
     from workflow_inputs import retained

@@ -20,7 +20,9 @@
 | `OBSERVATIONS.v2.json` | Native and translation measurements, evidence references and timing coverage | Read subtotals and unknowns explicitly. |
 | Exported `steerdec-partition-v1` | Complete owners, optional names, active rules and known native reference | Compatible reimport; retain reference targets |
 
-A raw ordinary or small-N composite retains `COMPOSITE_STATUS.json`, `report/RUN_RESULTS.json`, `report/USAGE.json` and native evidence. Keep `wrapper_phases/` and any `COMPOSITE_FAILURE.json`. The matching `report ordinary-report` reader checks wall time and saved phases against their start and end records. Its `wrapper_timing` describes coverage. Missing spans remain unknown. Nested provider and cleanup times overlap the optimizer.
+A raw ordinary or small-N composite retains `COMPOSITE_STATUS.json`, `report/RUN_RESULTS.json`, `report/USAGE.json` and native evidence. Keep `wrapper_phases/` and any `COMPOSITE_FAILURE.json`. The [timing reader](../components/workflow_v2/reporting/wrapper_observations.py) checks each recorded total against the combined durations of sequential preparation, Maker, binding, optimization and reporting. Provider setup and cleanup occur inside optimization. Child clocks provide lower bounds when a parent clock is absent. Missing spans remain unknown, and overhead can make a total longer than the observed phases.
+
+[Composite export](workflows.md#export-a-composite-endpoint) retains `STAGING.json` and `EXPORT.json` inside the new root. They bind the operation and the expected partition, receipt and root hashes. Keep the separate receipt with the partition and earlier evidence.
 
 The derived presentation preserves `original_status` and any `secondary_failure` separately. A failure during report publication or delivery can follow a verified endpoint. Its closure remains independently inspectable. A contradictory status, seal, source, metric change, clock or usage record blocks reporting success.
 

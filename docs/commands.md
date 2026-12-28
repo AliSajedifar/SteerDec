@@ -61,7 +61,7 @@ All rows below follow `python -B -m steerdec run ROUTE --`. Paths are supplied v
 | `report finalize` | `--from-state COMPLETED_STATE` | Authenticates fixed endpoints and builds/preserves reports beside the state; may compute official metrics. |
 | `report observe` | `--from-state COMPLETED_STATE --out REPORT_DIR` | Authenticated native observation supplement; optional `--calls-file` must match the already-bound member. |
 | `report ordinary-report` | `--composite DIR --producer production --out FILE` | Authenticates a sealed, closed ordinary endpoint and derives its presentation offline. Also accepts `small_n`, `production_v1` and `previous_production`. |
-| `report export-composite` | `--composite DIR --producer production --out STEERDEC_PARTITION --receipt FILE --admission NEW_DIR` | Exports a verified rule-free endpoint, creates a new standard root and saves provenance. Same four producer choices. |
+| `report export-composite` | `--composite DIR --producer production --out PARTITION --receipt FILE --admission DIR` | Writes a verified rule-free partition and attribution receipt before publishing the standard root. Use [disjoint destinations and the same paths on retry](workflows.md#export-a-composite-endpoint). Same four producer choices. |
 | `partition catalog` | `--project D --out FILE` | Source authentication and empty ownership template. |
 | `partition validate` | `--project D --partition FILE` | Ownership/rules/source validation, no admission. |
 | `partition admit` | `--project D --partition FILE --out NEW_DIR` | Full data-only native binding/cold restore. |
@@ -70,7 +70,7 @@ All rows below follow `python -B -m steerdec run ROUTE --`. Paths are supplied v
 | `partition export` | `--from-state STATE --out FILE` | Authenticated complete standard partition and native reference. |
 | `partition convert-fqn` | `--project D --mapping FILE --out FILE` | Exact-unique-FQN conversion; complete service mapping required. |
 | `pre-maker catalog` | `--descriptor D --out FILE` | Source catalog for a structured pre-Maker specification. |
-| `pre-maker preview` | `--descriptor D --out FILE --spec-file FILE` | Compiles/validates a structured specification and K policy; this mode does not translate text. |
+| `pre-maker preview` | `--descriptor D --out FILE --spec-file FILE` | Reports the producer, K policy and planned calls for a structured request, including ordinary delegation. A blocked ordinary domain writes `MAKER_DOMAIN_CONFLICT` and exits unsuccessfully. |
 | `pre-maker execute` | `--descriptor D --out DIR` | Same live and offline rules as `report pre-maker`. Supply at most one text or JSON object file. |
 | `pre-maker verify` | `--out EXISTING_DIR` | Feature receipt verification; not a provider/readiness test. |
 | `intent apply-intent` | `--from-state STATE --intent-file TEXT --out NEW_DIR --cache K` | Direct standard cycle. The reporting facade also finalizes the result. |

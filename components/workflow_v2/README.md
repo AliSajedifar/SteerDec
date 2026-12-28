@@ -33,6 +33,7 @@ Workflow v2 evidence is revision-specific. Use the original checkout, assets, ge
 
 - [c6ffc2b](https://github.com/AliSajedifar/SteerDec/tree/c6ffc2be7680dce13d6a1c9ce174a00b3539d8cf) reads its original records. They predate the current operation reservations and receipt bindings.
 - [4e0a6c5](https://github.com/AliSajedifar/SteerDec/tree/4e0a6c58ac0a53198e64c8918c0a5102d4878466) reads its own reservations and reports. Its native episodes, delegated receipts and fresh Parser-B preparations predate the current attempt history and scope records.
+- [5f795e0](https://github.com/AliSajedifar/SteerDec/tree/5f795e053e97409d08ee200da3bf5024f7029f74) and the identical merged tree [8b45cdc](https://github.com/AliSajedifar/SteerDec/tree/8b45cdc68ee2115634e6e00057a9f0f883bf3fe6) read the earlier v2.2 Maker receipts and raw preparations. They predate v2.3 constrained planning, the verified Maven inventory, root-aware projection and staged composite exports.
 
 Keep those environments separate. Current commands cannot certify or resume these earlier workflow runs. Never backfill a missing reservation, observation or producer receipt.
 

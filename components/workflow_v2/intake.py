@@ -2,7 +2,6 @@
 import argparse
 import json
 from collections import Counter
-from hashlib import sha256
 import shutil
 import importlib.util
 import os
@@ -11,6 +10,8 @@ import sys
 import time
 import traceback
 
+# Import the current launcher before the frozen kit adds its own same-named script.
+import maven_posix
 from release_view import COMPONENTS, HERE, maker_release, need, sha, marker, read, raw_contract, classpath_names
 
 
@@ -26,11 +27,11 @@ def retained():
     return module
 
 
-def project(kit, assets, out, cfg):
+def project(kit, assets, out, cfg, selection):
     """Use the verified kit for projection, then admit exactly what it published."""
     from prepared_input import admit, check_features
     from m2m_adapters.veriarch_java.full_batch import stage_prepare
-    from adapter_finish import finish
+    from workflow_finish import finish
     from global_k54.source import prepare, source_root_adapter
 
     from raw_source import retained_scope, verify_package
@@ -54,7 +55,7 @@ def project(kit, assets, out, cfg):
                   adapter_root=str(assets/'adapter'), adapter_pin=str(assets/'ADAPTER_PIN.json'))
     work = out/'projection'
     root, prepared = stage_prepare(config, subject, work)
-    descriptor = finish(config, subject, work, root, prepared)
+    descriptor = finish(config, subject, work, root, prepared, selection)
     accepted = admit(descriptor)
     scientific = accepted['d']['scientific_binding']
     need(scientific['subject'] == subject['subject_id'] and scientific['commit'] == cfg['commit'] and
@@ -80,27 +81,11 @@ def project(kit, assets, out, cfg):
     return descriptor
 
 
-def direct_maven(kit, args, out):
-    """Bind the unmodified Maven distribution and the byte-exact integration launcher."""
-    identity = kit.identity
-    mvn = args.maven_home.resolve()/'bin/mvn'
-    archive = args.maven_archive.resolve()
-    binding = dict(distribution_launcher=str(mvn), distribution_launcher_sha256=identity(mvn)['sha256'])
-    adapter = HERE/'maven_posix.py'
-    data = kit.raw(dict(binding, integration_launcher=identity(adapter))) + b'\n'
-    launcher = out/('maven-posix-' + sha256(data).hexdigest() + '.py')
-    launcher.with_suffix('.json').write_bytes(data)
-    shutil.copyfile(adapter, launcher)
-    need(identity(launcher) == identity(adapter), 'MAVEN_ADAPTER_CHANGED')
-    launcher.chmod(0o755)
-    for name in ('settings.xml', 'global-settings.xml'):
-        (out/name).write_text('<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"></settings>\n')
-    return dict(executable=str(launcher), executableSha256=identity(launcher)['sha256'],
-                distributionArchive=str(archive), distributionSha256=identity(archive)['sha256'],
-                userSettings=str(out/'settings.xml'), globalSettings=str(out/'global-settings.xml'),
-                userSettingsSha256=identity(out/'settings.xml')['sha256'],
-                globalSettingsSha256=identity(out/'global-settings.xml')['sha256'],
-                distributionProvenance='WRAPPER_DECLARED')
+def direct_maven(args, out, contract):
+    need(args.maven_archive and args.maven_home, 'MAVEN_ARCHIVE_AND_HOME_REQUIRED')
+    return maven_posix.configure(out, args.maven_home, args.maven_archive,
+                                 contract['members'][maven_posix.ARCHIVE],
+                                 read(marker('workflow_intake'))['files']['maven_posix.py'])
 
 
 def prepare_raw(kit, args, plan):
@@ -115,14 +100,17 @@ def prepare_raw(kit, args, plan):
         verify_checkout(plan, dict(checkout=str(root), repository_key=args.repository_key, commit=commit, tree=tree,
                                    roots=[dict(path=name, role='PRODUCTION') for name in args.production_root or ()],
                                    exclusions=args.exclude, build_descriptor=args.build_descriptor))
+    contract = raw_contract()
     java = args.java_home.resolve()
     need(args.repository_key, 'REPOSITORY_KEY_REQUIRED')
     need(args.production_root, 'DECLARED_PRODUCTION_ROOT_REQUIRED')
+    from raw_scope import declarations, verify_scope
     cfg = dict(checkout=str(root), repository_key=args.repository_key, commit=commit, tree=tree,
                roots=[dict(path=p, role='PRODUCTION') for p in args.production_root], exclusions=args.exclude,
                build_descriptor=args.build_descriptor, java_home=str(java),
-               direct_maven=direct_maven(kit, args, out), out=str(out))
-    contract = raw_contract()
+               out=str(out))
+    declarations(cfg)
+    cfg['direct_maven'] = direct_maven(args, out, contract)
     ordered = classpath_names(contract)
     need(kit.identity(assets/'ASSET_MANIFEST.json')['sha256'] == contract['asset_manifest_sha256']
          and kit.read(assets/'ASSET_MANIFEST.json') == contract['members'], 'RAW_KIT_CONTRACT_CHANGED')
@@ -130,7 +118,7 @@ def prepare_raw(kit, args, plan):
     need(all(os.pathsep not in str(p) and kit.identity(p) == contract['members'][n]
              for n, p in zip(ordered, jars)), 'RAW_JAVA_CLASSPATH_CHANGED')
     freeze = dict(kit_sha256=contract['asset_manifest_sha256'], classpath_members=ordered,
-                  version='STEERDEC_RAW_INTAKE_V2', started_UTC=kit.now(),
+                  version='STEERDEC_RAW_INTAKE_V2_1', started_UTC=kit.now(),
                   intake_manifest_sha256=sha(marker('workflow_intake')), retained_manifest_sha256=sha(marker('intake')),
                   checkout=cfg, adapter_pin=kit.identity(assets/'ADAPTER_PIN.json'),
                   parser_pin=kit.identity(assets/'PARSER_RUNTIME_LOCK.json'),
@@ -147,18 +135,20 @@ def prepare_raw(kit, args, plan):
     classes.mkdir()
     kit.command([java/'bin/javac', '-proc:none', '-cp', classpath, '-d', classes, kit.HERE/'PrepareCheckout.java'],
                 out/'commands/01-compile-bridge.json')
+    from raw_scope import verify_maven
+    verify_maven(out, cfg['direct_maven'], live=True)
     kit.command([java/'bin/java', '-cp', str(classes)+os.pathsep+classpath,
                  'org.mono2micro.parser.intake.PrepareCheckout', out/'intake-config.json'],
                 out/'commands/02-fresh-metadata.json')
+    verify_maven(out, cfg['direct_maven'], live=True)
     authority = kit.authority(cfg, assets, out)
-    from raw_scope import verify_scope
-    verify_scope(out, cfg, kit.read(authority))
+    selection = verify_scope(out, cfg, kit.read(authority))
     kit.command([java/'bin/java', '-Xmx512m', '-jar', parser, authority, 'VALIDATED_ANALYSIS_PACKAGE'],
                 out/'commands/03-fresh-parser.json')
     need(kit.git(root, 'status', '--porcelain') == '', 'CHECKOUT_MUTATED')
     need(kit.git(root, 'rev-parse', 'HEAD') == commit and kit.git(root, 'rev-parse', 'HEAD^{tree}') == tree,
          'CHECKOUT_CHANGED')
-    return project(kit, assets, out, cfg)
+    return project(kit, assets, out, cfg, selection)
 
 
 def baseline(kit, args, release, descriptor, accepted):

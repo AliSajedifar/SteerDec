@@ -56,6 +56,8 @@ def validate_registration(reg):
     require(sha((study/'native/bind.json').read_bytes())==reg['bind_sha256']==receipt['output_sha256'],'ACTUAL_BIND_BYTES')
     require(receipt['returncode']==0 and receipt['descriptor_sha256']==reg['descriptor_sha256'],'ACTUAL_CONSUMER_RECEIPT')
     snapshot=bound['snapshot'];inp=snapshot['input'];state=inp['original']['parent'];cfg=inp['original']['context']['configuration']
+    from prepared_input import check_consumed_profile
+    check_consumed_profile(snapshot, a['d']['future_profile'])
     published=lambda role:read(a['descriptor'].parent/a['d']['roles'][role])
     want=deepcopy(published('context')['configuration'])
     require(want['constraints']==a['h']['configuration']['constraints']==[],'UNCHANGED_CONSTRAINTS')

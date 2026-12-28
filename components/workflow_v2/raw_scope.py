@@ -1,5 +1,7 @@
 """Read the fresh Java intake contract from sealed files, independent of the live checkout."""
 from collections import Counter
+from pathlib import Path
+import maven_posix
 import posixpath
 import re
 from urllib.parse import unquote, urlsplit
@@ -40,6 +42,24 @@ def relative(value):
     require(path.strip() and not path.startswith(('/', '../')) and '/../' not in path and
             normalized not in ('.', '..') and '\0' not in path, 'INVALID_INTAKE_PATH')
     return normalized
+
+
+def declarations(cfg):
+    roots = sorted({relative(row['path']) for row in cfg['roots']}, key=java_key)
+    excluded = {relative(p) for p in cfg['exclusions']}
+    require('.' not in excluded, 'Cannot exclude the entire repository from production intake')
+    # SourceInventoryBuilder measures the literal "." as one UTF-16 unit.
+    # An equal-length nested name can lose to it in sorted encounter order.
+    if '.' in roots:
+        ambiguous = [p for p in roots if java_key(p) > java_key('.') and len(java_key(p)) == 2]
+        require(not ambiguous, 'Ambiguous one-character production root alongside "." in the pinned Java '
+                'inventory. Choose unambiguous production roots: ' + str(ambiguous))
+    return roots, excluded
+
+
+def contains(root, path):
+    """Both arguments are normalized repository-relative paths."""
+    return root == '.' or path == root or path.startswith(root + '/')
 
 
 def rules(cfg):
@@ -90,17 +110,17 @@ def inventory(cfg, snapshot):
     require(content == snapshot['contentManifestHash'] and sid == snapshot['snapshotId'], 'RAW_SNAPSHOT_HASH')
     unit = identifier('unit', snapshot=sid, buildSystem='MAVEN', modulePath='')
     roots = {}
-    for path in sorted({relative(row['path']) for row in cfg['roots']}, key=java_key):
+    declared, excluded = declarations(cfg)
+    for path in declared:
         roots[path] = identifier('root', unit=unit, path='' if path == '.' else path,
                                  role='PRODUCTION', origin='DECLARED_BUILD')
-    excluded = {relative(p) for p in cfg['exclusions']}
     selected, decisions = [], []
     for row in entries:
         path = row['path']
         if not path.endswith('.java'):
             continue
-        removed = any(path == p or path.startswith(p + '/') for p in excluded)
-        owners = [p for p in roots if p == '.' or path == p or path.startswith(p + '/')]
+        removed = any(contains(p, path) for p in excluded)
+        owners = [p for p in roots if contains(p, path)]
         if removed or not owners:
             segments = set(path.lower().split('/'))
             terminal = next((name for name, labels in EXCLUDED if labels & segments), 'UNSUPPORTED_SOURCE_ROLE')
@@ -119,6 +139,13 @@ def inventory(cfg, snapshot):
     return unit, roots, dict(entries=selected, manifestHash=checksum), decisions
 
 
+def verify_maven(out, direct, *, live=False):
+    from release_view import marker, raw_contract
+    registered = raw_contract()['members'][maven_posix.ARCHIVE]
+    adapter = read(marker('workflow_intake'))['files']['maven_posix.py']
+    maven_posix.verify(out, direct, registered, adapter, live=live)
+
+
 def verify_build(out, cfg, authority, unit, roots):
     data = authority['project_intake']
     meta = out/'intake'
@@ -134,6 +161,7 @@ def verify_build(out, cfg, authority, unit, roots):
     require(sorted(model[0]['sourceRoots'], key=lambda row: java_key(row['path'])) == expected,
             'RAW_MAVEN_SOURCE_ROOTS')
     direct = cfg['direct_maven']
+    verify_maven(out, direct)
     require(authority['environment']['direct_maven'] ==
             {re.sub(r'(?<!^)(?=[A-Z])', '_', k).lower(): v for k, v in direct.items()}, 'RAW_MAVEN_AUTHORITY')
     # Jackson serializes these four Java Paths as file URIs.
@@ -142,7 +170,9 @@ def verify_build(out, cfg, authority, unit, roots):
         uri = urlsplit(recorded[name])
         require(uri.scheme == 'file' and not (uri.netloc or uri.query or uri.fragment), 'RAW_MAVEN_URI')
         recorded[name] = unquote(uri.path)
-    require(recorded == direct and direct['distributionSha256'] == classpath['distributionSha256'],
+    require(recorded == direct and direct['distributionSha256'] == classpath['distributionSha256'] and
+            classpath['mavenVersion'] == maven_posix.VERSION and
+            posixpath.basename(unquote(urlsplit(classpath['distributionUrl']).path)) == maven_posix.ARCHIVE,
             'RAW_MAVEN_EXECUTION')
     environment = model[0]['environment']
     cp, resolved = classpath['compileClasspath'], classpath['resolutionArtifacts']
@@ -210,9 +240,39 @@ def verify_scope(out, cfg, authority):
 
 INTAKE_MEMBERS = ('source-inventory.json', 'subject-content-manifest.json', 'compile-classpath.json',
                   'effective-pom.xml', 'dependency-tree.txt', 'environment.json')
-RETAINED = ('PREPARATION_FREEZE.json', 'intake-config.json', 'authority.yaml',
+RETAINED = (*maven_posix.RETAINED, 'PREPARATION_FREEZE.json', 'intake-config.json', 'authority.yaml',
             'scope.json', 'ADAPTER_PIN.json', 'intake/project-model.json', 'intake/java-path-scope-ledger.json',
             *('intake/' + name for name in INTAKE_MEMBERS))
+
+
+def retained_members(cfg):
+    # verify_maven authenticates the content-addressed launcher name.
+    return (*RETAINED, Path(cfg['direct_maven']['executable']).name)
+
+
+def bind_source_index(index, declared, selection, *, assign):
+    """Join normalized files to the inventory's actual winning root, before sealing and on replay."""
+    unit, roots, entries = selection
+    require(len(declared) == len(roots) and {r['path']: r['id'] for r in declared} == roots and
+            all(r['build_unit_id'] == unit and r['source_set_role'] == 'PRODUCTION' and
+                r['origin'] == 'DECLARED_BUILD' and r['inclusion_state'] == 'INCLUDED'
+                for r in declared), 'RAW_SOURCE_ROOT_IDENTITY')
+    files = {r['path']: (r['sourceId'], roots[r['sourceRootPath']], r['byteLength'], r['contentSha256'],
+                         r['encoding']) for r in entries}
+    require(len(entries) == len(index['files']) and
+            {r['path']: (r['native_id'], r['source_root_id'], r['bytes'], r['sha256'], r['encoding'])
+             for r in index['files']} == files, 'RAW_SOURCE_FILE_IDENTITY')
+    for row in index['types']:
+        source = files[row['path']]
+        require(row['source_root_id'] == source[1] and row['source_sha256'] == source[3],
+                'RAW_TYPE_SOURCE_IDENTITY')
+    for rows in (index['files'], index['types']):
+        for row in rows:
+            require(row['build_unit_id'] == unit or (assign and row['build_unit_id'] is None),
+                    'RAW_SOURCE_BUILD_UNIT_CONFLICT')
+            if assign:
+                row['build_unit_id'] = unit
+    return files
 
 
 def verify_projection(out, cfg, canonical, root):
@@ -231,22 +291,10 @@ def verify_projection(out, cfg, canonical, root):
                 [(snapshot, cfg['repository_key'], cfg['commit'])]
             and [(r['id'], r['repository_snapshot_id'], r['build_system']) for r in canonical['build_units']] ==
                 [(unit, snapshot, 'MAVEN')] and
-            len(canonical['source_roots']) == len(roots) and coverage['source_roots'] == canonical['source_roots']
-            and {r['path']: r['id'] for r in canonical['source_roots']} == roots and
-            all(r['build_unit_id'] == unit and r['source_set_role'] == 'PRODUCTION' and
-                r['origin'] == 'DECLARED_BUILD' and r['inclusion_state'] == 'INCLUDED'
-                for r in canonical['source_roots']), 'RAW_SOURCE_ROOT_IDENTITY')
-    files = {r['path']: (r['sourceId'], roots[r['sourceRootPath']], r['byteLength'], r['contentSha256'],
-                         r['encoding']) for r in entries}
-    require(len(entries) == len(index['files']) == len(canonical['source_files']) == coverage['files'] and
+            coverage['source_roots'] == canonical['source_roots'], 'RAW_SOURCE_ROOT_IDENTITY')
+    files = bind_source_index(index, canonical['source_roots'], (unit, roots, entries), assign=False)
+    require(len(entries) == len(canonical['source_files']) == coverage['files'] and
             all(r['source_set_role'] == 'PRODUCTION' and r['inclusion_state'] == 'INCLUDED'
                 for r in canonical['source_files']) and
             {r['path']: (r['id'], r['source_root_id'], r['original_byte_length'], r['original_hash'], r['encoding'])
-             for r in canonical['source_files']} == files and
-            all(r['build_unit_id'] == unit for r in index['files']) and
-            {r['path']: (r['native_id'], r['source_root_id'], r['bytes'], r['sha256'], r['encoding'])
-             for r in index['files']} == files, 'RAW_SOURCE_FILE_IDENTITY')
-    for row in index['types']:
-        source = files[row['path']]
-        require(row['source_root_id'] == source[1] and row['build_unit_id'] == unit and
-                row['source_sha256'] == source[3], 'RAW_TYPE_SOURCE_IDENTITY')
+             for r in canonical['source_files']} == files, 'RAW_SOURCE_FILE_IDENTITY')

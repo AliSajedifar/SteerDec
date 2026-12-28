@@ -6,19 +6,18 @@ from bundle_runtime import completion_reader, need, sha, read
 
 def execute(args, *, intent=None, specification=None):
     import pre_maker_intent as pre
-    import pre_maker_spec as spec
-    delegated = (specification is None and (intent is None or not intent.strip())) or (
-        specification is not None and spec.empty(specification))
-    need(intent is None or specification is None, 'CHOOSE_TEXT_OR_STRUCTURED_INPUT')
-    if not delegated:
-        return pre.execute(args, intent=intent, specification=specification)
+    return pre.execute(args, intent=intent, specification=specification, delegate=observed_ordinary)
+
+
+def observed_ordinary(args, request, descriptor_sha256):
+    import pre_maker_intent as pre
     # The frozen runner already requires a fresh namespace. Enforce that before
     # delegation too; a stale seal can never bless an earlier/failed invocation.
     out = Path(args.out)
     need(not out.exists(), 'FRESH_OUTPUT_NAMESPACE_REQUIRED')
     invocation = dict(started_UTC=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                       descriptor_sha256=sha(args.descriptor), config_sha256=sha(args.config))
-    answer = pre.execute(args, intent=intent, specification=specification)
+    answer = pre.ordinary(args, request, descriptor_sha256)
     # Exceptions propagate untouched. This check occurs only after normal return.
     result = completion_reader().completion(out, args.descriptor)
     need(sha(args.descriptor) == invocation['descriptor_sha256'] and sha(args.config) == invocation['config_sha256'],

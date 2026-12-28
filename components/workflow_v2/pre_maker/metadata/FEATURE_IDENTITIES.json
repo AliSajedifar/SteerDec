@@ -8,6 +8,7 @@
     "parent_sha256": "c8168cd3483521fa57c672406259f9f160b8fbf48db3f2e3e15a2a8632066731",
     "resolver_sha256": "07d01f21a71687f2846abee069717c37f7c48ff94fd8aec61ce7fff9714ab66c",
     "overrides": {
+      "implementation/pre_maker_construct.py": "pre_maker/implementation/pre_maker_construct.py",
       "implementation/pre_maker_intent.py": "pre_maker/implementation/pre_maker_intent.py",
       "implementation/pre_maker_recovery.py": "pre_maker/implementation/pre_maker_recovery.py",
       "implementation/pre_maker_runtime.py": "pre_maker/implementation/pre_maker_runtime.py",
@@ -17,16 +18,16 @@
       "metadata/PINS.json": "pre_maker/metadata/PINS.json"
     }
   },
-  "version": "STEERDEC_PRE_MAKER_INTENT_V2_2",
+  "version": "STEERDEC_PRE_MAKER_INTENT_V2_3",
   "default_enabled": false,
   "files": {
-    "implementation/pre_maker_construct.py": "be3f2ce97e62cb69c791fb8c6237762de8eaaa18b9fe72310f66766823ed663a",
-    "implementation/pre_maker_intent.py": "bd380a5f9ec995058733824fcc842453cec000939b15f7e00abc33848cbc02e7",
-    "implementation/pre_maker_recovery.py": "24c9bc30cb1837ffcb059cf859945981fbdb22618dcfd8497e9149d6459bad2c",
+    "implementation/pre_maker_construct.py": "5c2afb00f8eae0822fca233e47faec2a2b0bd862166d47d6eb501c8e6a3b8d3b",
+    "implementation/pre_maker_intent.py": "3f35b09356434dd99670e47d974ffb2bff4d941c5c583e1c41e87d5d8def8bc5",
+    "implementation/pre_maker_recovery.py": "c26cbd95866b0f9f64fccbf717fd9e9c376feeecc3e9a2ce5fcb6283d927f850",
     "implementation/pre_maker_runtime.py": "a8988d650c117e00cc848654ea71bb57a60b0c8d3a543890946086876f0b4054",
-    "implementation/pre_maker_spec.py": "a154cdc6893293232560ae147893cd896c3cfd97fec8f0645fa7a9efd29c3ee2",
+    "implementation/pre_maker_spec.py": "1b862ec50b3d54485bd3b8e68842a31d2ab730192eae92b5afcd2a996d183ce0",
     "implementation/pre_maker_translate.py": "e2ca6d7d5d2c8880c5637c6bfe8869316f00d5dc86550a7465bf7310a65e632c",
     "implementation/submission.py": "173ad42399bb66287bab09ee8d549698c819dfc4e69862abab28f6a0608fd30b",
-    "metadata/PINS.json": "90aaa31748bddd19ddbc1a11a435aa3e9ad85595e26eae018037d18c8d3ebf0a"
+    "metadata/PINS.json": "09c0eb0a8f3a408b71bb2a4d1669bc7690f0b461179ee5f8d68282c50e09b51d"
   }
 }

@@ -1,10 +1,10 @@
 {
-  "version": "steerdec-pre-maker-intent-v2.2",
-  "standard_manifest_sha256": "c08263e0921a65a9c87e233cbf414c67d284398f201de99b9a07453d75b24f2f",
+  "version": "steerdec-pre-maker-intent-v2.3",
+  "standard_manifest_sha256": "9dab89a4160f81e9a5584a927dc6b5fe65c1ed2f5e89064d35b4d544515fcb64",
   "method_config_sha256": "0270032f0853da7856be7cca4719ad298508184a5135f2cfc29daaad6916e0e6",
   "restoration_receipt_sha256": "277fbcf8cf969d13a241b7e44930207df3756857f8d623c65b280d6b730d6c2e",
-  "production_pointer_sha256": "9aff2935b87b8810d0744195d5056066a3fd8021b3bc261586564b232e294c5b",
-  "frozen_member_count": 774,
+  "production_pointer_sha256": "afac1cbb193163d42de0b948f25f363fca900ba8e11854d776b6e677414204cc",
+  "frozen_member_count": 776,
   "maker_sources": [
     {
       "root": "components",
@@ -83,23 +83,28 @@
     },
     {
       "root": "standard",
+      "path": "implementation/pre_maker_spec.py",
+      "sha256": "1b862ec50b3d54485bd3b8e68842a31d2ab730192eae92b5afcd2a996d183ce0"
+    },
+    {
+      "root": "standard",
       "path": "implementation/workflow_attempts.py",
       "sha256": "abbfca109b0074631b37f29ab3db4307d9b175c8b0ef123cc8e2ba59aa978b89"
     },
     {
       "root": "standard",
       "path": "implementation/workflow_publication.py",
-      "sha256": "a2dad77aa7c4086ff731d1045fa9414a317c2828c8461c6a1b6995b1e582d212"
+      "sha256": "d9aa04f7690a3346ccf67e8ea99db319191710b05b66ad3d99693d400af57d24"
     },
     {
       "root": "standard",
       "path": "implementation/workflow_staging.py",
-      "sha256": "2832612f52bf0518e8df90db27cc8331e81f012762e2d6632985037da0b5e6f2"
+      "sha256": "e6787aff8945b7f9e62fc90099c4730a7e746adf5b02893ee5096b787be14ba2"
     },
     {
       "root": "standard",
       "path": "implementation/optimizer_partition.py",
-      "sha256": "e9ce87384254a4a60abba50e51d815afa5131ff7d76db7472142c690670ce0fe"
+      "sha256": "9f35e0f9a0ec03ccce8894bca0e3dddbb85485a6a7213210939492923c434853"
     },
     {
       "root": "standard",
@@ -124,17 +129,22 @@
     {
       "root": "standard",
       "path": "code/prepared_input.py",
-      "sha256": "c81f93bcc2a8d86e0d868b876e318237ab3b3cb2a498b81b51d59967b0cae436"
+      "sha256": "650dc21e8143d153bd32d7cc2c7530654c55d64134b6893c936052c2197a14fa"
+    },
+    {
+      "root": "standard",
+      "path": "code/maven_posix.py",
+      "sha256": "0fc641c91db27d654c1965b43066498f05d1995d43a20411f0097bbc7220fc61"
     },
     {
       "root": "standard",
       "path": "code/raw_scope.py",
-      "sha256": "8f2de87ae59eaab40f79aacbefebf4de826102ab7559a3f75fb5dea4af0fab6f"
+      "sha256": "f548af782d70e803cc4325b4f2ac0cbd4ffa9a1d9a2e14771dae3037ff7d2945"
     },
     {
       "root": "standard",
       "path": "code/raw_source.py",
-      "sha256": "e5bc3acc068b6b1f8beded3515ae2a1a8997dc924b468df36c81c024f009fd0e"
+      "sha256": "07ffe31d81a0ee52883f6613d18448706b5d09ba240663ab030455b038860328"
     },
     {
       "root": "standard",

@@ -3,21 +3,33 @@ import os
 from pathlib import Path
 from uuid import uuid4
 
-from global_k54.common import read, exact, now, sha
+from global_k54.common import read, exact, now, sha, raw
 from prepared_input import check_pair
 from steerdec.user_intent import require
 from workflow_operations import sync_directory
 
 
-def begin(out, purpose, auth, revision, producer, **inputs):
+def binding_for(out, purpose, auth, revision, producer, **inputs):
+    return dict(destination=str(out), purpose=purpose, source=check_pair(auth),
+                revision=revision, producer=producer, inputs=inputs)
+
+
+def begin(out, purpose, auth, revision, producer, *, strict=False, **inputs):
     out = Path(out).resolve()
     stage = out.with_name(out.name + '.staging')
     require(not out.exists(), 'OUTPUT_EXISTS', 'Cannot replace a published destination')
     require(not stage.is_symlink(), 'STAGING_CONFLICT', 'Linked staging directory')
-    stage.mkdir(parents=True, exist_ok=True)
     marker = stage/'STAGING.json'
-    binding = dict(destination=str(out), purpose=purpose, source=check_pair(auth),
-                   revision=revision, producer=producer, inputs=inputs)
+    binding = binding_for(out, purpose, auth, revision, producer, **inputs)
+    if strict:
+        # External files can outlive an interruption. Establish ownership in
+        # one rename and never adopt even an empty pre-existing directory.
+        if not stage.exists():
+            initial_directory(stage, marker.name, dict(binding=binding, started_UTC=now()))
+        require(marker.is_file() and not marker.is_symlink(),
+                'STAGING_UNBOUND', 'Missing export ownership record')
+    else:
+        stage.mkdir(parents=True, exist_ok=True)
     if marker.exists():
         saved = read(marker)
         require(saved['binding'] == binding, 'STAGING_CONFLICT', 'Preserved work belongs to a different request')
@@ -28,6 +40,16 @@ def begin(out, purpose, auth, revision, producer, **inputs):
     exact(marker, dict(binding=binding, started_UTC=stamp))
     sync_directory(stage)
     return stage, stamp
+
+
+def export_member(path, value):
+    """Only finish an interrupted write of the same bytes in an owned export."""
+    partial = path.with_name(path.name + '.part')
+    if partial.exists():
+        require(not path.exists() and not partial.is_symlink() and partial.is_file() and
+                partial.stat().st_nlink == 1 and raw(value).startswith(partial.read_bytes()),
+                'STAGING_CONFLICT', 'Conflicting partial export member: ' + path.name)
+    exact(path, value)
 
 
 def original(auth, stage, configuration, assignment):

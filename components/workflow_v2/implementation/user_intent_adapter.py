@@ -90,10 +90,11 @@ def validate_original(bound,auth):
         for n,h in sources.items():
             require(Path(n).name==n and original_text_digest(RELEASE/'code/consumer_runtime',n)==h,
                     'BINDING_ERROR','Frozen consumer source identity: '+n)
-    profile=auth['d']['future_profile'];contract=old['contract'];k=len(root_cfg['service_ids'])
-    for name,value in dict(edit_budget=profile['movements'],commit_limit=profile['rounds'],scan_limit=max(profile['domain_floor'],profile['domain_per_destination']*(k-1)),
-                           guard_min_service_size=profile['minimum_service_mass'],guard_max_service_size=len(type_axis(auth))//profile['maximum_mass_denominator']).items():
-        require(contract[name]==value,'BINDING_ERROR','Original configured limit: '+name)
+    from prepared_input import check_consumed_profile
+    try:
+        check_consumed_profile(snap, auth['d']['future_profile'])
+    except ValueError as exc:
+        require(False, 'BINDING_ERROR', str(exc))
     require(bound['used_budgets']==dict(starts=0,scans=0,rounds=0,commits=0,movements=0) and not snap['own_records'] and
             old['edits_used']==snap['start']['inherited_movements']==snap['start']['inherited_recorded_attempts']==0 and
             snap['start']['original_arm_binding']['input_hash']==fingerprint(inp),'BINDING_ERROR','Original cold input binding')

@@ -31,7 +31,18 @@ The schema is [partition.schema.json](../components/standard_partition/release/p
 
 [pre-maker-spec.example.json](pre-maker-spec.example.json) illustrates fewer than five services, an Audit service, one pin, a together pair, a separate pair and a prohibited destination. Replace `catalog_id` with the actual `pre-maker catalog` value and map every displayed TYPE handle to your own catalog and intended requirement. The example does not assert that your source has six such handles or admits these constraints. Do not submit it unchanged.
 
-Use `pre-maker preview --descriptor ... --spec-file ... --out ...` to compile the structured specification and inspect the K policy in the required project environment. Preview does deterministic data/constraint work; it is not the file-only onboarding check and does not translate text. Construction can still block under the fixed policy after necessary checks pass.
+Use `pre-maker preview --descriptor ... --spec-file ... --out ...` to inspect the K policy and planned calls. The planner enforces the [native profile](../docs/installation.md) and necessary ownership bounds. Passing these checks cannot guarantee a successful greedy construction.
+
+The following complete empty form delegates to ordinary Maker. A supplied `catalog_id` must match, even for this form.
+
+```json
+{
+  "schema_version": "steerdec-pre-maker-spec-v1",
+  "k_clauses": [],
+  "services": [],
+  "rules": {"pins": {}, "together": [], "separate": [], "allowed": {}, "forbidden": {}}
+}
+```
 
 ## Local configuration
 
