@@ -4,12 +4,13 @@ import argparse, json, sys, os
 for name in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','BLIS_NUM_THREADS','NUMEXPR_NUM_THREADS'):
     os.environ[name] = '1'
 from bundle_runtime import standard, verify, read
+from submission import add_inputs, submission
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest='command',required=True)
     q=sub.add_parser('pre-maker');q.add_argument('--descriptor',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
-    q.add_argument('--intent-file',type=Path);q.add_argument('--spec-file',type=Path);q.add_argument('--source-root',type=Path)
+    add_inputs(q);q.add_argument('--source-root',type=Path)
     q.add_argument('--cache',type=Path,required=True);q.add_argument('--provider-data',type=Path);q.add_argument('--config',type=Path)
     q=sub.add_parser('finalize');q.add_argument('--from-state',type=Path,required=True)
     q=sub.add_parser('observe');q.add_argument('--from-state',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
@@ -23,18 +24,19 @@ def main():
         if mode=='apply-intent':q.add_argument('--intent-file',type=Path,required=True)
     for mode in ('export-composite','ordinary-report'):
         q=sub.add_parser(mode)
-        q.add_argument('--composite',type=Path,required=True);q.add_argument('--producer',choices=('production','previous_production'),required=True)
+        q.add_argument('--composite',type=Path,required=True);q.add_argument('--producer',choices=('production','small_n','production_v1','previous_production'),required=True)
         q.add_argument('--out',type=Path,required=True)
         if mode=='export-composite':
             q.add_argument('--receipt',type=Path,required=True);q.add_argument('--admission',type=Path,required=True)
-    args=p.parse_args();root=standard()
+    args=p.parse_args()
+    if args.command=='pre-maker':request=submission(p,args)
+    if args.command!='ordinary-report':root=standard()
     import finalize, handoff
     if args.command=='pre-maker':
         feature=verify('pre_maker');sys.path.insert(0,str(feature/'implementation'))
         import no_intent
         args.config=args.config or root/'metadata/METHOD_CONFIG.json';args.provider_data=args.provider_data or root/'code'
-        answer=no_intent.execute(args,intent=args.intent_file.read_text(encoding='utf-8') if args.intent_file else None,
-                                specification=read(args.spec_file) if args.spec_file else None)
+        answer=no_intent.execute(args,**request)
     elif args.command=='finalize':answer=finalize.finalize(args.from_state)
     elif args.command=='observe':
         import observations

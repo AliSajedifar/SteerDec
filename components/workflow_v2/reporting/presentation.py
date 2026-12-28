@@ -5,10 +5,13 @@ EPS = 1e-12
 PERCENT_DENOMINATOR = 1e-9
 METRICS = ('SM', 'Static_ICP', 'IFN', 'NED_5_20', 'NED_R')
 RATIOS = {'Static_ICP', 'NED_5_20', 'NED_R'}
-VERSION = 'steerdec-delta-presentation-v1'
+VERSION = 'steerdec-delta-presentation-v2'
 
 
 def metric(name, before, after):
+    if before is None or after is None:
+        return dict(before=before, after=after, signed=None, percentage_points=None,
+                    relative_percent=None, relative_percent_reason='NO_NUMERIC_COMPARISON')
     delta = after - before
     reason = ('NEAR_ZERO_REFERENCE' if abs(before) < PERCENT_DENOMINATOR else
               'SIGN_CROSSING' if before * after < 0 else

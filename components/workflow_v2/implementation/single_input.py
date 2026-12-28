@@ -30,6 +30,9 @@ class ObservedClient:
 
 def execute(a):
     out=a.out.resolve();require(not out.exists(),'CREATE_ONCE_COMPOSITE_NO_QUALITY_RETRY')
+    from release_view import composite_releases
+    native = Path(__file__).resolve().parents[1]
+    maker, profile = composite_releases(native, a.release, a.maker_release, a.intake)
     gpu=subprocess.check_output(['nvidia-smi','--query-gpu=name','--format=csv,noheader'],text=True).splitlines()
     require(gpu==['NVIDIA L4'],'EXACTLY_ONE_L4_NO_SUBSTITUTE')
     out.mkdir(parents=True);clock=PhaseClock(out);tick=time.perf_counter();stage='admission'
@@ -37,7 +40,8 @@ def execute(a):
       declared_checkout=str(a.source_root.resolve()),expected_commit=a.expected_commit,repository_key=a.repository_key,
       source_fallback_v2='OFF',experimental_repair='OFF',P5_B_C='RETAINED',P5_A='INACTIVE',
       limits=dict(baselines=1,optimizer_arms=1,starts=45,scans=45,rounds=15,commits=15,movements=15,focus_types=6,native_excluded_sets=10,candidate_rows='max(220,41*(K-1))'),
-      release=str(a.release.resolve()),release_manifest_sha256=sha((a.release/'metadata/RELEASE_IDENTITIES.json').read_bytes()),
+      native_profile=profile,release=str(native),release_manifest_sha256=sha((native/'metadata/RELEASE_IDENTITIES.json').read_bytes()),
+      maker_release=str(maker),maker_manifest_sha256=sha((maker/'metadata/RELEASE_IDENTITIES.json').read_bytes()),
       bridge_files={p.name:sha(p.read_bytes()) for p in sorted(Path(__file__).parent.glob('*.py'))},
       intake_entrypoint=str(a.intake.resolve()),intake_sha256=sha(a.intake.read_bytes()),gpu=gpu,
       historical_scientific_inputs=False,endpoint_rule='LAST_CONFIRMED_NO_METRIC_SELECTION')
@@ -48,7 +52,6 @@ def execute(a):
         commit=subprocess.check_output(['git','-C',str(a.source_root),'rev-parse','HEAD'],text=True).strip()
         require(commit==a.expected_commit,'DECLARED_CHECKOUT_COMMIT')
         require(not subprocess.check_output(['git','-C',str(a.source_root),'status','--porcelain'],text=True).strip(),'CLEAN_CHECKOUT')
-        require(a.release.resolve()==Path(__file__).resolve().parents[1], 'REGISTERED_RELEASE_REQUIRED')
         stage='parser_preparation'
         with clock.segment('preparation',stage=stage):
             cmd=[sys.executable,'-B',a.intake,'prepare','--assets',a.assets,'--out',out/'preparation','--source-root',a.source_root,
@@ -60,13 +63,21 @@ def execute(a):
             descriptor=Path(prepared['descriptor']);require(descriptor.resolve().is_relative_to(out/'preparation'),'FRESH_DESCRIPTOR_FROM_THIS_INVOCATION')
         stage='baseline_maker'
         with clock.segment('scientific_arm',stage=stage):
-            command([sys.executable,'-B',a.intake,'baseline','--release',a.release,'--assets',a.assets,'--out',out/'baseline_integration',
+            command([sys.executable,'-B',a.intake,'baseline','--release',maker,'--assets',a.assets,'--out',out/'baseline_integration',
               '--prepared-descriptor',descriptor,'--baseline-out',out/'baselines','--provider-data',a.provider_data,'--cache',a.cache],out/'MAKER_COMMAND.json')
             completion=read(out/'baseline_integration/INTEGRATION_STATUS.json')
-            require(completion['status']=='BASELINE_SEALED_SUCCESS','QUALIFIED_INTAKE_COMPLETION')
+            require(completion['status']=='BASELINE_SEALED_SUCCESS' and
+                    completion['completion']['maker_manifest_sha256']==plan['maker_manifest_sha256'],
+                    'QUALIFIED_INTAKE_COMPLETION')
         stage='native_bind'
         with clock.segment('preparation',stage=stage):
-            m,source,auth,receipt=prepare(descriptor,out/'baselines/current_monolith','current_monolith',out/'optimizer',a.release,out/'RUN_PLAN.json',out/'baseline_integration/INTEGRATION_STATUS.json')
+            m,source,auth,receipt=prepare(descriptor,out/'baselines/current_monolith','current_monolith',out/'optimizer',native,out/'RUN_PLAN.json',out/'baseline_integration/INTEGRATION_STATUS.json')
+        if receipt['status'] == 'NATIVE_NOT_APPLICABLE':
+            exact(out/'COMPOSITE_STATUS.json', dict(status=receipt['status'], stage=stage, mode=plan['mode'],
+                  completed_UTC=now(), baseline_sealed=True, optimizer_started=False, endpoint_complete=False,
+                  report_complete=False, delivery_complete=False, applicability=receipt, phase_clocks=saved_phases(out)))
+            print(json.dumps(receipt), flush=True)
+            return 2
         stage='optimizer';resources=None
         from r2_pair.cli import provider
         from r2_pair.runner import run_pair
@@ -106,20 +117,23 @@ def execute(a):
         stage='official_report'
         with clock.segment('report_packaging',stage=stage):
             from single_report import report_fixed
-            report_fixed(out,auth,receipt,result,seal)
-        exact(out/'COMPOSITE_STATUS.json',dict(status='COMPLETE',mode=plan['mode'],one_public_invocation=True,completed_UTC=now(),wall_seconds=time.perf_counter()-tick,
+            work = report_fixed(out,auth,receipt,result,seal)
+        exact(out/'COMPOSITE_STATUS.json',dict(status='COMPLETE',mode=plan['mode'],one_public_invocation=True,invocation=work,new_model_calls=work['physical_starts'],scientific_endpoint_complete=True,scientifically_closed=True,report_complete=True,delivery_complete=False,completed_UTC=now(),wall_seconds=time.perf_counter()-tick,
           source_fallback_v2='OFF',experimental_repair='OFF',phase_clocks=saved_phases(out)))
-        print('GENERIC_SINGLE_INPUT_COMPLETE',str(out),flush=True)
+        print(json.dumps(read(out/'COMPOSITE_STATUS.json')),flush=True)
     except BaseException as exc:
         save(out/'COMPOSITE_STATUS.json',dict(status='FAILED',stage=stage,mode=plan['mode'],completed_UTC=now(),wall_seconds=time.perf_counter()-tick,
-          error=type(exc).__name__+': '+str(exc),traceback=traceback.format_exc(),quality_retry=False,phase_clocks=saved_phases(out)))
+          baseline_seal_retained=(out/'baselines/current_monolith/FINAL_SEAL.json').is_file(),
+          endpoint_seal_retained=(out/'optimizer/ENDPOINT_SEAL.json').is_file(),
+          report_complete=False,delivery_complete=False,error=type(exc).__name__+': '+str(exc),traceback=traceback.format_exc(),quality_retry=False,phase_clocks=saved_phases(out)))
         raise
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=['run'])
+    p=argparse.ArgumentParser(description=__doc__, allow_abbrev=False);p.add_argument('mode',choices=['run'])
     for name in ('assets','release','intake','out','source-root','java-home','maven-home','maven-archive','provider-data','cache'):
         p.add_argument('--'+name,type=Path,required=True)
+    p.add_argument('--maker-release',type=Path,help='Ordinary Maker release. Defaults to CURRENT_RELEASE.json.')
     for name in ('run-id','repository-key','expected-commit'):p.add_argument('--'+name,required=True)
     p.add_argument('--production-root',action='append',required=True);p.add_argument('--exclude',action='append',default=[]);p.add_argument('--build-descriptor',default='pom.xml')
-    execute(p.parse_args())
+    raise SystemExit(execute(p.parse_args()))
 if __name__=='__main__':main()

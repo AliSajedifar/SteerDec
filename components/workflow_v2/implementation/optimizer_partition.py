@@ -17,42 +17,24 @@ VERSION='steerdec-partition-v1'
 EXTERNAL_SCHEMA='steerdec-external-partition-root-v1'
 START_SCHEMA='steerdec-partition-start-v1'
 EXTERNAL='EXTERNAL_PARTITION_INPUT'
-# The published data-only executable, not arbitrary code supplied in a partition.
-CONSUMER_SHA='9b32462e1f547edf020801446f4f821bbf293bc75a395a580319a51d08949462'
+from prepared_input import admit as admit_source, canonical_descriptor, catalog_rows, check_features
 
 
 def authenticate_source(descriptor):
     from global_k54.source import prepare
-    descriptor=Path(descriptor).resolve()
     with s.validation_scope() as ctx:
-        if descriptor in ctx.sources:return ctx.sources[descriptor]
-        s.producer(ctx)
-        d=decode(descriptor.read_bytes());root=descriptor.parent
-        manifest=decode((root/'manifest.json').read_bytes())
-        require(manifest['schema']=='veriarch-java-b-manifest-v1','BINDING_ERROR','Published Parser-B manifest required')
-        members=manifest['members']
-        require({p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}==set(members)|{'manifest.json'},
-                'BINDING_ERROR','Unexpected/missing published source member')
-        for name,want in members.items():
-            p=root/name
-            require(p.resolve().is_relative_to(root) and not p.is_symlink() and
-                    dict(bytes=p.stat().st_size,sha256=sha(p.read_bytes()))==want,'BINDING_ERROR','Published member changed: '+name)
-        require(descriptor.name=='veriarch-input.json' and all(n in members for n in d['roles'].values()),'BINDING_ERROR','Bound descriptor roles')
-        require(sha((root/d['roles']['consumer']).read_bytes())==CONSUMER_SHA,'BINDING_ERROR','Unsupported data-only consumer version')
-        features,_,receipt=prepare(descriptor)
-        raw=read(root/d['roles']['context'])
-        require(raw['configuration']['entity_ids']==features['type_ids'] and raw['configuration']['constraints']==[],
-                'BINDING_ERROR','Supported source TYPE axis and base constraints required')
-        entities={}
-        for line in (root/d['roles']['facts']).open(encoding='utf-8'):
-            item=decode(line);row=item['record']
-            if item['family']=='entities' and row.get('id') in features['type_ids']:
-                require(row['id'] not in entities,'BINDING_ERROR','Duplicate source TYPE')
-                entities[row['id']]=dict(id=row['id'],name=row['name'],fqn=row['qualified_name'])
-        require(set(entities)==set(features['type_ids']),'BINDING_ERROR','Complete TYPE catalog required')
-        names=[dict(entities[e],handle='T'+str(i).zfill(4)) for i,e in enumerate(features['type_ids'],1)]
-        auth=dict(origin=EXTERNAL,descriptor=descriptor,d=d,f=features,type_order=features['type_ids'],entities=names,source_receipt=receipt)
-        ctx.sources[descriptor]=auth
+        try:
+            descriptor = canonical_descriptor(descriptor)
+            if descriptor in ctx.sources:
+                return ctx.sources[descriptor]
+            s.producer(ctx)
+            bundle = admit_source(descriptor)
+            features, _, receipt = prepare(descriptor)
+            check_features(bundle, features, receipt)
+            auth = dict(bundle, origin=EXTERNAL, f=features, entities=catalog_rows(bundle), source_receipt=receipt)
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            require(False, 'BINDING_ERROR', 'Prepared source: ' + str(exc))
+        ctx.sources[descriptor] = auth
         return auth
 
 
@@ -147,7 +129,10 @@ def convert_fqn(project,mapping,destination):
         auth=authenticate_source(project);source=decode(Path(mapping).read_bytes())
         require(type(source) is dict and set(source)=={'services'},'INVALID_PARTITION','FQN mapping requires only services; add canonical rules after conversion')
         by_name={}
-        for row in auth['entities']:by_name.setdefault(row['fqn'],[]).append(row['id'])
+        for row in auth['entities']:
+            fqn = row['fqn']
+            if isinstance(fqn, str) and fqn.strip():
+                by_name.setdefault(fqn, []).append(row['id'])
         rows=deepcopy(source['services'])
         require(type(rows) is list,'INVALID_PARTITION','Service list required')
         for row in rows:
@@ -273,6 +258,7 @@ def publish_start(parent,out,request_id):
 def run_state(from_state,out,cache):
     """One explicit request. A completed duplicate reuses; uncertain work stops."""
     from steerdec.v3_journal import writer_lock
+    from workflow_usage import invocation
     with s.validation_scope() as ctx:
         selected=a.load_parent(from_state);out=Path(out).resolve();source=s.producer(ctx)[1]
         request_id=digest(dict(route=VERSION,selected_revision=selected['revision_id'],namespace=str(out),producer=source))
@@ -283,12 +269,14 @@ def run_state(from_state,out,cache):
             require((out/'OPTIMIZER_RESULT_STATE.json').exists(),'UNKNOWN_NOT_REISSUED','Existing incomplete episode is never reissued')
             final=a.load_parent(out/'OPTIMIZER_RESULT_STATE.json')
             require(a.checked_reference(final['record']['edited_parent'],final['path'])==start['path'],'BINDING_ERROR','Completed request start')
-            return dict(status='REUSED_COMPLETE',next_state=str(final['path']),revision_id=final['revision_id'],new_model_calls=0)
+            return dict(status='REUSED_COMPLETE',next_state=str(final['path']),revision_id=final['revision_id'],new_model_calls=0,
+                        invocation=invocation('REUSED_COMPLETE'),translation_calls=0)
         resources=None;tick=time.perf_counter()
         def close():
             nonlocal resources
             if resources is not None:previous=resources;resources=None;previous[3]()
-        with writer_lock(out.with_name(out.name+'.partition')):
+        out.parent.mkdir(parents=True,exist_ok=True)
+        with writer_lock(out.with_name(out.name+'.operation')):
             require(sha(Path(from_state).read_bytes())==selected['artifact_sha256'],'STALE_BASE','Selected manifest changed')
             # Admission, current cold restore and authority all precede provider setup.
             start=publish_start(selected,out,request_id)
@@ -297,10 +285,12 @@ def run_state(from_state,out,cache):
                 from r2_pair.cli import provider
                 resources=provider(Path(cache),out/'provider')
                 answer=a.execute_native(selected,start,out,m,source_dir,resources,close)
-                exact(out/'TIMING.json',dict(seconds=time.perf_counter()-tick,completed_UTC=now(),translation_calls=0))
-                return answer
+                work = invocation('FRESH', answer['usage']['optimizer'])
+                exact(out/'TIMING.json',dict(seconds=time.perf_counter()-tick,completed_UTC=now(),translation_calls=0,
+                      request_id=request_id,revision_id=start['revision_id'],invocation=work))
+                return dict(answer,invocation=work,new_model_calls=work['physical_starts'],translation_calls=0)
             except BaseException as exc:
-                save(out/'PARTITION_STATUS.json',dict(status=getattr(exc,'status','FAILED'),detail=str(exc),traceback=traceback.format_exc(),retry=False))
+                save(out/'PARTITION_STATUS.json',dict(request_id=request_id,revision_id=start['revision_id'],status=getattr(exc,'status','FAILED'),detail=str(exc),traceback=traceback.format_exc(),retry=False))
                 raise
             finally:close()
 

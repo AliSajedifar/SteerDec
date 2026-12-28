@@ -54,11 +54,15 @@ def atomic_create(path, value):
 
 
 def verify(key):
-    spec = PINS['dependencies'][key]; root = WORKSPACE / spec['root']
+    from release_view import view
+    spec = PINS['dependencies'][key]
+    root = view(spec['component']) if 'component' in spec else WORKSPACE / spec['root']
     if key not in _verified:
         marker = root / spec['manifest']
         need(sha(marker) == spec['sha256'], 'PINNED_MANIFEST_DRIFT:' + key)
-        for name, expected in read(marker)['files'].items():
+        files = read(marker)['files']
+        need(len(files) == spec['members'], 'RELEASE_MEMBER_COUNT:' + key)
+        for name, expected in files.items():
             path = (root / name).resolve()
             need(path.is_relative_to(root.resolve()) and sha(path) == expected, 'PINNED_SOURCE_DRIFT:' + key + ':' + name)
         _verified.add(key)
@@ -69,6 +73,8 @@ def standard():
     root = verify('standard')
     for key in ('v12', 'v11'):
         verify(key)
+    need(sha(WORKSPACE / 'CURRENT_RELEASE.json') == PINS['production_pointer_sha256'],
+         'PRODUCTION_POINTER_DRIFT')
     sys.path[:0] = [str(root / 'implementation'), str(root / 'code')]
     return root
 
@@ -83,10 +89,10 @@ def completion_reader():
 
 
 def production(key):
-    need(key in ('production', 'previous_production'), 'UNSUPPORTED_PRODUCTION_READER')
+    need(key in PINS['production_wrappers'], 'UNSUPPORTED_PRODUCTION_READER')
     root = verify(key)
     entry = PINS['production_wrappers'][key]
-    wrapper = WORKSPACE / entry['root']
+    wrapper = root / 'implementation' if 'component' in entry else WORKSPACE / entry['root']
     for name, expected in entry['files'].items():
         need(sha(wrapper / name) == expected, 'PRODUCTION_WRAPPER_DRIFT:' + name)
     return root, wrapper.resolve()

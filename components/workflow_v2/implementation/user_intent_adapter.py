@@ -24,7 +24,8 @@ ORIGIN = 'USER_EDITED_START'
 ADAPTER = 'STEERDEC_USER_INTENT_V1'
 PARTITION_START = 'PARTITION_INPUT_START'
 from partition_roots import type_axis, original_partition, root_path, root_field
-MAKER_SCHEMA = 'steerdec-maker-parent-v1'
+MAKER_SCHEMA = 'steerdec-maker-parent-v2'
+PREVIOUS_MAKER_SCHEMA = 'steerdec-maker-parent-v1'
 EDIT_SCHEMA = 'steerdec-user-edited-start-v1'
 
 
@@ -46,13 +47,8 @@ def checked_reference(ref, base):
 
 
 def catalogs(auth):
-    rows = {}
-    for line in (auth['descriptor'].parent / auth['d']['roles']['facts']).open(encoding='utf-8'):
-        item = decode(line); r = item['record']
-        if item['family'] == 'entities' and r.get('id') in type_axis(auth):
-            rows[r['id']] = dict(id=r['id'], name=r['name'], fqn=r['qualified_name'])
-    require(set(rows) == set(type_axis(auth)), 'BINDING_ERROR', 'Complete TYPE name catalog required')
-    entities = [dict(rows[e], handle='T' + str(i).zfill(4)) for i, e in enumerate(sorted(rows), 1)]
+    from prepared_input import catalog_rows
+    entities = catalog_rows(dict(auth, type_order=type_axis(auth)))
     return entities, [dict(id=s, name=s) for s in auth['h']['configuration']['service_ids']]
 
 
@@ -61,7 +57,7 @@ def make_maker_manifest(descriptor, baseline, path, baseline_run_id='current_mon
     a = authenticate(descriptor, baseline, baseline_run_id)
     value = dict(schema=MAKER_SCHEMA, descriptor=reference(a['descriptor'], path),
                  baseline=Path(os.path.relpath(a['base'], Path(path).parent)).as_posix(),
-                 baseline_run_id=baseline_run_id, seal_sha256=file_digest(a['seal']))
+                 baseline_run_id=baseline_run_id, seal_sha256=file_digest(a['seal']), completion=a['completion'])
     exact(path, value)
     return value
 
@@ -158,7 +154,7 @@ def derive_binding(original, edit, edit_id, lineage, *, origin=ORIGIN):
     return bound
 
 
-def publish_edit(parent, plan, out, *, request_id=None):
+def publish_edit(parent, plan, out, *, request_id=None, acceptance=None):
     from va.receiver import invoke
     from steerdec.vgr_import import restore
     out = Path(out).resolve(); stage = out.with_name(out.name + '.staging')
@@ -187,6 +183,9 @@ def publish_edit(parent, plan, out, *, request_id=None):
                   selected_base_snapshot_id=parent['base_snapshot_id'], base_snapshot_id=edit_id, plan=plan, edit=edit,
                   original_consumer_bind=reference(original_path, marker), original_consumer_receipt=reference(receipt_path, marker),
                   derived_binding=reference(stage/'DERIVED_BINDING.json', marker), published_UTC=now())
+    record['translation'] = None if acceptance is None else dict(
+        acceptance=reference(acceptance, marker), revision_id=revision,
+        request_id=request_id, selected_revision=parent['revision_id'])
     record['record_hash'] = digest(record); exact(marker, record)
     # Relative references remain valid under the sibling rename; no public partial state.
     load_parent(marker)
@@ -285,20 +284,13 @@ def validate_authority(m, source):
 
 @contextmanager
 def adapter_scope():
-    from r2_pair import baseline
+    """Restore the descriptor schedule installed by the native loader."""
     from steerdec import final_reference
-    old=baseline.observation; schedule=final_reference.SCHEDULE
-    def observation(m,row,artifact,source,role='B4'):
-        if m.get('live_adapter')!=ADAPTER:return old(m,row,artifact,source,role)
-        parent,bound=validate_authority(m,source)
-        if role=='FQN_K':return dict(status='UNAVAILABLE_NOT_REQUESTED',observation=None,Q=None)
-        saved=read(Path(source)/'pair_data/METRICS.jsonl')
-        require(saved['state']==bound['snapshot']['input']['original']['parent'] and saved['Q']['exact']==bound['snapshot']['start']['parent_Q'],
-                'BINDING_ERROR','Edited initial Q receipt')
-        return dict(status='LEGACY_OBSERVATION_NOT_REQUESTED',observation=None,Q=saved['Q'],role=role,origin=parent['kind'])
-    baseline.observation=observation
-    try:yield
-    finally:baseline.observation=old;final_reference.SCHEDULE=schedule
+    previous = final_reference.SCHEDULE
+    try:
+        yield
+    finally:
+        final_reference.SCHEDULE = previous
 
 
 def checked_load(m,row,source):
@@ -448,64 +440,62 @@ def translation_payload(text,parent):
       stream=False,truncate=False,shift=False,keep_alive='30m',options=dict(temperature=.2,num_ctx=32768,num_predict=2048,seed=1730))).decode(),parent['base_snapshot_id'])
 
 
-def translate(text,parent,directory,client,accounting):
+def translate(text, parent, directory, client, accounting):
     from steerdec.medium_capacity import MediumPayload, MODEL_DIGEST
-    import jsonschema
-    directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    base=translation_payload(text,parent);request=MediumPayload(base,accounting)
-    facts=request.verify('qwen2.5:14b');expected=dict(request=base.payload,base_snapshot_id=parent['base_snapshot_id'],verification=facts)
-    if (directory/'REQUEST.json').exists():
-        require(read(directory/'REQUEST.json')==expected,'BINDING_ERROR','Saved translation prompt/schema/identity changed')
-    exact(directory/'REQUEST.json',expected)
-    completed=directory/'RESPONSE.json';reserved=directory/'RESERVATION.json'
-    if completed.exists():
-        saved=read(completed);require(saved['request_sha256']==digest(base.payload),'BINDING_ERROR','Saved translation request mismatch')
-        response=saved['structured']
-    else:
-        require(not reserved.exists(),'UNKNOWN_NOT_REISSUED','Acknowledged translation without complete saved response')
-        logical='user-intent:'+digest(base.payload)
-        exact(reserved,dict(logical_id=logical,request_sha256=digest(base.payload),started_UTC=now(),max_calls=1,max_retries=0))
-        def record(event, **details):
-            with (directory/'EVENTS.jsonl').open('ab') as f:
-                f.write(raw(dict(event=event, **details)));f.flush();os.fsync(f.fileno())
-        tick=time.perf_counter()
-        with translation_transport(client,base.payload,directory):
-            result=client.complete(request,logical,record,expected_digest=MODEL_DIGEST)
-        raw_saved=dict(status=result.status,usable=result.usable,content=result.content,details=result.details,
-                       model_seconds=time.perf_counter()-tick,request_sha256=digest(base.payload),completed_UTC=now())
-        exact(directory/'RAW_RESPONSE.json',raw_saved)
-        require(result.usable and result.content is not None,'TRANSLATION_FAILED',result.status)
-        response=decode(result.content)
-        jsonschema.validate(response,command_schema(parent['base_snapshot_id']))
-        exact(completed,dict(raw_saved,structured=response))
-    jsonschema.validate(response,command_schema(parent['base_snapshot_id']))
-    require(response['status']=='OK',response['status'],response.get('reason',''))
-    validate_plan(response['plan'],parent['base_snapshot_id'],parent['entities'],parent['catalog'])
-    return response['plan']
+    from intent_receipt import accepted
+    directory = Path(directory)
+    submitted = read(directory/'SUBMISSION.json')
+    # The operation lock also covers the interval between reservation and
+    # delivery. Neither a rejected reply nor an interrupted call can be reused.
+    reserved = directory/'RESERVATION.json'
+    require(not reserved.exists(), 'UNKNOWN_NOT_REISSUED', 'Translation was already reserved')
+    base = translation_payload(text, parent)
+    request = MediumPayload(base, accounting)
+    facts = request.verify('qwen2.5:14b')
+    exact(directory/'REQUEST.json', dict(request=base.payload, submitted_text=text,
+          base_snapshot_id=parent['base_snapshot_id'], verification=facts))
+    logical = 'user-intent:' + digest(base.payload)
+    exact(reserved, dict(logical_id=logical, request_id=submitted['request_id'],
+          request_sha256=digest(base.payload), started_UTC=now(), max_calls=1, max_retries=0))
+
+    def record(event, **details):
+        with (directory/'EVENTS.jsonl').open('ab') as stream:
+            stream.write(raw(dict(event=event, **details)))
+            stream.flush()
+            os.fsync(stream.fileno())
+
+    tick = time.perf_counter()
+    with translation_transport(client, base.payload, directory):
+        result = client.complete(request, logical, record, expected_digest=MODEL_DIGEST)
+    raw_saved = dict(status=result.status, usable=result.usable, content=result.content, details=result.details,
+                     model_seconds=time.perf_counter()-tick, request_sha256=digest(base.payload), completed_UTC=now())
+    exact(directory/'RAW_RESPONSE.json', raw_saved)
+    require(result.usable and result.content is not None, 'TRANSLATION_FAILED', result.status)
+    exact(directory/'RESPONSE.json', dict(raw_saved, structured=decode(result.content)))
+    return accepted(directory, parent, submitted, publish=True)[0]
 
 
 def state_report(owners,catalog,rules,auth,q):
     from global_k54.official import measure
-    services=sorted(s['id'] for s in catalog)
-    labels=[services.index(owners[e]) for e in type_axis(auth)]
-    return dict(assignment=owners,catalog=catalog,K=len(services),occupied_K=len(set(owners.values())),
-                constraints=rules,violations=check_constraints(owners,rules),Q_exact=str(q),
-                official=measure(auth['f'],labels))
+    services = sorted(s['id'] for s in catalog)
+    axis = type_axis(auth)
+    require(set(owners) == set(axis) and len(services) == len(set(services)) and
+            set(owners.values()) == set(services), 'BINDING_ERROR', 'Fixed state TYPE/service coverage')
+    labels = [services.index(owners[e]) for e in axis]
+    profile = auth['d']['future_profile']
+    official = measure(auth['f'], labels, service_count=len(services),
+                       minimum=profile['minimum_service_mass'],
+                       maximum=len(axis)//profile['maximum_mass_denominator'])
+    return dict(assignment=owners, catalog=catalog, K=len(services), occupied_K=official['occupied_K'],
+                constraints=rules, violations=check_constraints(owners, rules), Q_exact=str(q), official=official)
 
 
-def difference(before,after):
-    metrics=('SM','Static_ICP','IFN','NED_5_20','NED_R'); fractions={'Static_ICP','NED_5_20','NED_R'}
-    return dict(Q_exact=str(Fraction(after['Q_exact'])-Fraction(before['Q_exact'])),
-      moved_TYPEs=sorted(e for e in before['assignment'] if before['assignment'][e]!=after['assignment'][e]),
-      K=after['K']-before['K'],metrics={k:dict(signed=after['official'][k]-before['official'][k],
-        percentage_points=100*(after['official'][k]-before['official'][k]) if k in fractions else None,
-        relative_percent=None if before['official'][k]==0 else 100*(after['official'][k]-before['official'][k])/before['official'][k]) for k in metrics})
+from workflow_presentation import difference
 
 
-def report(out,selected,edited,result,endpoint,completed):
-    from steerdec.weighted_episode_protocol import load_input
-    from steerdec.weighted_representation import verify_weighted_endpoint
-    original=read(edited['original_bind']); auth=edited['auth']
+def report(out, selected, edited, result, endpoint, completed, *, write=True):
+    from workflow_usage import native_observations, translation_usage
+    auth=edited['auth']
     root=load_parent(root_path(edited))
     root_label='EXTERNAL_PARTITION_INPUT' if edited.get('root_kind')=='EXTERNAL_PARTITION_INPUT' else 'ORIGINAL_MAKER_BASELINE'
     maker=state_report(root['assignment'],root['catalog'],root['rules'],auth,root['Q_exact'])
@@ -516,20 +506,22 @@ def report(out,selected,edited,result,endpoint,completed):
     endowners={r['entity_id']:r['service_id'] for r in endpoint['state']['assignments']}
     end=state_report(endowners,edited['catalog'],edited['rules'],auth,endpoint['Q']['exact'])
     require(not end['violations'],'BINDING_ERROR','Endpoint violates user rules')
-    records=[];calls=Path(out)/'optimizer/MODEL_CALLS.jsonl'
-    if calls.exists():records=[decode(l) for l in calls.read_text().splitlines()]
-    translation=Path(out).with_name(Path(out).name+'.translation')/'RAW_RESPONSE.json'
-    translated=read(translation) if translation.exists() else None
-    results=dict(status=result['status'],states={root_label:maker,'SELECTED_PARENT':prior,edited['kind']:start,'OPTIMIZER_ENDPOINT':end},
+    record, path = completed['record'], completed['path']
+    archive = checked_reference(record['native_archive'], path)
+    result_path = checked_reference(record['native_result'], path)
+    optimizer, timing, provenance = native_observations(result, archive, result_path.parent/'r2', record)
+    translation = translation_usage(edited, selected)
+    results=dict(schema='steerdec-fixed-results-v2',status=result['status'],states={root_label:maker,'SELECTED_PARENT':prior,edited['kind']:start,'OPTIMIZER_ENDPOINT':end},
       selected_parent=reference(selected['path'],Path(out)/'RESULTS.json'),edited_snapshot_id=edited['base_snapshot_id'],
       next_state=dict(path=str(completed['path']),revision_id=completed['revision_id'],base_snapshot_id=completed['base_snapshot_id']),
       revisions=dict(selected=selected['revision_id'],edited=edited['revision_id'],endpoint=completed['revision_id']),
       deltas=dict(current_user=difference(prior,start),current_optimizer=difference(start,end),cumulative_net=difference(maker,end)),
       native=result['arms'][0],source_binding=auth['d']['scientific_binding'],
-      usage=dict(translation=None if translated is None else dict(calls=1,usage=translated['details'].get('usage'),model_seconds=translated['model_seconds']),optimizer=records),
+      usage=dict(translation=translation,optimizer=optimizer,native_timings=timing,provenance=provenance),
       limitations=dict(large_together_groups=edited['record'].get('edit',{}).get('mobility_limits',[]),architectural_quality_claim=False,official_evaluation='POSTSEAL_ONLY'))
     results[root_field(edited)]=reference(root_path(edited),Path(out)/'RESULTS.json')
-    exact(Path(out)/'RESULTS.json',results)
+    if write:
+        exact(Path(out)/'RESULTS.json',results)
     return results
 
 
@@ -571,65 +563,102 @@ def run_feature(from_state,intent_file,out,cache, *, plan_check=None):
         return _run_one_cycle(from_state,intent_file,out,cache,plan_check=plan_check)
 
 
-def _run_one_cycle(from_state,intent_file,out,cache, *, plan_check=None):
+def _run_one_cycle(from_state, intent_file, out, cache, *, plan_check=None):
     from steerdec.v3_journal import writer_lock
-    text=Path(intent_file).read_text(encoding='utf-8-sig');out=Path(out).resolve()
-    selected=load_parent(from_state)
+    from intent_receipt import submission, accepted, MEMBERS
+    from workflow_usage import invocation
+    text = Path(intent_file).read_text(encoding='utf-8-sig')
+    out = Path(out).resolve()
+    selected = load_parent(from_state)
     if not text.strip():
-        return dict(status='NO_INTENT',selected_parent=str(selected['path']),base_snapshot_id=selected['base_snapshot_id'],
-                    translation_calls=0,optimizer_started=False,output_created=False,
-                    guidance='Use the unchanged production single_input route for ordinary runs; blank feature input is read-only.')
-    from user_intent_state import publish_result
-    submission_path=out.with_name(out.name+'.translation')/'SUBMISSION.json'
-    submission_key=dict(selected_revision=selected['revision_id'],intent_sha256=sha(text.encode()),producer_sha256=sha((RELEASE/'metadata/RELEASE_IDENTITIES.json').read_bytes()))
-    if out.exists():
-        require(submission_path.exists() and all(read(submission_path).get(k)==v for k,v in submission_key.items()),'DUPLICATE_MISMATCH','Output belongs to a different submitted request')
-        require((out/'OPTIMIZER_RESULT_STATE.json').exists(),'OUTPUT_EXISTS','Active/incomplete output is never reopened')
-        completed=load_parent(out/'OPTIMIZER_RESULT_STATE.json')
-        require(completed['record']['selected_parent']==reference(selected['path'],completed['path']),'BINDING_ERROR','Completed request selected parent')
-        published_edit=read(checked_reference(completed['record']['edited_parent'],completed['path']))
-        require(published_edit['request_id']==read(submission_path)['request_id'],'BINDING_ERROR','Completed submitted-request identity')
-        return dict(status='REUSED_COMPLETE',next_state=dict(path=str(completed['path']),revision_id=completed['revision_id'],base_snapshot_id=completed['base_snapshot_id']),translation_calls=0,optimizer_started=False)
-    submission=dict(submission_key,request_id=digest(dict(submission_key,submission_namespace=str(out))))
-    if submission_path.exists():
-        old=read(submission_path)
-        require(all(old.get(k)==v for k,v in submission_key.items()),'BINDING_ERROR','Submitted request changed')
-        submission=old
-    else:exact(submission_path,submission)
-    if (submission_path.parent/'RESERVATION.json').exists() and not (submission_path.parent/'RESPONSE.json').exists():
-        raise IntentError('UNKNOWN_NOT_REISSUED','Acknowledged request has no complete saved response; no provider setup or dispatch')
-    resources=None;token=None;started=time.perf_counter()
-    translation_dir=out.with_name(out.name+'.translation')
+        return dict(status='NO_INTENT', selected_parent=str(selected['path']),
+                    base_snapshot_id=selected['base_snapshot_id'], new_model_calls=0,
+                    invocation=invocation('NO_INTENT'), translation_calls=0, optimizer_started=False,
+                    output_created=False, guidance='Blank feature input is read-only.')
+    submitted = submission(selected, text, out, sha((RELEASE/'metadata/RELEASE_IDENTITIES.json').read_bytes()))
+    request_id = submitted['request_id']
+    directory = out.with_name(out.name + '.translation')
+    resources = None
+    started = time.perf_counter()
+
     def close():
         nonlocal resources
         if resources is not None:
-            previous=resources;resources=None;previous[3]()
-    with writer_lock(out.with_name(out.name+'.intent')):
-        require(sha(Path(from_state).read_bytes())==selected['artifact_sha256'],'STALE_BASE','Parent manifest changed before translation')
+            previous = resources
+            resources = None
+            previous[3]()
+
+    def acquire():
+        from r2_pair.cli import provider
+        return provider(Path(cache), directory/'provider')
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with writer_lock(out.with_name(out.name + '.operation')):
+        require(sha(Path(from_state).read_bytes()) == selected['artifact_sha256'],
+                'STALE_BASE', 'Parent manifest changed before translation')
+        if out.exists():
+            require((out/'OPTIMIZER_RESULT_STATE.json').exists(), 'OUTPUT_EXISTS',
+                    'Active or incomplete output is never reopened')
+            completed = load_parent(out/'OPTIMIZER_RESULT_STATE.json')
+            record = completed['record']
+            edit = load_parent(checked_reference(record['edited_parent'], completed['path']), allow_own_active=True)
+            require(edit['kind'] == ORIGIN and edit['record'].get('translation') and
+                    edit['record']['request_id'] == request_id and
+                    record['selected_parent'] == reference(selected['path'], completed['path']),
+                    'DUPLICATE_MISMATCH', 'Completed output belongs to another submission')
+            return dict(status='REUSED_COMPLETE', next_state=dict(path=str(completed['path']),
+                        revision_id=completed['revision_id'], base_snapshot_id=completed['base_snapshot_id']),
+                        new_model_calls=0, invocation=invocation('REUSED_COMPLETE'),
+                        translation_calls=0, optimizer_started=False)
+        require(not out.with_name(out.name+'.staging').exists(), 'OUTPUT_EXISTS', 'Incomplete edit publication')
+        acceptance = directory/'ACCEPTED.json'
+        if directory.exists():
+            require((directory/'SUBMISSION.json').is_file() and read(directory/'SUBMISSION.json') == submitted,
+                    'DUPLICATE_MISMATCH', 'Unowned or different translation submission')
+        else:
+            exact(directory/'SUBMISSION.json', submitted)
+        recovered = acceptance.exists()
+        if recovered:
+            plan, _ = accepted(directory, selected, submitted)
+        else:
+            require(not any((directory/name).exists() for name in MEMBERS if name != 'SUBMISSION.json') and
+                    not (directory/'FEATURE_STATUS.json').exists(), 'UNKNOWN_NOT_REISSUED',
+                    'Previous translation has no usable acceptance record')
         try:
-            from r2_pair.cli import provider
-            setup_started=time.perf_counter()
-            resources=provider(Path(cache),translation_dir/'provider')
-            exact(translation_dir/'SETUP_TIMING.json',dict(seconds=time.perf_counter()-setup_started,
-                  scope='Pinned runtime acquisition, one empty model load and verification; no warmup generation'))
-            client,accounting,native,_=resources[:4]
-            plan=translate(text,selected,translation_dir,client,accounting)
-            # Optional caller-owned acceptance oracle (the declared smoke only).
-            # It may reject, never replace or repair the translated plan.
-            if plan_check is not None:plan_check(selected,deepcopy(plan))
-            edited=publish_edit(selected,plan,out,request_id=submission['request_id'])
-            m,source,bundle,cold=prepare_native(edited,out/'optimizer')
-            answer=execute_native(selected,edited,out,m,source,resources,close)
-            exact(out/'TIMING.json',dict(invocation_seconds=time.perf_counter()-started,completed_UTC=now(),scope='Includes setup, translation, native arm and reporting; nested times are not additive'))
-            return answer
+            if not recovered:
+                setup = time.perf_counter()
+                resources = acquire()
+                exact(directory/'SETUP_TIMING.json', dict(seconds=time.perf_counter()-setup, request_id=request_id,
+                      scope='Pinned runtime acquisition, empty model load and verification'))
+                plan = translate(text, selected, directory, *resources[:2])
+            if plan_check is not None:
+                plan_check(selected, deepcopy(plan))
+            edited = publish_edit(selected, plan, out, request_id=request_id, acceptance=acceptance)
+            m, source, _, _ = prepare_native(edited, out/'optimizer')
+            if recovered:
+                resources = acquire()
+            answer = execute_native(selected, edited, out, m, source, resources, close)
+            work = invocation('RECOVERED_TRANSLATION' if recovered else 'FRESH',
+                              answer['usage']['optimizer'], translations=int(not recovered))
+            exact(out/'TIMING.json', dict(invocation_seconds=time.perf_counter()-started, completed_UTC=now(),
+                  request_id=request_id, revision_id=edited['revision_id'], invocation=work,
+                  translation_calls=work['translation_calls'], scope='Nested spans are not additive'))
+            return dict(answer, invocation=work, new_model_calls=work['physical_starts'],
+                        translation_calls=work['translation_calls'])
         except BaseException as exc:
-            save(translation_dir/'FEATURE_STATUS.json',dict(status=getattr(exc,'status','FAILED'),detail=str(exc),traceback=traceback.format_exc(),
-                 elapsed_seconds=time.perf_counter()-started,public_edit_exists=(out/'EDITED_START.json').exists(),retry=False))
+            destination = out if (out/'EDITED_START.json').exists() else directory
+            failure = dict(status=getattr(exc, 'status', 'FAILED'), detail=str(exc), traceback=traceback.format_exc(),
+                           request_id=request_id, elapsed_seconds=time.perf_counter()-started,
+                           public_edit_exists=destination == out, retry=False)
+            if destination == out:
+                failure['revision_id'] = read(out/'EDITED_START.json')['revision_id']
+            # Keep failures from an earlier attempt even when a sealed translation survives.
+            target = destination/'FEATURE_STATUS.json'
+            if target.exists():
+                target = destination/('FEATURE_STATUS.' + digest(failure) + '.json')
+            exact(target, failure)
             raise
         finally:
-            if token is not None:
-                from va.channel import reset
-                reset(token)
             close()
 
 

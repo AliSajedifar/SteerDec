@@ -22,7 +22,9 @@ def inspect(key, composite):
     need((out/'RUN_PLAN.json').is_file() and (out/'COMPOSITE_STATUS.json').is_file(),
          'SUPPORTED_ORDINARY_COMPOSITE_REQUIRED; constrained states must use their existing native_state export')
     plan = read(out / 'RUN_PLAN.json'); status = read(out / 'COMPOSITE_STATUS.json')
-    need(plan['mode'] == status['mode'] == 'FRESH_RAW_COMPOSITE' and status['status'] == 'COMPLETE', 'COMPOSITE_NOT_COMPLETE_OR_UNSUPPORTED')
+    report_failure = status['status'] == 'FAILED' and status.get('stage') == 'official_report'
+    need(plan['mode'] == status['mode'] == 'FRESH_RAW_COMPOSITE' and
+         (status['status'] == 'COMPLETE' or report_failure), 'COMPOSITE_NOT_COMPLETE_OR_UNSUPPORTED')
     need(plan['release_manifest_sha256'] == PINS['dependencies'][key]['sha256'], 'UNTRUSTED_PRODUCING_RELEASE')
     need(plan['bridge_files'] == PINS['production_wrappers'][key]['files'], 'UNTRUSTED_PRODUCING_WRAPPER')
     result = read(native / 'R2_RESULT.json'); seal = read(native / 'ENDPOINT_SEAL.json')
@@ -32,6 +34,15 @@ def inspect(key, composite):
     m = audit['campaign_manifest']
     need(m == read(native / 'r2/PAIR.json'), 'NATIVE_CAMPAIGN_MISMATCH')
     reg, auth, bound = bridge.validate_authority(m, native / 'input')
+    if key in ('production', 'small_n'):
+        need(plan['native_profile'] == PINS['dependencies'][key]['component'] and
+             plan['maker_manifest_sha256'] == PINS['dependencies']['production']['sha256'],
+             'UNTRUSTED_MAKER_NATIVE_PAIR')
+    else:
+        from bundle_runtime import completion_reader
+        from prepared_input import admit, check_features
+        completion_reader().completion(auth['base'].parent, auth['descriptor'], run_id=reg['baseline_run_id'])
+        check_features(admit(auth['descriptor']), auth['f'], read(auth['base']/'SOURCE_RECEIPT.json'))
     need(Path(reg['plan']).resolve() == out / 'RUN_PLAN.json' and Path(reg['study']).resolve() == native and
          Path(reg['release']).resolve() == release, 'COMPOSITE_REGISTRATION_PATH_MISMATCH')
     need(auth['h']['configuration']['constraints'] == [] and
@@ -67,17 +78,26 @@ def inspect(key, composite):
     need(endpoint['scientifically_closed'] and endpoint['closure'] == closure and endpoint['state']['state_id'] == arm['endpoint_state_id'] and
          endpoint['Q'] == arm['endpoint_Q'] and seal['endpoint'] == endpoint and seal['result_sha256'] == digest(result) and seal['verification'] == verified,
          'ACTUAL_RESULT_SEAL_VERIFICATION_MISMATCH')
-    from global_k54.official import measure
+    from fixed_metrics import measure
     owners = {r['entity_id']:r['service_id'] for r in endpoint['state']['assignments']}
     labels = [services.index(owners[e]) for e in axis]
     # Fixed saved states only. These values never enter native selection.
-    initial = measure(auth['f'], auth['b']['canonical_assignment']); final = measure(auth['f'], labels)
+    profile = auth['d']['future_profile']
+    limits = dict(service_count=len(services), minimum=profile['minimum_service_mass'],
+                  maximum=len(axis)//profile['maximum_mass_denominator'])
+    initial = measure(auth['f'], auth['b']['canonical_assignment'], **limits)
+    final = measure(auth['f'], labels, **limits)
+    if key in ('production', 'small_n'):
+        from single_report import usage
+        original_usage = usage(out, auth, result, archive)
+    else:
+        original_usage = dict(status='UNAVAILABLE', reason='HISTORICAL_MAKER_ACCEPTANCE_NOT_RETAINED')
     evidence = dict(composite_plan=out/'RUN_PLAN.json', composite_status=out/'COMPOSITE_STATUS.json',
         producing_manifest=release/'metadata/RELEASE_IDENTITIES.json', descriptor=auth['descriptor'],
         baseline_seal=auth['base']/'FINAL_SEAL.json', native_result=native/'R2_RESULT.json', endpoint_seal=native/'ENDPOINT_SEAL.json',
         native_archive=archive, native_campaign=native/'r2/PAIR.json', registration=native/'input/pair_data/SINGLE_REGISTRATION.json',
         native_input=artifact, binding=Path(reg['study'])/'native/bind.json', journal=folder/'campaign.jsonl')
-    return dict(producer=key, descriptor=str(auth['descriptor']), assignment=owners, services=services,
+    return dict(producer=key, original_status=status, original_usage=original_usage, descriptor=str(auth['descriptor']), assignment=owners, services=services,
                 Q_exact=endpoint['Q']['exact'], initial_Q_exact=bound['snapshot']['start']['parent_Q'],
                 closure=closure, native=arm, endpoint_state_id=endpoint['state']['state_id'],
                 evidence={k:dict(path=str(p.resolve()),sha256=sha(p)) for k,p in evidence.items()},

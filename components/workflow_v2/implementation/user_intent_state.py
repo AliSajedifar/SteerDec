@@ -18,6 +18,7 @@ RESULT_V2='steerdec-optimizer-result-state-v2'
 RESULT_ORIGIN='VERIFIED_OPTIMIZER_ENDPOINT'
 LEGACY_SHA='e165366a5032ee08ee05ae1f57800a01283cd4b46a8604564257b5e2e2f2269c'
 PREVIOUS_SHA='6c92433f56b5f040012f5f9362c3fa98b809b00a1e2211f8fc56478c27c44ed7'
+STANDARD_V1_SHA='4c102112a7cc93e9645856ff768a74be80d27d062a526c492ec290f2a45f873f'
 from partition_roots import root_field, root_path
 _scope=ContextVar('user_intent_validation_scope',default=None)
 
@@ -87,29 +88,48 @@ def legacy_call(ctx,action,parent,**kw):
     return json.loads(result.stdout)
 
 
-def previous_parent(ctx,path,allow_own_active):
-    """Use the entire known producing reader, including genuine old native audits."""
-    if 'previous' not in ctx.producers:
-        config=a.RELEASE/'metadata/LEGACY_V12.json'
-        marker=ctx.checked(read(config)['manifest'],config)
-        h,m=ctx.read(marker);release=marker.parents[1]
-        require(h==PREVIOUS_SHA,'BINDING_ERROR','Only pinned V1.2 compatibility reader')
-        for name,want in m['files'].items():
-            source=(release/name).resolve()
-            require(source.is_relative_to(release) and sha(source.read_bytes())==want,'BINDING_ERROR','Historical source bytes: '+name)
-        ctx.producers['previous']=(release,h)
-    release,_=ctx.producers['previous']
+def previous_parent(ctx, path, allow_own_active, producer_hash):
+    """Use the exact original native reader, including its own predecessor chain."""
+    if producer_hash == STANDARD_V1_SHA:
+        config, expected = 'LEGACY_STANDARD.json', STANDARD_V1_SHA
+    else:
+        config, expected = 'LEGACY_V12.json', PREVIOUS_SHA
+    if expected not in ctx.producers:
+        config = a.RELEASE/'metadata'/config
+        marker = ctx.checked(read(config)['manifest'], config)
+        h, manifest = ctx.read(marker)
+        release = marker.parents[1]
+        require(h == expected, 'BINDING_ERROR', 'Unexpected historical reader')
+        for name, want in manifest['files'].items():
+            source = (release/name).resolve()
+            require(source.is_relative_to(release) and sha(source.read_bytes()) == want,
+                    'BINDING_ERROR', 'Historical source bytes: ' + name)
+        ctx.producers[expected] = (release, h)
+    release, _ = ctx.producers[expected]
     env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=os.pathsep.join([str(release/'implementation'),str(release/'code')]))
     ctx.counts['legacy_processes']+=1
     result=subprocess.run([sys.executable,str(a.RELEASE/'implementation/user_intent_previous.py'),str(release)],
         input=json.dumps(dict(path=str(path),allow_own_active=allow_own_active)),text=True,capture_output=True,env=env,check=False)
     require(result.returncode==0,'BINDING_ERROR','Pinned V1.2/V1.1 validation failed: '+result.stderr[-3000:])
     parent=json.loads(result.stdout)
-    for key in ('path','maker_manifest','original_bind','original_receipt','derived_binding'):
+    for key in ('path','maker_manifest','root_manifest','original_bind','original_receipt','derived_binding'):
         if key in parent:parent[key]=Path(parent[key])
     for key in ('descriptor','base'):
         if key in parent['auth']:parent['auth'][key]=Path(parent['auth'][key])
-    parent['historical_reader']=PREVIOUS_SHA
+    # Historical readers remain authoritative for native replay. Selection by
+    # a current route additionally requires today's source and completion rules.
+    if 'maker_manifest' in parent:
+        from single_adapter import authenticate
+        marker = parent['maker_manifest']
+        row = ctx.read(marker)[1]
+        checked = authenticate(ctx.checked(row['descriptor'], marker), a.resolve_path(marker, row['baseline']),
+                               row['baseline_run_id'])
+        require(file_digest(checked['seal']) == row['seal_sha256'], 'BINDING_ERROR', 'Historical Maker seal')
+    else:
+        from prepared_input import admit, check_features
+        auth = parent['auth']
+        check_features(admit(auth['descriptor']), auth['f'], auth['source_receipt'])
+    parent['historical_reader'] = expected
     return parent
 
 
@@ -132,10 +152,17 @@ def maker(path,value,ctx):
     from steerdec.pilot_contracts import PilotConfig,PilotState
     from steerdec.weighted_representation import WeightedGraph,verify_weighted_endpoint
     from steerdec.user_intent import canonical
-    require(set(value)=={'schema','descriptor','baseline','baseline_run_id','seal_sha256'},'BINDING_ERROR','Exact Maker parent manifest required')
+    fields = {'schema', 'descriptor', 'baseline', 'baseline_run_id', 'seal_sha256'}
+    if value['schema'] == a.MAKER_SCHEMA:
+        fields.add('completion')
+    require(set(value) == fields, 'BINDING_ERROR', 'Exact Maker parent manifest required')
     descriptor=ctx.checked(value['descriptor'],path)
     auth=authenticate(descriptor,a.resolve_path(path,value['baseline']),value['baseline_run_id'])
     require(file_digest(auth['seal'])==value['seal_sha256'],'BINDING_ERROR','Original Maker seal changed')
+    if value['schema'] == a.MAKER_SCHEMA:
+        require(value['completion'] == auth['completion'], 'BINDING_ERROR', 'Maker completion changed')
+    else:
+        require('producer_sha256' not in auth['method'], 'BINDING_ERROR', 'Current Maker requires a bound invocation')
     entities,catalog=a.catalogs(auth);owners={r['entity_id']:r['service_id'] for r in auth['h']['assignment']}
     lineage=dict(descriptor_sha256=sha(descriptor.read_bytes()),maker_seal_sha256=file_digest(auth['seal']))
     cfg=PilotConfig.from_dict(auth['h']['configuration']);state=PilotState.from_candidate(auth['d']['preparation_id'],auth['h']['assignment'],cfg)
@@ -172,6 +199,8 @@ def validate_edit(path,value,parent,ctx):
         require(expected==value['edit'],'BINDING_ERROR','Revision-scoped edit does not reproduce')
         revision=edit_revision(parent,value['request_id'],value['plan'],content,source)
         require(value['revision_id']==revision,'BINDING_ERROR','Edit revision identity')
+        from intent_receipt import check_edit
+        check_edit(path, value, parent)
         a.validate_original(read(original),parent['auth'])
         require(read(bound_path)==a.derive_binding(read(original),expected,revision,parent['lineage']),'BINDING_ERROR','Derived native context/source arrays changed')
         q=read(bound_path)['snapshot']['start']['parent_Q']
@@ -283,12 +312,12 @@ def load_parent(path,*,allow_own_active=False):
             require(path not in seen_paths,'BINDING_ERROR','Cyclic resolved parent reference');seen_paths.add(path)
             h,value=ctx.read(path);schema=value.get('schema')
             from optimizer_partition import EXTERNAL_SCHEMA,START_SCHEMA,validate_external,validate_start
-            require(schema in {a.MAKER_SCHEMA,a.EDIT_SCHEMA,EDIT_V2,RESULT_V2,EXTERNAL_SCHEMA,START_SCHEMA},'UNSUPPORTED_STATE','Authenticated Maker, external root, start or completed endpoint required')
-            if schema==a.MAKER_SCHEMA:
+            require(schema in {a.MAKER_SCHEMA,a.PREVIOUS_MAKER_SCHEMA,a.EDIT_SCHEMA,EDIT_V2,RESULT_V2,EXTERNAL_SCHEMA,START_SCHEMA},'UNSUPPORTED_STATE','Authenticated Maker, external root, start or completed endpoint required')
+            if schema in (a.MAKER_SCHEMA, a.PREVIOUS_MAKER_SCHEMA):
                 ctx.parents[path]=maker(path,value,ctx);break
-            if schema==a.EDIT_SCHEMA or (schema in (EDIT_V2,RESULT_V2) and value.get('producer_sha256')!=producer(ctx)[1]):
-                require(schema==a.EDIT_SCHEMA or value.get('producer_sha256') in (LEGACY_SHA,PREVIOUS_SHA), 'BINDING_ERROR','Unknown producer')
-                ctx.parents[path]=previous_parent(ctx,path,allow_own_active if path==target else True);break
+            if schema==a.EDIT_SCHEMA or (schema in (EDIT_V2,RESULT_V2,EXTERNAL_SCHEMA,START_SCHEMA) and value.get('producer_sha256')!=producer(ctx)[1]):
+                require(schema==a.EDIT_SCHEMA or value.get('producer_sha256') in (LEGACY_SHA,PREVIOUS_SHA,STANDARD_V1_SHA), 'BINDING_ERROR','Unknown producer')
+                ctx.parents[path]=previous_parent(ctx,path,allow_own_active if path==target else True,value.get('producer_sha256'));break
             if schema==EXTERNAL_SCHEMA:
                 ctx.parents[path]=validate_external(path,value,ctx);break
             require(value.get('record_hash')==digest({k:v for k,v in value.items() if k!='record_hash'}),'BINDING_ERROR','Immutable record hash')

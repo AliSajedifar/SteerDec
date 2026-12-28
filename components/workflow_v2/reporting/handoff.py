@@ -45,7 +45,7 @@ def export_composite(composite, producer, out, receipt, admission):
     need(Fraction(parent['Q_exact']) == Fraction(verified['Q_exact']) and parent['rules'] == empty_rules(), 'EXPORTED_NATIVE_Q_OR_RULE_MISMATCH')
     value = dict(schema='steerdec-production-endpoint-export-v1', partition=ref(out, receipt), standard_root=ref(parent['path'], receipt),
         original_evidence={k:ref(v['path'], receipt) for k,v in verified['evidence'].items()},
-        producing_release=producer, evidence_root_identity=verified['evidence_root_identity'], verification=verified['native_verification'],
+        producing_release=producer, original_status=verified['original_status'], evidence_root_identity=verified['evidence_root_identity'], verification=verified['native_verification'],
         endpoint_state_id=verified['endpoint_state_id'], Q_exact=verified['Q_exact'], scientific_closure=verified['closure'],
         attribution='NEW_STANDARD_ROOT_AT_IMPORTED_ENDPOINT; earlier production history linked only by this receipt',
         new_model_calls=0)
@@ -64,6 +64,9 @@ def ordinary_report(composite, producer, out):
             verified[field]['evaluation_seconds']=observation
         for field, expected in dict(initial_official=verified['initial_official'], endpoint_official=verified['endpoint_official'],
             baseline_ownership=verified['baseline_assignment'], endpoint_ownership=verified['endpoint_assignments'], native=verified['native']).items():
+            if field in ('initial_official','endpoint_official') and producer in ('production_v1','previous_production'):
+                expected = dict(expected, runtime_stage='COLAB_CPU_OFFICIAL_EVALUATOR')
+                expected.pop('metric_status')
             need(saved.get(field) == expected, 'CONFLICTING_ORDINARY_REPORT:' + field)
         need(saved['Q']['initial']['exact'] == verified['initial_Q_exact'] and saved['Q']['endpoint']['exact'] == verified['Q_exact'], 'CONFLICTING_ORDINARY_Q')
     else:
@@ -74,6 +77,10 @@ def ordinary_report(composite, producer, out):
         before=verified['initial_official'], after=verified['endpoint_official'],
         deltas={k:presentation.metric(k,verified['initial_official'][k],verified['endpoint_official'][k]) for k in presentation.METRICS},
         Q=dict(before=verified['initial_Q_exact'],after=verified['Q_exact'],signed=str(Fraction(verified['Q_exact'])-Fraction(verified['initial_Q_exact']))),
-        native=verified['native'], new_model_calls=0, original_timing='See unchanged composite evidence', delivery_complete=False)
+        original_status=verified['original_status'], original_usage=verified['original_usage'],
+        scientific_endpoint_complete=True, scientifically_closed=True,
+        report_complete=True, native=verified['native'], new_model_calls=0, original_timing='See unchanged composite evidence', delivery_complete=False)
     atomic_create(out,value)
-    return dict(status='DERIVED_REPORT_COMPLETE',path=str(out),new_model_calls=0)
+    return dict(status='DERIVED_REPORT_COMPLETE',path=str(out),new_model_calls=0,
+                original_status=verified['original_status'], scientific_endpoint_complete=True,
+                scientifically_closed=True, report_complete=True, delivery_complete=False)
