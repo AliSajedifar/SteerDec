@@ -1,5 +1,5 @@
 {
-  "schema": "steerdec-source-distribution-selector-v1",
+  "schema": "steerdec-source-distribution-selector-v2",
   "baseline_maker": "STEERDEC_BASELINE_MAKER_V1_RC1",
   "output_contract_revision": "six-displayed-handles-host-admission-v2",
   "request_contract_revision": "steerdec-default-request-direct-v1",
@@ -18,12 +18,14 @@
     "synopsis_B": "OFF"
   },
   "source_fallback_v2": "OFF",
-  "canonical_scientific_root": "ordinary/release",
-  "normal_entrypoint": "ordinary/release/implementation/single_input.py",
+  "canonical_scientific_root": "workflow_v2/ordinary",
+  "normal_entrypoint": "workflow_v2/implementation/single_input.py",
   "release_manifest": {
-    "path": "ordinary/release/metadata/RELEASE_IDENTITIES.json",
-    "sha256": "ed0f1c741a206acf902634c5dc95645798f01028c8ca46f94d56d7c02a076cc9"
+    "path": "workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
+    "sha256": "bae746d9405768cf30382921aad294979f15e074bf3c4e9fdbc92c87d4539898"
   },
-  "default_lineage": "ordinary-ed0f1c74",
-  "qualification": "Distribution boundary unexecuted; prior occurrence qualifications do not qualify this package."
+  "default_lineage": "workflow-ordinary-bae746d9",
+  "qualification": "Source only. This workflow has not been executed or qualified.",
+  "component": "workflow_ordinary",
+  "resolver": "workflow_v2/release_view.py"
 }

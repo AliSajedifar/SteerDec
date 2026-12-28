@@ -1,8 +1,8 @@
 {
-  "schema": "steerdec-source-lineage-v2",
+  "schema": "steerdec-source-lineage-v3",
   "scientific_defaults_changed": false,
   "algorithm_edits": false,
-  "scope": "Successor source and verified external placement bindings. Frozen results retain their original producers.",
+  "scope": "Historical distribution bindings plus an unexecuted workflow successor. Method defaults and prior results are unchanged.",
   "original_file_lineage": [
     {
       "path": "components/intake/release/implementation/single_adapter.py",
@@ -64091,8 +64091,79 @@
       "sha256": "e3c7e73faa4f108eb27b2d9f88f1b844aa072f59a645965ee9f0296a5537d95b",
       "members": 772,
       "reviewed_source_sha256": "b2b3c963a2bedc0e9f503cda3cbbb6ad34e1231d00bf1bd31d52d7f2b2041bc6"
+    },
+    {
+      "path": "config/manifests/intake.json",
+      "sha256": "52566d58dde293a334e9e2f2946ffa9e9abcbd03607639685ff7173f16d38ab9",
+      "members": 10
+    },
+    {
+      "path": "config/manifests/maker_bootstrap.json",
+      "sha256": "19ac6e5b4d9cef8ff86f2ff9892f1dec3382989b6015782216edd4e709fca325",
+      "members": 1
+    },
+    {
+      "path": "config/manifests/reporting_legacy.json",
+      "sha256": "3218d0cedf410529270e3f315ba01dceb23f8dc416cd73da17282da6679c4251",
+      "members": 9
+    },
+    {
+      "path": "config/manifests/workflow_intake.json",
+      "sha256": "b545234437f291421fce3b1da57c1d0cf6ac1c130a6b87978ada210557a1fc7f",
+      "members": 4
+    },
+    {
+      "path": "components/workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
+      "sha256": "bae746d9405768cf30382921aad294979f15e074bf3c4e9fdbc92c87d4539898",
+      "members": 742,
+      "parent_sha256": "ed0f1c741a206acf902634c5dc95645798f01028c8ca46f94d56d7c02a076cc9"
+    },
+    {
+      "path": "components/workflow_v2/small_n/metadata/RELEASE_IDENTITIES.json",
+      "sha256": "9c240105a6796a6c42ce24f6a45af03d1507d9c8cc1bd6425b9fc74eb7edc222",
+      "members": 742,
+      "parent_sha256": "f0c2ef3206789c65cc380746c134ad5fa8df414864ef32a82e64dbc6279b3126"
+    },
+    {
+      "path": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
+      "sha256": "68f17b0fb5b45d5b541e46a97b54731d96b5c2b3903fcf126f84b2a13b93d1b5",
+      "members": 764,
+      "parent_sha256": "4c102112a7cc93e9645856ff768a74be80d27d062a526c492ec290f2a45f873f"
+    },
+    {
+      "path": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
+      "sha256": "c39cf61ee77e4a44aa0b45a23bfcfba8b2790ac7a51c87f86f97f00fcb0cac70",
+      "members": 8,
+      "parent_sha256": "c8168cd3483521fa57c672406259f9f160b8fbf48db3f2e3e15a2a8632066731"
+    },
+    {
+      "path": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
+      "sha256": "5d04396c3fd0a1603924b5ce5d33f8dfa9c69359734f155c1162550ae5c0d726",
+      "members": 11,
+      "parent_sha256": "7ff846f71b1d8c1070fbeb25477aa8ae15fc04a210962e7f98444652e6057375"
     }
   ],
   "qualification": "UNEXECUTED_DISTRIBUTION_BOUNDARY",
-  "reviewed_parent_archive_sha256": "a198c1062599273dbb5b1160a2d29ea2212dee306589c2ff08a7694100d52fd0"
+  "reviewed_parent_archive_sha256": "a198c1062599273dbb5b1160a2d29ea2212dee306589c2ff08a7694100d52fd0",
+  "workflow_v2": {
+    "base_commit": "ef3c5f8f256cf26a218d167dd6bc38ed52fc4ad4",
+    "release_resolver": {
+      "path": "components/workflow_v2/release_view.py",
+      "sha256": "aa07a77e9aa5b474eb7293007fe3895949532693947ecfedf9dc620d1b895088"
+    },
+    "previous_selector": {
+      "path": "components/ordinary/CURRENT_RELEASE.json",
+      "sha256": "7837af8ccedcdb4eafd149415380b33160073b8f1255ec590dbeb65ace978fb0"
+    },
+    "current_selector": {
+      "path": "components/CURRENT_RELEASE.json",
+      "sha256": "83de4b6136e22bb6f2ace83d0b39602878e22531dd74cf6311d858fd2d139e00"
+    },
+    "default_lineage": "workflow-ordinary-bae746d9",
+    "registry_sha256": "6d8a196ac827660ac2e1b28550f14d6f711fa437c619465bc674497a26d21c27",
+    "member_resolution": "Layer overrides are relative to components/workflow_v2. Other logical members use the named parent root, including its unchanged external placements.",
+    "changes": "Acceptance, recovery, provenance, fixed endpoint validation, usage and public dispatch. Original constructor, exact Q, budgets and focus policy retained.",
+    "restoration": "Parent restoration receipts apply only to their original versions. Effective code hashes come from the corresponding successor files map.",
+    "qualified": false
+  }
 }

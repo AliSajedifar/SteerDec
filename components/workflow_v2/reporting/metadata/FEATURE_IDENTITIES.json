@@ -1,0 +1,37 @@
+{
+  "schema": "steerdec-layered-release-v2",
+  "release": "steerdec-workflow-v2-reporting",
+  "profile": "workflow_reporting",
+  "qualification": "SOURCE_ONLY_UNEXECUTED",
+  "layer": {
+    "parent": "reporting",
+    "parent_sha256": "7ff846f71b1d8c1070fbeb25477aa8ae15fc04a210962e7f98444652e6057375",
+    "resolver_sha256": "aa07a77e9aa5b474eb7293007fe3895949532693947ecfedf9dc620d1b895088",
+    "overrides": {
+      "PINS.json": "reporting/PINS.json",
+      "bundle_runtime.py": "reporting/bundle_runtime.py",
+      "finalize.py": "reporting/finalize.py",
+      "fixed_metrics.py": "code/global_k54/official.py",
+      "handoff.py": "reporting/handoff.py",
+      "no_intent.py": "reporting/no_intent.py",
+      "observations.py": "reporting/observations.py",
+      "presentation.py": "reporting/presentation.py",
+      "production_worker.py": "reporting/production_worker.py",
+      "steerdec_complete.py": "reporting/steerdec_complete.py",
+      "submission.py": "submission.py"
+    }
+  },
+  "files": {
+    "PINS.json": "8dec53e41441797d78a578118bf441ebcaaadddd324b27f156274d59da076182",
+    "bundle_runtime.py": "5540dacac3eedb2517f7172d6fd6836e8fb2909b3ab99fca69bd0444ba1452a8",
+    "finalize.py": "ce35105b0503e964bb4f273056b3f549ac425551ee48d92e01a15edaebe942bd",
+    "fixed_metrics.py": "09ff499c81e070589ead93f09087ed6c2adccb3df9bb21e77db286aaadcdc666",
+    "handoff.py": "36c94e14b97d4f9aa57a285b1d5344ced2192b8775fb6fd618dd84a3a65355b1",
+    "no_intent.py": "8b03fea565b0635f3b0015d1f30a9c39391a3d4ff6e0d4a01d091b80c8c327b0",
+    "observations.py": "2dcc88c94896f1c10093503fdaa61cb87ca05dab6e02f7303f4877940a25a9ef",
+    "presentation.py": "32975479777b74de7ed7841b789838b5d54e94f899f50961faa62059fc70d01f",
+    "production_worker.py": "0eea43ea4b7256181cc5f7a39e7cf5ec9bbb7e52e33052e6cdba581be5bec837",
+    "steerdec_complete.py": "0d6533592f9b4e73f0cca18dfb9483f0d59cd04b7eb86d1cc9273265115a96d0",
+    "submission.py": "c292af8e72b85178d2ab94d2dd12ff1cf77c51d9c005c1b821cde304bd84c172"
+  }
+}

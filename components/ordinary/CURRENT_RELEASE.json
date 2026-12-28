@@ -1,0 +1,29 @@
+{
+  "schema": "steerdec-source-distribution-selector-v1",
+  "baseline_maker": "STEERDEC_BASELINE_MAKER_V1_RC1",
+  "output_contract_revision": "six-displayed-handles-host-admission-v2",
+  "request_contract_revision": "steerdec-default-request-direct-v1",
+  "request_preparation_revision": "STEERDEC_P5_METADATA_AND_VALIDATION_V1",
+  "experimental_fixed_K_repair": "OFF",
+  "optimizer_experiments": {
+    "ABC": "OFF",
+    "C": "OFF",
+    "C2": "OFF",
+    "P5_A": "OFF",
+    "RAM_cache_off": "OFF",
+    "context_guidance": "OFF",
+    "fixed_K_repair": "OFF",
+    "incumbent_effects": "OFF",
+    "source_fallback_V2": "OFF",
+    "synopsis_B": "OFF"
+  },
+  "source_fallback_v2": "OFF",
+  "canonical_scientific_root": "ordinary/release",
+  "normal_entrypoint": "ordinary/release/implementation/single_input.py",
+  "release_manifest": {
+    "path": "ordinary/release/metadata/RELEASE_IDENTITIES.json",
+    "sha256": "ed0f1c741a206acf902634c5dc95645798f01028c8ca46f94d56d7c02a076cc9"
+  },
+  "default_lineage": "ordinary-ed0f1c74",
+  "qualification": "Distribution boundary unexecuted; prior occurrence qualifications do not qualify this package."
+}

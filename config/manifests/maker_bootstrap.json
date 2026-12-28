@@ -1,0 +1,7 @@
+{
+  "schema": "steerdec-distribution-source-v1",
+  "component": "maker_bootstrap",
+  "files": {
+    "bootstrap65.py": "a2e237db06d28c34bfa88fbc03c5320b4065f67536ca7bd1b49cd3e6ca5a86c0"
+  }
+}

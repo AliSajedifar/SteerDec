@@ -1,0 +1,167 @@
+"""Resolve sparse successor manifests without editing or importing a parent.
+
+The native journal, P3 freeze and consumer read sibling files relative to
+__file__. Each producer therefore needs one real package tree. A content-
+addressed directory of hard links preserves those paths and bytes, including
+the locations used by native evidence symlinks after the command returns.
+"""
+from hashlib import file_digest, sha256
+import json
+import os
+from pathlib import Path
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+COMPONENTS = HERE.parent
+ROOT = COMPONENTS.parent
+
+
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def local(base, name):
+    path = (base / name).resolve()
+    need(path.is_relative_to(base) and path.relative_to(base).as_posix() == name,
+         "Unsafe release path: " + name)
+    return path
+
+
+def entry(key):
+    return read(ROOT / "config/routes.json")["components"][key]
+
+
+def marker(key):
+    spec = entry(key)
+    path = local(ROOT, spec["manifest"])
+    need(sha(path) == spec["manifest_sha256"], "Distribution manifest changed: " + key)
+    return path
+
+
+def sources(key):
+    """Logical member -> (one explicit, checked source locator, expected digest)."""
+    manifest = read(marker(key))
+    layer = manifest["layer"]
+    parent = layer["parent"]
+    need(sha(marker(parent)) == layer["parent_sha256"], "Parent release changed: " + parent)
+    need(sha(Path(__file__)) == layer["resolver_sha256"], "Release resolver changed")
+    base = local(ROOT, entry(parent)["root"])
+    overrides = layer["overrides"]
+    need(overrides.keys() <= manifest["files"].keys(), "Unbound overrides")
+    result = {}
+    for name, digest in manifest["files"].items():
+        source = local(HERE, overrides[name]) if name in overrides else local(base, name)
+        result[name] = (source, digest)
+    return result
+
+
+def view(key, *, cpu=False):
+    """Link only registered bytes, publish atomically and recheck even on reuse."""
+    path = marker(key)
+    spec = entry(key)
+    members = sources(key)
+    if cpu:
+        members = {n: members[n] for n in read(path)["cpu_members"]}
+    for name, (source, expected) in members.items():
+        need(sha(source) == expected, "Source drift: " + name)
+    members["metadata/" + path.name] = (path, spec["manifest_sha256"])
+    token = spec["manifest_sha256"] + ("-cpu" if cpu else "")
+    cache = COMPONENTS / (".workflow-" + token)
+    root = cache / "release"
+    need(root.resolve() == root, "Unexpected release link")
+    if not root.exists():
+        cache.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=cache) as work:
+            stage = Path(work) / "release"
+            stage.mkdir()
+            for name, (source, _) in members.items():
+                target = local(stage, name)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                os.link(source, target)
+            try:
+                stage.rename(root)
+            except OSError:
+                if not root.is_dir():
+                    raise
+    need(root.resolve() == root and root.is_dir(), "Invalid release view")
+    actual = set()
+    for child in root.rglob("*"):
+        need(not child.is_symlink(), "Unexpected symlink in release view")
+        if child.is_file():
+            actual.add(child.relative_to(root).as_posix())
+    need(actual == set(members), "Unexpected or missing release members")
+    for name, (_, expected) in members.items():
+        need(sha(local(root, name)) == expected, "Linked release changed: " + name)
+    return root
+
+
+def maker_identity(method):
+    """Recognize the canonical METHOD_FREEZE digest and the exact manifest bytes."""
+    current = ("workflow_ordinary", "workflow_standard")
+    previous = ("ordinary", "standard_partition", "ordinary_small_n", "intent_v12", "intent_v11", "previous_production")
+    for key in current if "producer_sha256" in method else previous:
+        path = marker(key)
+        canonical = json.dumps(read(path), sort_keys=True, ensure_ascii=False,
+                               separators=(",", ":"), allow_nan=False) + "\n"
+        if sha256(canonical.encode()).hexdigest() == method["release_sha256"]:
+            identity = sha(path)
+            need(method.get("producer_sha256", identity) == identity, "Maker producer mismatch")
+            if "producer_sha256" in method:
+                files = read(path)["files"]
+                need(method["code_hashes"] == {n[5:]: h for n,h in files.items() if n.startswith("code/")}
+                     and method["parent_restoration_sha256"] == files["metadata/RESTORATION_RECEIPT.json"],
+                     "Maker code or restoration lineage mismatch")
+            return identity
+    raise ValueError("Unrecognized Maker method freeze")
+
+
+def maker_release(requested=None):
+    """Resolve the ordinary Maker independently of the selected native adapter."""
+    registry = read(ROOT / "config/routes.json")
+    pointer = COMPONENTS / "CURRENT_RELEASE.json"
+    need(sha(pointer) == registry["selector_sha256"], "Production selector changed")
+    selected = read(pointer)["release_manifest"]
+    key = "workflow_ordinary"
+    path = marker(key)
+    need(local(COMPONENTS, selected["path"]) == path and sha(path) == selected["sha256"],
+         "Maker release selector mismatch")
+    root = view(key)
+    if requested is not None:
+        need(Path(requested).resolve() in (root, path.parents[1], local(ROOT, entry("ordinary")["root"])),
+             "Registered ordinary Maker release required")
+    return root
+
+
+def composite_releases(native, requested, maker, intake):
+    """Check both releases, their common Maker contract and the actual intake script."""
+    native = Path(native).resolve()
+    manifest = read(native / "metadata/RELEASE_IDENTITIES.json")
+    key = manifest["profile"]
+    need(key in ("workflow_ordinary", "workflow_small_n") and native == view(key),
+         "Registered native adapter required")
+    parent = manifest["layer"]["parent"]
+    need(Path(requested).resolve() in (native, marker(key).parents[1], local(ROOT, entry(parent)["root"])),
+         "Native release does not match this route")
+    ordinary = maker_release(maker)
+    expected = read(ordinary / "metadata/RELEASE_IDENTITIES.json")
+    if key == "workflow_small_n":
+        need(manifest["maker_sha256"] == sha(marker("workflow_ordinary")) and
+             manifest["ordinary_native_applicability_revision"] == "ordinary-validated-component-admission-v1",
+             "Incompatible small-N release")
+    for name in ("code/baseline_maker_v1/run.py", "code/baseline_maker_v1/build.py",
+                 "code/global_k62/construct.py", "metadata/METHOD_CONFIG.json", "metadata/R2_TEMPLATE.json"):
+        need(manifest["files"][name] == expected["files"][name], "Maker contract mismatch: " + name)
+    need(Path(intake).resolve() == HERE / "intake.py" and
+         sha(HERE / "intake.py") == read(marker("workflow_intake"))["files"]["intake.py"],
+         "Registered workflow intake required")
+    return ordinary, key

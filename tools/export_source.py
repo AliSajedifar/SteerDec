@@ -32,6 +32,13 @@ def public_registry(source, names):
     components = registry["components"]
     needed = set()
     pending = [route["component"] for route in routes.values()]
+    for route in routes.values():
+        for group in ("actions", "producer_dependencies"):
+            for dependencies in route.get(group, {}).values():
+                pending.extend(dependencies)
+    for binding in ("release_resolver", "previous_selector"):
+        if binding in registry and registry[binding]["path"] not in names:
+            raise ValueError("Selected registry lacks " + binding)
     while pending:
         key = pending.pop()
         if key in needed:
@@ -41,6 +48,9 @@ def public_registry(source, names):
         if component.get("manifest") and component["manifest"] not in names:
             raise ValueError("Selected route lacks its component manifest: " + key)
         pending.extend(component.get("dependencies", []))
+        pending.extend(component.get("conditional_readers", []))
+        if component.get("layered"):
+            pending.append(component["source_lineage"])
     registry["routes"] = routes
     registry["components"] = {key: value for key, value in components.items() if key in needed}
     return (json.dumps(registry, indent=2, ensure_ascii=False) + "\n").encode("utf-8")

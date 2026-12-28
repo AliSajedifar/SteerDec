@@ -1,0 +1,16 @@
+{
+  "schema": "steerdec-distribution-source-v1",
+  "component": "intake",
+  "files": {
+    "implementation/single_adapter.py": "850860b52f697b817dfbd28763381f511eaa0623e848421e95bcdb5b0be473b9",
+    "implementation/single_input.py": "4fa6f47ffca287613e269b0fec13b81e16e2c63a815124810d2725c1e6800912",
+    "implementation/single_report.py": "d78ae00b8062e0a94d3221fc4a6210928864297976d8e0d65a27e4b948fcda29",
+    "implementation/wrapper_phases.py": "9d3333e22310af0ac0ec56d561ce8735a1d78b18733886c73d9d30ab38da1e73",
+    "retained_intake_v1_3/PrepareCheckout.java": "d012a2f528f278eca8c7468b0328f261a1a6a3ccc4f313aa80857f7723d665cd",
+    "retained_intake_v1_3/adapter_finish.py": "a630c6be24c78d9be4b41664f9fd61e6f8ee6a1bf4b73d3f1de05bc82b176779",
+    "retained_intake_v1_3/completion_status_v1.py": "a582a97ecacaea457005217d322ab39ffdb2b8ab4ce4f45fb227159ec95130c4",
+    "retained_intake_v1_3/intake.py": "f0134ddabd570fc7b8bfb2019a2cbde480583c6c47251dbcbba502a9a9bd3cb9",
+    "retained_intake_v1_3/maven_posix.py": "f64271d69017ba34895bbd4e0704736e660c9c3a34004562e5367ed1a09b7f0e",
+    "retained_intake_v1_3/postseal.py": "512cf9134f25a02d2b31ac3ab45f35ff77720766e12f485344cbc631b4bb6e9c"
+  }
+}

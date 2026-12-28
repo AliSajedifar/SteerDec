@@ -1,0 +1,117 @@
+{
+  "version": "steerdec-pre-maker-intent-v2",
+  "standard_manifest_sha256": "68f17b0fb5b45d5b541e46a97b54731d96b5c2b3903fcf126f84b2a13b93d1b5",
+  "method_config_sha256": "0270032f0853da7856be7cca4719ad298508184a5135f2cfc29daaad6916e0e6",
+  "restoration_receipt_sha256": "277fbcf8cf969d13a241b7e44930207df3756857f8d623c65b280d6b730d6c2e",
+  "production_pointer_sha256": "83de4b6136e22bb6f2ace83d0b39602878e22531dd74cf6311d858fd2d139e00",
+  "frozen_member_count": 764,
+  "maker_sources": [
+    {
+      "root": "components",
+      "path": "maker_bootstrap/deployment/bootstrap65.py",
+      "sha256": "a2e237db06d28c34bfa88fbc03c5320b4065f67536ca7bd1b49cd3e6ca5a86c0"
+    },
+    {
+      "root": "standard",
+      "path": "code/baseline_maker_v1/run.py",
+      "sha256": "e11849233a24846f980a82e0e04b98d229de63858b3165381e4d46c716f378f1"
+    },
+    {
+      "root": "standard",
+      "path": "code/baseline_maker_v1/build.py",
+      "sha256": "a528a83e4ececac3fb7a1302c85633c52ac2836e30327a88bc35e735206101f2"
+    },
+    {
+      "root": "standard",
+      "path": "code/baseline_maker_v1/handoff.py",
+      "sha256": "966c3ec518e50f7759378fc484460d732092fbdee195f74c67ac6e8b333f88d5"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k54/protocol.py",
+      "sha256": "e21c268baafa6b0ed7adcaee5a789e35c9d602a27b2bf55210cabd06fe7b49e0"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k54/affinity.py",
+      "sha256": "924ccc281b8d577715a3ba9f0f62563e2bea1b6f362aab71d4023cc8cede398a"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k55/projection.py",
+      "sha256": "02452e9197f396c3eb2fe02191ae4021ab4615ce1088e86ee61d3abb8d0051b3"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k56/projection.py",
+      "sha256": "a0881377c83d1a9f6f929e5f065372139796c31b11b06172fd02dff9bb18385b"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k56/protocol.py",
+      "sha256": "68061c5969ff66fe1c724b9c53e2a27326b39828ef0be7973ee83038ddb843f5"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k57/features.py",
+      "sha256": "692e7a2d2d5106a9316135326dec9d662810518118606ce408a9c10e22fbae53"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k58/run.py",
+      "sha256": "5124c653a7be2608700a2f532371397498dac8e24f6912e08253beaf2e9d5960"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k58/profile.py",
+      "sha256": "6924d7dc528215296f143751510a968cbb6aa4041e43b8f814e7d9409ea2d451"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k58/protocol.py",
+      "sha256": "cc3793834b835f39579044c8cc3ece8ef211b0720a23fae7edb4edb5852c8095"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k60/construct.py",
+      "sha256": "a2fa4e5a84acdb320bad5222d77a80d6c4861b1f6f7e69f9e2b751cd9510057b"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k62/construct.py",
+      "sha256": "a64073b4b334a705cf2764043010e85dc15762b50a85aa9349aafeff5741bac5"
+    },
+    {
+      "root": "standard",
+      "path": "code/prepared_input.py",
+      "sha256": "b602587dbf5f291701a59c45ca81dec18f7b6489029c96d12f8f064ab2a90084"
+    },
+    {
+      "root": "standard",
+      "path": "code/global_k55/protocol.py",
+      "sha256": "249b5fe98d788c6773b22f66391f23173c66414851b76ffc4539625f9c86eebe"
+    },
+    {
+      "root": "standard",
+      "path": "code/baseline_maker_v1/completion.py",
+      "sha256": "a70fe6d90b87ca2d14d3207cb0042d9f124164b0cb12f1cdea3949a1cca6dcf7"
+    },
+    {
+      "root": "standard",
+      "path": "code/steerdec/user_intent.py",
+      "sha256": "38fb873e4712326c6e1793fc3cd8e98079fbf01a17eb8b009b1c713154486657"
+    }
+  ],
+  "default_enabled": false,
+  "standard_component": "workflow_standard",
+  "historical_features": {
+    "v1": {
+      "release": "../../pre_maker_v1/release",
+      "sha256": "4137cb73a9f1ef13507292f069641d6774e142a5161cd0a1f7da604763c123a7"
+    },
+    "v11": {
+      "release": "../../pre_maker_v11/release",
+      "sha256": "c8168cd3483521fa57c672406259f9f160b8fbf48db3f2e3e15a2a8632066731"
+    }
+  }
+}
