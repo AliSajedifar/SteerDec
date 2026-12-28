@@ -182,6 +182,7 @@ def validate_plan(plan, base_id, entity_catalog, service_catalog):
     require(plan['base_snapshot_id'] == base_id, 'STALE_BASE', 'Selected snapshot changed')
     require(type(plan['commands']) is list and 1 <= len(plan['commands']) <= 32, 'INVALID_PLAN', 'Expected 1..32 commands')
     commands = deepcopy(plan['commands']); refs = set(); names = {s.get('name') for s in service_catalog}
+    existing = {s.get(key) for s in service_catalog for key in ('id', 'name', 'handle', 'fqn')}
     for c in commands:
         require(type(c) is dict and c.get('op') in FIELDS, 'INVALID_PLAN', 'Unknown command')
         required, optional = FIELDS[c['op']]
@@ -190,6 +191,8 @@ def validate_plan(plan, base_id, entity_catalog, service_catalog):
             ref = c['ref']; name = c.get('name')
             require(type(ref) is str and ref.startswith('new:') and len(ref) > 4 and ref not in refs,
                     'INVALID_PLAN', 'Unique new: service ref required')
+            require(ref not in existing, 'NEEDS_CLARIFICATION',
+                    'Temporary reference also identifies an existing service: ' + ref)
             if name is not None:
                 require(type(name) is str and 0 < len(name.strip()) <= 120 and name not in names,
                         'CONFLICT', 'Service name must be unique and nonempty')
@@ -254,7 +257,9 @@ def apply(plan, partition, active_rules, service_catalog, entity_catalog, *, bas
     services = {s['id'] for s in catalog}
     rules = normalize_rules(rules, entities, services)
     units = groups(entities, rules['together']); by_entity = {e: g for g in units for e in g}
-    fqn = {e['id']: e.get('fqn', e['id']) for e in entity_catalog}
+    require(all(e.get('fqn') is None or type(e['fqn']) is str for e in entity_catalog),
+            'BINDING_ERROR', 'Invalid qualified TYPE name')
+    fqn = {e['id']: e.get('fqn') or e['id'] for e in entity_catalog}
     key = lambda g: tuple(sorted((fqn[e], e) for e in g))
     units.sort(key=key); cap = len(entities) // 2
     require(all(len(g) <= cap for g in units), 'NATIVE_LIMIT', 'Together group exceeds native service capacity')

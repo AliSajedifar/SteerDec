@@ -3,7 +3,6 @@
 No cohort registration, historical snapshot, partition reconstruction, provider,
 candidate assessment or official evaluation occurs here.
 """
-from collections import Counter
 from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
@@ -11,54 +10,23 @@ from global_k54.common import read, raw, sha, digest, exact, require, now
 from va.request_contract import REVISION as REQUEST_REVISION,EXPERIMENTS,validate_spec
 from steerdec.direct_handle_focus import REVISION as OUTPUT_REVISION
 
-VERSION='STEERDEC_GENERIC_SINGLE_INPUT_V1'
+VERSION='STEERDEC_GENERIC_SINGLE_INPUT_V2'
 ORIGIN='CURRENT_SEALED_BASELINE_MAKER_OUTPUT'
-FIELDS={'BASELINE.json':'baseline_sha256','CONSUMER_HANDOFF.json':'handoff_sha256',
- 'SOURCE_FEATURES.json':'source_features_sha256','K_DECISION.json':'K_decision_sha256',
- 'TERM_DECISIONS.json':'term_decisions_sha256'}
+from baseline_maker_v1.completion import authenticate
 
-def authenticate(descriptor,base,run_id):
-    descriptor,base=Path(descriptor).resolve(),Path(base).resolve()
-    d=read(descriptor);seal=read(base/'FINAL_SEAL.json')
-    require(d['schema']=='veriarch-java-b-input-v1' and d['baseline_required'] and d['chosen_k'] is None,'UNASSIGNED_ADMITTED_SOURCE')
-    for n,v in read(descriptor.parent/'manifest.json')['members'].items():
-        p=(descriptor.parent/n).resolve();require(p.is_relative_to(descriptor.parent),'SOURCE_PATH_BOUNDARY')
-        require(p.stat().st_size==v['bytes'] and sha(p.read_bytes())==v['sha256'],'SOURCE_MEMBER:'+n)
-    values={n:read(base/n) for n in FIELDS}
-    require(seal['status']=='SEALED_BEFORE_EVALUATION','SEALED_BASELINE_REQUIRED')
-    for n,field in FIELDS.items(): require(digest(values[n])==seal[field],'SEALED_OUTPUT_DRIFT:'+n)
-    if (base/'BASELINE_EXPORT.json').exists():
-        require(digest(read(base/'BASELINE_EXPORT.json'))==seal['export_sha256'],'EXPORT_SEAL')
-    b,h,f=values['BASELINE.json'],values['CONSUMER_HANDOFF.json'],values['SOURCE_FEATURES.json']
-    require(b['descriptor_sha256']==f['descriptor_sha256']==sha(descriptor.read_bytes()),'DESCRIPTOR_BASELINE_MISMATCH')
-    require(b['source_binding']==f['source_binding']==d['scientific_binding']==h['provenance']['source_binding'],'SOURCE_BINDING')
-    require(b['source_preparation_id']==f['input_id']==d['preparation_id'],'PREPARATION_ID')
-    require(b['type_order']==f['type_ids']==h['configuration']['entity_ids'],'EXACT_TYPE_ORDER')
-    require(b['type_order_sha256']==digest(b['type_order']) and b['source_features_sha256']==digest(f),'TYPE_FEATURE_BINDING')
-    n,k=b['N'],b['chosen_K'];services=h['configuration']['service_ids'];owners=h['assignment']
-    require(n==f['N']==h['N']==len(b['type_order']) and len(set(b['type_order']))==n,'TYPE_COVERAGE')
-    require(k==b['occupied_K']==h['chosen_K']==h['occupied_K']==h['configuration']['num_services']==len(services),'OCCUPIED_K')
-    require(services==[f'S{i:02d}' for i in range(1,k+1)],'MAKER_LABELS')
-    require(len(owners)==n and [r['entity_id'] for r in owners]==b['type_order'],'LABELLED_TYPE_AXIS')
-    require([services.index(r['service_id']) for r in owners]==b['canonical_assignment'],'LOSSLESS_LABELLED_ROUNDTRIP')
-    require(digest(b['canonical_assignment'])==b['canonical_partition_hash']==h['canonical_partition_hash']==seal['canonical_partition_hash'],'PARTITION_BINDING')
-    counts=Counter(r['service_id'] for r in owners)
-    require(set(counts)==set(services) and min(counts.values())>0 and max(counts.values())<=n//2,'NATIVE_MASS_BOUNDS')
-    require([counts[s] for s in services]==b['sizes_in_service_order'],'SERVICE_COUNTS')
-    producer=base.parent;model=read(producer/'MODEL_IDENTITY.json');dispatch=read(producer/'DISPATCH_FREEZE.json');barrier=read(producer/'ALL_OUTPUTS_SEALED.json')
-    require(b['model_identity_sha256']==digest(model)==dispatch['model_identity_sha256'],'ACTUAL_MAKER_MODEL_BINDING')
-    require(dispatch['all_dispatch_namespaces_initially_empty'] and not dispatch['historical_results_opened'],'MAKER_DISPATCH_PROVENANCE')
-    require(barrier['status']=='COMPLETE' and barrier['seals'][run_id]==seal,'PRODUCER_COMPLETION_SEAL')
-    require(any(r['run_id']==run_id for r in dispatch['runs']),'ACTUAL_MAKER_RUN_ID')
-    require(dispatch['created_UTC']<=seal['sealed_UTC']<=barrier['completed_UTC'],'PRODUCER_TIME_CHAIN')
-    return dict(descriptor=descriptor,d=d,base=base,b=b,h=h,f=f,seal=seal,dispatch=dispatch,barrier=barrier)
 
 def validate_registration(reg):
     require(reg['version']==VERSION and reg['origin']==ORIGIN,'SINGLE_INPUT_REGISTRATION')
     a=authenticate(reg['descriptor'],reg['baseline'],reg['baseline_run_id'])
     plan=read(Path(reg['plan']));require(digest(plan)==reg['plan_sha256'] and plan['version']==VERSION,'SINGLE_INPUT_PLAN')
     release=Path(reg['release'])
-    require(sha((release/'metadata/RELEASE_IDENTITIES.json').read_bytes())==plan['release_manifest_sha256'],'REGISTERED_RELEASE')
+    from release_view import composite_releases
+    maker, profile = composite_releases(Path(__file__).resolve().parents[1], release, plan['maker_release'], plan['intake_entrypoint'])
+    require(release == Path(__file__).resolve().parents[1] and profile == plan['native_profile'] and
+            sha((release/'metadata/RELEASE_IDENTITIES.json').read_bytes()) == plan['release_manifest_sha256'] and
+            sha((maker/'metadata/RELEASE_IDENTITIES.json').read_bytes()) == plan['maker_manifest_sha256'] ==
+            a['evidence']['producer_sha256'] and sha(Path(plan['intake_entrypoint']).read_bytes()) == plan['intake_sha256'],
+            'REGISTERED_RELEASE')
     for name,value in plan['bridge_files'].items():
         require(Path(name).name==name and sha((Path(__file__).parent/name).read_bytes())==value,'REGISTERED_BRIDGE:'+name)
     require(plan['mode'] in ('FRESH_RAW_COMPOSITE','SAVED_BINDING_ONLY','SAVED_BASELINE_OPTIMIZER_SMOKE') and plan['source_fallback_v2']==plan['experimental_repair']=='OFF','DECLARED_MODE_AND_FLAGS')
@@ -69,7 +37,7 @@ def validate_registration(reg):
     if plan['mode']=='FRESH_RAW_COMPOSITE':
         require(plan['created_UTC']<=a['dispatch']['created_UTC'],'PROSPECTIVE_SINGLE_INPUT_PLAN')
         completion=read(Path(reg['completion_status']))
-        require(completion['status']=='BASELINE_SEALED_SUCCESS' and completion['completion']['seal_sha256']==digest(a['seal']),'V1_3_ACTUAL_COMPLETION')
+        require(completion['status']=='BASELINE_SEALED_SUCCESS' and completion['completion']['seal_sha256']==digest(a['seal']) and completion['completion']['maker_manifest_sha256']==plan['maker_manifest_sha256'],'V1_3_ACTUAL_COMPLETION')
         require(a['barrier']['run_count']==a['barrier']['final_baselines']==1,'ONE_FRESH_BASELINE')
     require(digest(a['seal'])==reg['seal_sha256'] and sha(a['descriptor'].read_bytes())==reg['descriptor_sha256'],'REGISTRATION_CURRENT_INPUT')
     study=Path(reg['study']);bound=read(study/'native/bind.json');receipt=read(study/'native/bind-receipt.json');request=read(study/'NATIVE_REQUEST.json')
@@ -119,24 +87,14 @@ def validate_authority(m,source):
 
 @contextmanager
 def adapter_scope():
-    """Scoped initial-observation/report adapters only; restored on every exit."""
-    from r2_pair import baseline,native_export
+    """Restore the descriptor schedule installed by the native loader."""
     from steerdec import final_reference
-    old=baseline.observation;publish=native_export.publish;policy=final_reference.SCHEDULE
-    def observation(m,row,artifact,source,role='B4'):
-        if m.get('live_adapter')!=VERSION:return old(m,row,artifact,source,role)
-        reg,a,bound=validate_authority(m,source)
-        if role=='FQN_K':return dict(status='UNAVAILABLE_NOT_REQUESTED',observation=None,Q=None)
-        saved=read(Path(source)/'pair_data/METRICS.jsonl')
-        require(role=='B4' and artifact['snapshot']==bound['snapshot'] and saved['state']==bound['snapshot']['input']['original']['parent'] and saved['Q']['exact']==bound['snapshot']['start']['parent_Q'],'CURRENT_BIND_INITIAL_Q')
-        return dict(status='LEGACY_OBSERVATION_NOT_REQUESTED',observation=None,Q=saved['Q'],role=role,origin=ORIGIN)
-    def report(members,audit,*args,**kwargs):
-        if audit.get('campaign_manifest',{}).get('live_adapter')==VERSION:
-            members=dict(members);members['REPORT.md']=members['REPORT.md'].replace(b'Task66: one fresh Baseline Maker v1 output',b'Generic single-input: one fresh Baseline Maker v1 output')
-        return publish(members,audit,*args,**kwargs)
-    baseline.observation=observation;native_export.publish=report
-    try:yield
-    finally:baseline.observation=old;native_export.publish=publish;final_reference.SCHEDULE=policy
+    previous = final_reference.SCHEDULE
+    try:
+        yield
+    finally:
+        final_reference.SCHEDULE = previous
+
 
 def checked_load(m,row,source):
     validate_authority(m,source)
@@ -160,7 +118,22 @@ def prepare(descriptor,base,run_id,study,release,plan_path,completion_status=Non
       study=str(study),release=str(release),plan=str(Path(plan_path).resolve()),plan_sha256=digest(plan),
       completion_status=None if completion_status is None else str(Path(completion_status).resolve()),
       seal_sha256=digest(a['seal']),descriptor_sha256=sha(a['descriptor'].read_bytes()),bind_sha256=receipt['output_sha256'])
-    validate_registration(reg);exact(study/'REGISTRATION.json',reg)
+    validate_registration(reg)
+    exact(study/'REGISTRATION.json',reg)
+    if plan['native_profile'] == 'workflow_small_n':
+        from steerdec.pilot_contracts import PilotConfig
+        native_config = PilotConfig.from_dict(bound['snapshot']['input']['original']['context']['configuration'])
+        required = read(release/'metadata/R2_TEMPLATE.json')['effective_profile']['focus_components']
+        require(required == 6, 'REGISTERED_FOCUS_SIZE')
+        count = len(native_config.components)
+        if count < required:
+            applicability = dict(status='NATIVE_NOT_APPLICABLE', selectable_components=count, required=required,
+                                 baseline=str(a['base']), seal_sha256=digest(a['seal']),
+                                 maker_manifest_sha256=plan['maker_manifest_sha256'],
+                                 native_manifest_sha256=plan['release_manifest_sha256'],
+                                 optimizer_started=False, native_model_calls=0)
+            exact(study/'BINDING_CHECK.json', applicability)
+            return None, None, a, applicability
     snapshot=bound['snapshot'];inp=snapshot['input'];state=inp['original']['parent'];k=a['b']['chosen_K'];q=snapshot['start']['parent_Q']
     source=study/'input';data=source/'pair_data'
     envelope=dict(origin=ORIGIN,project=subject,k=k,validated_state=state,validated_configuration=cfg,lineage=reg)

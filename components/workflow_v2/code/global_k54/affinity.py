@@ -3,7 +3,7 @@ from collections import Counter
 import math,re,time
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
-from .common import digest
+from .common import digest, require
 EPS=1e-12
 
 def canonical(labels):
@@ -15,10 +15,11 @@ def canonical(labels):
 
 
 def validate(labels,n,max_K=30):
-    assert len(labels)==n and all(type(x) is int for x in labels),'FULL_EXACTLY_ONCE_ASSIGNMENT'
-    counts=Counter(labels); assert 3<=len(counts)<=min(max_K,n),'OCCUPIED_K_DOMAIN'
-    assert set(counts)==set(range(len(counts))),'CANONICAL_NONEMPTY_LABELS'
-    assert max(counts.values())<=n//2,'GLOBAL_MASS_CAP'
+    require(len(labels) == n and all(type(x) is int for x in labels), 'FULL_EXACTLY_ONCE_ASSIGNMENT')
+    counts = Counter(labels)
+    require(3 <= len(counts) <= min(max_K, n), 'OCCUPIED_K_DOMAIN')
+    require(set(counts) == set(range(len(counts))), 'CANONICAL_NONEMPTY_LABELS')
+    require(max(counts.values()) <= n // 2, 'GLOBAL_MASS_CAP')
     return list(counts.values())
 
 
