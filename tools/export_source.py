@@ -70,7 +70,7 @@ def main():
     data = {name: selected_bytes(name) for name in sorted(names)}
     data["config/routes.json"] = public_registry(data["config/routes.json"], data.keys())
     manifest = {"schema": "steerdec-public-source-v1", "license_status": "Apache-2.0 for SteerDec project-owned material. Separate terms apply to third-party material and external assets.",
-                "qualification": "Source distribution. The CPU quickstart exercises the constructor; scientific workflows require the documented external assets and runtime.",
+                "qualification": "Workflow v2 is unexecuted. Scientific workflows require the documented external assets and runtime.",
                 "members": [{"path": name, "bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
                             for name, content in data.items()]}
     data["PUBLIC_MANIFEST.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
