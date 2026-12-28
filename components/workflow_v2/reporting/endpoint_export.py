@@ -4,9 +4,11 @@ from fractions import Fraction
 from itertools import combinations
 import os
 from pathlib import Path
+import re
 
 from bundle_runtime import PINS, atomic_create, need, raw, read, ref, sha
 from global_k54.common import digest as file_digest
+from partition_roots import original_partition
 from prepared_input import check_pair
 from steerdec.user_intent import digest, empty_rules
 from workflow_operations import operation_lock, sync_directory
@@ -14,6 +16,9 @@ import optimizer_partition as partition
 import user_intent_adapter as adapter
 import user_intent_state as state
 import workflow_staging as staging
+
+
+CONSUMER_FILES = {'configuration.json', 'assignment.json', 'bind.json', 'bind-receipt.json'}
 
 
 def location(value):
@@ -56,9 +61,16 @@ def layout(composite, out, receipt, admission, *, locked=False):
         need((root/'STAGING.json').is_file(), 'EXPORT_CONFLICT: unowned directory')
         members = {'STAGING.json', 'PARTITION.json', 'DERIVED_BINDING.json', 'EXTERNAL_ROOT.json', 'EXPORT.json'}
         for path in root.iterdir():
-            need((path.is_file() and path.name.removesuffix('.part') in members) or
-                 (path.is_dir() and (path.name == 'original-consumer' or path.name.startswith('interrupted-consumer-'))),
-                 'EXPORT_CONFLICT: unexpected admission member')
+            if path.is_file():
+                name = path.name.removesuffix('.part')
+                need(name in members and (name == path.name or
+                     (root == stage and name != 'STAGING.json' and not (root/name).exists())),
+                     'EXPORT_CONFLICT: unexpected admission member')
+            else:
+                need(path.is_dir() and path.resolve() == path and (path.name == 'original-consumer' or
+                     re.fullmatch(r'interrupted-consumer-[0-9a-f]{32}', path.name)) and
+                     all(p.is_file() and p.name.removesuffix('.part') in CONSUMER_FILES for p in path.iterdir()),
+                     'EXPORT_CONFLICT: unexpected consumer evidence')
         for member in root.rglob('*'):
             need(not member.is_symlink() and member.resolve() == member and (member.is_dir() or
                  (member.is_file() and member.stat().st_nlink == 1)), 'EXPORT_CONFLICT: linked or special member')
@@ -101,6 +113,14 @@ def validate_root(root, admission, binding, payload, normalized, verified):
          parent['original_receipt'] == root/'original-consumer/bind-receipt.json' and
          parent['derived_binding'] == root/'DERIVED_BINDING.json', 'EXPORT_CONFLICT: admission changed')
     partition.payload_agrees(normalized, parent)
+    # The standard reader validates the bound snapshot and receipt. Also verify
+    # the exact inputs saved by va.receiver before completing a partial handoff.
+    consumer = root/'original-consumer'
+    configuration, assignment = original_partition(parent['auth'])
+    need({p.name for p in consumer.iterdir()} == CONSUMER_FILES and
+         (consumer/'configuration.json').read_bytes() == raw(configuration) and
+         (consumer/'assignment.json').read_bytes() == raw(assignment),
+         'EXPORT_CONFLICT: original consumer inputs changed')
     need(Fraction(parent['Q_exact']) == Fraction(verified['Q_exact']) and parent['rules'] == empty_rules(),
          'EXPORTED_NATIVE_Q_OR_RULE_MISMATCH')
     return parent
@@ -196,7 +216,9 @@ def publish(composite, producer, out, receipt, admission, inspect, observations)
         root = prepare(admission, stage, auth, payload, normalized, operation, binding, verified)
         value, ready = commit_files(root, admission, out, receipt, payload, attribution, verified)
         parent = validate_root(admission, admission, binding, payload, normalized, verified)
-        need(ref(parent['path'], receipt) == value['standard_root'] and
+        need((admission/'EXPORT.json').read_bytes() == raw(ready) and
+             sha(admission/'STAGING.json') == ready['operation'] and
+             ref(parent['path'], receipt) == value['standard_root'] and
              ref(out, receipt) == value['partition'] and sha(receipt) == ready['receipt'] and
              evidence(verified, receipt) == value['original_evidence'], 'EXPORT_REFERENCE_MISMATCH')
         return dict(status='EXPORTED_ADMITTED_RELOADED', partition=str(out), receipt=str(receipt),
