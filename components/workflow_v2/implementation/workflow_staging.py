@@ -61,3 +61,39 @@ def promote(stage, out):
     sync_directory(stage)
     os.replace(stage, out)
     sync_directory(Path(out).parent)
+
+
+def episode_reservation(out):
+    return out.with_name(out.name + '.episode-reservation.json')
+
+
+def unissued(out):
+    """The operation lock covers this check and the later reservation."""
+    require(not episode_reservation(out).exists() and
+            not any((out/name).exists() for name in (
+                'EPISODE.json', 'RESULTS.json', 'TIMING.json', 'OPTIMIZER_RESULT_STATE.json',
+                'RESULTS.presentation-v2.json', 'REPORT_FINALIZATION.v2.json')),
+            'UNKNOWN_NOT_REISSUED', 'Reserved or incomplete native episode. Keep the seal for report finalize.')
+
+
+def prepare_binding(study, registration):
+    """Set aside only an original, data-only bind interrupted before reservation."""
+    unissued(study.parent)
+    if not study.exists():
+        return
+    marker = study/'input/pair_data/USER_INTENT_REGISTRATION.json'
+    require(not study.is_symlink() and marker.is_file() and read(marker) == registration and
+            all(p.name in ('input', 'BINDING_CHECK.json') for p in study.iterdir()),
+            'UNKNOWN_NOT_REISSUED', 'Native work cannot be identified as the unissued binding')
+    study.rename(study.with_name('interrupted-binding-' + uuid4().hex))
+    sync_directory(study.parent)
+
+
+def reserve_episode(out, episode):
+    unissued(out)
+    # This survives loss of the native output directory alongside an intact
+    # translation. The native journal still owns each individual dispatch.
+    exact(episode_reservation(out), episode)
+    sync_directory(out.parent)
+    exact(out/'EPISODE.json', episode)
+    sync_directory(out)

@@ -2,6 +2,7 @@
 from copy import deepcopy
 from pathlib import Path
 import json
+import hashlib
 import math
 import time
 
@@ -90,7 +91,7 @@ def _finalize_locked(from_state, live=None):
     from workflow_usage import invocation
     path = Path(from_state).resolve()
     with s.validation_scope():
-        final = a.load_parent(path)
+        final = a.load_parent(path) if path.exists() else s.recover_result(path)
         need(final['kind'] == s.RESULT_ORIGIN, 'VERIFIED_RESULT_STATE_REQUIRED')
         try:
             return _publish(final)
@@ -119,12 +120,24 @@ def _publish(final):
         # Normalize numeric support-map keys to the on-disk JSON contract.
         safe = json.loads(raw(a.report(out, selected, edited, result, endpoint, final, write=False)))
         report_path = out/'RESULTS.json'
+        derived_path = out/'RESULTS.presentation-v2.json'
+        receipt_path = out/'REPORT_FINALIZATION.v2.json'
+        previous = read(receipt_path) if receipt_path.exists() else None
+        if receipt_path.exists():
+            need(isinstance(previous, dict) and type(previous.get('finalization_seconds')) in (int, float)
+                 and math.isfinite(previous['finalization_seconds']) and previous['finalization_seconds'] >= 0,
+                 'INVALID_FINALIZATION_RECEIPT')
         existing = read(report_path) if report_path.exists() else None
+        observations = existing
         if report_path.exists():
             need(isinstance(existing, dict) and isinstance(existing.get('states'), dict) and
                  existing['states'].keys() == safe['states'].keys(), 'UNSUPPORTED_RESULTS_STATE_FORMAT')
+        elif derived_path.is_file():
+            # A prior presentation can preserve actual observations. Recreate
+            # the original only if its exact referenced bytes can be recovered.
+            observations = read(derived_path)['report']
         for label, state in safe['states'].items():
-            observed = existing['states'][label]['official']['evaluation_seconds'] if existing is not None else None
+            observed = observations['states'][label]['official']['evaluation_seconds'] if observations else None
             need(observed is None or (type(observed) in (float, int) and math.isfinite(observed) and observed >= 0),
                  'CORRUPT_REPORT:evaluation_seconds')
             state['official']['evaluation_seconds'] = observed
@@ -133,12 +146,14 @@ def _publish(final):
             report_status = 'PRESERVED_EXISTING'
         else:
             original_format = safe['schema']
-            atomic_create(report_path, safe)
             report_status = 'CREATED_MISSING'
-        derived_path = out/'RESULTS.presentation-v2.json'
-        atomic_create(derived_path, dict(schema=presentation.VERSION, original_report=ref(report_path, derived_path),
-                                        result_state=ref(path, derived_path), report=safe))
-        receipt_path = out/'REPORT_FINALIZATION.v2.json'
+        original_ref = ref(report_path, receipt_path) if existing is not None else dict(
+            path=report_path.name, sha256=hashlib.sha256(raw(safe)).hexdigest())
+        derived = dict(schema=presentation.VERSION, original_report=original_ref,
+                       result_state=ref(path, derived_path), report=safe)
+        if derived_path.exists():
+            need(derived_path.read_bytes() == raw(derived), 'CONFLICTING_REPORT:' + str(derived_path))
+        derived_ref = dict(path=derived_path.name, sha256=hashlib.sha256(raw(derived)).hexdigest())
         timing = public_timing(edited, safe['usage']['optimizer'])
         evidence = {}
         # Only the operation that produced the start can claim its failure.
@@ -155,7 +170,6 @@ def _publish(final):
         link = safe['usage']['translation'].get('ownership')
         if link:
             references['translation_acceptance'] = ref(a.checked_reference(link['acceptance'], edited['path']), receipt_path)
-        previous = read(receipt_path) if receipt_path.exists() else None
         first_report = previous['original_status']['report_at_first_finalization'] if previous else report_status
         need(first_report in ('CREATED_MISSING', 'PRESERVED_EXISTING'), 'INVALID_ORIGINAL_REPORT_STATUS')
         original_status = dict(optimizer=result['status'], closure=record['closure'], original_format=original_format,
@@ -163,8 +177,8 @@ def _publish(final):
                                report_at_first_finalization=first_report,
                                producer_failures=evidence, delivery='UNVERIFIED')
         stable = dict(schema='steerdec-offline-report-finalization-v2', original_status=original_status,
-            result_state=ref(path, receipt_path), original_report=ref(report_path, receipt_path),
-            derived_report=ref(derived_path, receipt_path), scientific_endpoint_complete=True,
+            result_state=ref(path, receipt_path), original_report=original_ref,
+            derived_report=derived_ref, scientific_endpoint_complete=True,
             scientifically_closed=record['closure']['scientifically_closed'], report_complete=True,
             delivery_complete=False, delivery_scope='Requires separate destination readback receipt',
             original_timing=timing, original_usage_references=references,
@@ -173,9 +187,15 @@ def _publish(final):
             preserved_failure_evidence=evidence,
             new_calls=dict(provider_setups=0, model_calls=0, translations=0, native_episodes=0, candidate_scans=0))
         if previous is not None:
-            need({k: v for k, v in previous.items() if k != 'finalization_seconds'} == stable,
+            need(raw({k: v for k, v in previous.items() if k != 'finalization_seconds'}) == raw(stable),
                  'FINALIZATION_EVIDENCE_CHANGED')
-        else:
+        # Validate all surviving evidence before filling any gaps.
+        if existing is None:
+            atomic_create(report_path, safe)
+        atomic_create(derived_path, derived)
+        need(ref(report_path, receipt_path) == original_ref and ref(derived_path, receipt_path) == derived_ref,
+             'FINALIZATION_REPORT_CHANGED')
+        if previous is None:
             atomic_create(receipt_path, dict(stable, finalization_seconds=time.perf_counter() - started))
         return dict(status='ENDPOINT_AND_REPORT_COMPLETE', report_action=report_status,
                     scientific_endpoint_complete=True, scientifically_closed=record['closure']['scientifically_closed'],

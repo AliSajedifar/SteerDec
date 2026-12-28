@@ -350,7 +350,7 @@ def load_parent(path,*,allow_own_active=False):
         return dict(answer,artifact_sha256=ctx.read(target)[0])
 
 
-def publish_result(edited_path,result_path,seal_path,destination):
+def publish_result(edited_path,result_path,seal_path,destination, *, progress=None):
     with validation_scope() as ctx:
         edited=load_parent(edited_path,allow_own_active=True);destination=Path(destination).resolve()
         info=endpoint_info(edited,result_path,seal_path,ctx);endpoint=info['endpoint'];owners={r['entity_id']:r['service_id'] for r in endpoint['state']['assignments']}
@@ -363,10 +363,33 @@ def publish_result(edited_path,result_path,seal_path,destination):
             state=dict(assignment=owners,catalog=edited['catalog'],rules=edited['rules'],TYPEs=sorted(owners),occupied_K=len(set(owners.values())),Q_exact=endpoint['Q']['exact'],native_state_id=endpoint['state']['state_id']))
         value[root_field(edited)]=a.reference(root_path(edited),destination)
         if edited.get('producer') != 'legacy':
-            value['episode'] = a.reference(edited['path'].parent/'EPISODE.json', destination)
+            from workflow_usage import episode_work
+            episode = edited['path'].parent/'EPISODE.json'
+            episode_work(edited, read(episode), None)
+            value['episode'] = a.reference(episode, destination)
         value['revision_id']=revision_hash(value);value['record_hash']=digest(value)
+        if progress is not None:
+            progress.update(scientific_endpoint_complete=True, scientifically_closed=info['closure']['scientifically_closed'],
+                            closure=info['closure'], endpoint_revision=value['revision_id'])
         exact(destination,value)
         return load_parent(destination)
+
+
+def recover_result(path):
+    "Recreate only the deterministic state pointer, under the finalizer's lock."
+    out = path.parent
+    starts = [out/name for name in ('PARTITION_START.json', 'EDITED_START.json') if (out/name).is_file()]
+    native = out/'optimizer'
+    require(path.name == 'OPTIMIZER_RESULT_STATE.json' and not path.exists() and len(starts) == 1
+            and (out/'EPISODE.json').is_file() and (native/'R2_RESULT.json').is_file()
+            and (native/'ENDPOINT_SEAL.json').is_file(), 'OPTIMIZER_INCOMPLETE',
+            'Original start, episode, result and endpoint seal required for offline publication')
+    edited = load_parent(starts[0], allow_own_active=True)
+    require(not edited.get('historical_reader') and edited['kind'] in (a.ORIGIN, a.PARTITION_START)
+            and edited['path'].parent == out, 'BINDING_ERROR', 'Original current native start required')
+    # publish_result authenticates the campaign, closure, original inputs,
+    # archive and episode reservation before the first write.
+    return publish_result(starts[0], native/'R2_RESULT.json', native/'ENDPOINT_SEAL.json', path)
 
 
 if __name__=='__main__':

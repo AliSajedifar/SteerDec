@@ -222,7 +222,8 @@ def prepare_native(parent, study):
     from va.budgeted_history import VIEW
     from steerdec.direct_handle_focus import REVISION as OUTPUT_REVISION
     from r2_pair.common import exact as native_exact
-    study = Path(study).resolve(); require(not study.exists(), 'OUTPUT_EXISTS', 'Fresh optimizer namespace required')
+    import workflow_staging as staging
+    study = Path(study).absolute()
     require(parent['kind'] in (ORIGIN, PARTITION_START), 'BINDING_ERROR', 'Explicit native start required')
     limit = native_limit(parent)
     require(limit is None, 'NATIVE_NOT_APPLICABLE', limit)
@@ -233,6 +234,7 @@ def prepare_native(parent, study):
     reg = dict(version=ADAPTER, origin=origin, source=check_pair(parent['auth']),
                calibration=load(RELEASE/'code').binding, edited_start=reference(parent['path'], data/'USER_INTENT_REGISTRATION.json'),
                release_manifest_sha256=sha((RELEASE/'metadata/RELEASE_IDENTITIES.json').read_bytes()), snapshot_sha256=fingerprint(snapshot))
+    staging.prepare_binding(study, reg)
     native_exact(data/'USER_INTENT_REGISTRATION.json', reg)
     envelope = dict(origin=origin, project=subject, k=k, validated_state=state, validated_configuration=cfg,
                     lineage=parent['lineage'], edited_snapshot_id=parent['base_snapshot_id'])
@@ -578,7 +580,8 @@ def execute_native(selected,edited,out,m,source,resources,close,progress,mode):
             gate=NativeGate(focus_language().NativeGate(native.converter,native.vocabulary,out/'optimizer/native-focus'))
             return ObservedClient(client,out/'optimizer/MODEL_CALLS.jsonl'),accounting,gate,close
         from uuid import uuid4
-        exact(out/'EPISODE.json', dict(started_UTC=now(), invocation_id=progress.setdefault('invocation_id', uuid4().hex),
+        from workflow_staging import reserve_episode
+        reserve_episode(out, dict(started_UTC=now(), namespace=str(out), invocation_id=progress.setdefault('invocation_id', uuid4().hex),
               edited_snapshot_id=edited['base_snapshot_id'],
               request_id=edited['record']['request_id'], revision_id=edited['revision_id'], mode=mode,
               edited_sha256=edited['artifact_sha256'], manifest_sha256=file_digest(m), limits=m['budgets']))
@@ -589,13 +592,32 @@ def execute_native(selected,edited,out,m,source,resources,close,progress,mode):
         exact(out/'optimizer/ENDPOINT_SEAL.json',dict(endpoint=endpoint,verification=verification,result_sha256=file_digest(result),official_evaluation=False))
         require(result['status']=='COMPLETE' and endpoint is not None and result['arms'][0]['scientifically_closed'],
                 'OPTIMIZER_INCOMPLETE','Keep published edit and native diagnostics; no retry')
-        completed=publish_result(edited['path'],out/'optimizer/R2_RESULT.json',out/'optimizer/ENDPOINT_SEAL.json',out/'OPTIMIZER_RESULT_STATE.json')
-        progress.update(endpoint_progress(completed))
+        state_path = out/'OPTIMIZER_RESULT_STATE.json'
+        progress.update(result_state=str(state_path), state_published=False,
+                        endpoint_seal=str(out/'optimizer/ENDPOINT_SEAL.json'), report_complete=False,
+                        delivery_complete=False, optimizer_reservations=result['arms'][0]['starts'],
+                        translation_calls=int(edited['kind'] == ORIGIN and mode == 'FRESH'),
+                        new_model_calls=None, recovery=['report', 'finalize', '--from-state', str(state_path)])
         from workflow_usage import invocation, native_observations
-        archive = checked_reference(completed['record']['native_archive'], completed['path'])
-        observations = native_observations(result, archive, out/'optimizer/r2', completed['record'])
-        work = invocation(mode, observations[0], translations=int(edited['kind'] == ORIGIN and mode == 'FRESH'))
-        progress.update(invocation=work, new_model_calls=work['physical_starts'])
+        def account():
+            review = result['review']
+            archive = out/'optimizer/r2'/Path(review['path']).name
+            record = dict(native_archive=review, evidence_root_identity=review.get('evidence_root_identity'))
+            observations = native_observations(result, archive, out/'optimizer/r2', record)
+            work = invocation(mode, observations[0], translations=progress['translation_calls'])
+            progress.update(invocation=work, new_model_calls=work['physical_starts'])
+            return observations
+        try:
+            completed = publish_result(edited['path'], out/'optimizer/R2_RESULT.json',
+                                       out/'optimizer/ENDPOINT_SEAL.json', state_path, progress=progress)
+        except Exception:
+            try:
+                account()
+            except Exception as exc:
+                progress['usage_error'] = str(exc)
+            raise
+        progress.update(endpoint_progress(completed))
+        observations = account()
         answer = report(out, selected, edited, result, endpoint, completed, observations=observations)
         progress['report_complete'] = True
         return answer
@@ -606,7 +628,7 @@ def execute_native(selected,edited,out,m,source,resources,close,progress,mode):
 def endpoint_progress(completed):
     path = str(completed['path'])
     return dict(scientific_endpoint_complete=True, scientifically_closed=True,
-                result_state=path, endpoint_revision=completed['revision_id'], closure=completed['record']['closure'],
+                result_state=path, state_published=True, endpoint_revision=completed['revision_id'], closure=completed['record']['closure'],
                 report_complete=False, delivery_complete=False, retry=False,
                 recovery=['report', 'finalize', '--from-state', path])
 
@@ -675,8 +697,9 @@ def _run_one_cycle(from_state, text, out, cache, *, plan_check=None):
                     revision_id=completed['revision_id'], base_snapshot_id=completed['base_snapshot_id']),
                     new_model_calls=0, invocation=invocation('REUSED_COMPLETE'),
                     translation_calls=0, optimizer_started=False)
-    require(not out.exists() or ((out/'EDITED_START.json').is_file() and
-            not (out/'EPISODE.json').exists() and not (out/'optimizer').exists()),
+    from workflow_staging import unissued
+    unissued(out)
+    require(not out.exists() or (out/'EDITED_START.json').is_file(),
             'UNKNOWN_NOT_REISSUED', 'An existing episode or uncertain native work is never reissued')
     outer = reservation_path(submitted)
     require(not outer.exists() or (directory/'ACCEPTED.json').is_file(), 'UNKNOWN_NOT_REISSUED',

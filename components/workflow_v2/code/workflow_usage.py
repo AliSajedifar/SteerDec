@@ -249,7 +249,11 @@ def episode_work(edited, episode, native):
     from global_k54.common import read, digest
     from user_intent_adapter import checked_reference, ORIGIN, PARTITION_START
     from intent_receipt import reservation_path
-    manifest = read(edited['path'].parent/'optimizer/r2/PAIR.json')
+    from workflow_staging import episode_reservation
+    out = edited['path'].parent
+    need(episode['namespace'] == str(out) and digest(read(episode_reservation(out))) == digest(episode),
+         'NATIVE_EPISODE_RESERVATION')
+    manifest = read(out/'optimizer/r2/PAIR.json')
     need(episode['manifest_sha256'] == digest(manifest) and episode['limits'] == manifest['budgets']
          and episode['edited_sha256'] == sha(edited['path']) and
          episode['edited_snapshot_id'] == edited['base_snapshot_id'] and

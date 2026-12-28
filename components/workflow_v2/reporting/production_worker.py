@@ -14,7 +14,7 @@ def same(saved, expected, label):
     need(raw(saved) == raw(normalized), 'CONFLICTING_ORDINARY_' + label)
 
 
-def reconcile(out, key, status, auth, reg, bound, result, seal, archive, members, audit, cold, initial, final):
+def reconcile(out, key, auth, reg, bound, result, seal, archive, members, audit, cold, initial, final):
     from global_k54.common import digest
     from ordinary_results import facts, binding
     import presentation
@@ -30,6 +30,7 @@ def reconcile(out, key, status, auth, reg, bound, result, seal, archive, members
         row['evaluation_seconds'] = None
     usage = dict(status='UNAVAILABLE', reason='HISTORICAL_MAKER_ACCEPTANCE_NOT_RETAINED' if historical
                  else 'CURRENT_USAGE_EVIDENCE_INCOMPLETE')
+    status = dict(status='UNREAD' if files['composite_status'].is_file() else 'MISSING')
     try:
         if not historical:
             usage = single_report.usage(out, auth, result, archive)
@@ -39,6 +40,10 @@ def reconcile(out, key, status, auth, reg, bound, result, seal, archive, members
             prior_usage = single_report.usage(out) if historical else usage
             same(read(files['usage']), prior_usage, 'USAGE')
         if files['composite_status'].is_file():
+            status = dict(status='UNREADABLE')
+            saved_status = read(files['composite_status'])
+            need(isinstance(saved_status, dict), 'UNSUPPORTED_COMPOSITE_STATUS')
+            status = saved_status
             failed = status.get('status') == 'FAILED' and status.get('stage') == 'official_report'
             need(status['mode'] == 'FRESH_RAW_COMPOSITE' and (failed or status['status'] == 'COMPLETE'),
                  'CONFLICTING_COMPOSITE_STATUS')
@@ -87,11 +92,11 @@ def reconcile(out, key, status, auth, reg, bound, result, seal, archive, members
             need(saved.keys() == expected.keys(), 'UNSUPPORTED_ORDINARY_REPORT_FORMAT')
             for field, value in expected.items():
                 same(saved[field], value, 'REPORT:' + field)
-        return originals, usage, files, None
+        return originals, usage, files, status, None
     except (ValueError, KeyError, TypeError, IndexError, OSError, ArithmeticError) as exc:
         # Closure and exact assignments were independently verified before this
         # comparison. A contradiction blocks derived success, never a new call.
-        return originals, usage, files, type(exc).__name__ + ': ' + str(exc)
+        return originals, usage, files, status, type(exc).__name__ + ': ' + str(exc)
 
 
 def inspect(key, composite):
@@ -117,7 +122,6 @@ def _inspect(key, composite, release):
     out = Path(composite).resolve(); native = out / 'optimizer'
     plan = read(out/'RUN_PLAN.json')
     need(plan['mode'] == 'FRESH_RAW_COMPOSITE', 'SUPPORTED_ORDINARY_COMPOSITE_REQUIRED')
-    status = read(out/'COMPOSITE_STATUS.json') if (out/'COMPOSITE_STATUS.json').is_file() else dict(status='MISSING')
     need(plan['release_manifest_sha256'] == PINS['dependencies'][key]['sha256'], 'UNTRUSTED_PRODUCING_RELEASE')
     need(plan['bridge_files'] == PINS['production_wrappers'][key]['files'], 'UNTRUSTED_PRODUCING_WRAPPER')
     result = read(native / 'R2_RESULT.json'); seal = read(native / 'ENDPOINT_SEAL.json')
@@ -183,8 +187,8 @@ def _inspect(key, composite, release):
                   maximum=len(axis)//profile['maximum_mass_denominator'])
     initial = measure(auth['f'], auth['b']['canonical_assignment'], **limits)
     final = measure(auth['f'], labels, **limits)
-    originals, original_usage, paths, conflict = reconcile(
-        out, key, status, auth, reg, bound, result, seal, archive, members, audit, cold, initial, final)
+    originals, original_usage, paths, status, conflict = reconcile(
+        out, key, auth, reg, bound, result, seal, archive, members, audit, cold, initial, final)
     evidence = dict(composite_plan=out/'RUN_PLAN.json',
         producing_manifest=release/'metadata/RELEASE_IDENTITIES.json', descriptor=auth['descriptor'],
         baseline_seal=auth['base']/'FINAL_SEAL.json', native_result=native/'R2_RESULT.json', endpoint_seal=native/'ENDPOINT_SEAL.json',

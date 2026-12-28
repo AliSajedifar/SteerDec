@@ -161,6 +161,10 @@ def check_edit(path, edit, parent):
             link['selected_revision'] == parent['revision_id'] and link['request_id'] == edit['request_id'],
             'BINDING_ERROR', 'Translation edit ownership')
     submitted = read(receipt.parent/'SUBMISSION.json')
+    destination = Path(submitted['submission_namespace'])
+    require(receipt.parent == destination.with_name(destination.name + '.translation') and
+            Path(path).parent in (destination, destination.with_name(destination.name + '.staging')),
+            'BINDING_ERROR', 'Translation cannot be assigned to a different edit location')
     plan, raw = accepted(receipt.parent, parent, submitted)
     require(submitted['request_id'] == edit['request_id'] and plan == edit['plan'] and
             submitted['producer_sha256'] == edit['producer_sha256'],

@@ -323,11 +323,15 @@ def _run_state_locked(from_state, out, cache, ctx):
         start=a.load_parent(out/'PARTITION_START.json',allow_own_active=True)
         require(start['record']['request_id']==request_id and a.checked_reference(start['record']['selected_parent'],start['path'])==Path(from_state).resolve(),
                 'DUPLICATE_MISMATCH','Output belongs to another partition request')
-        require((out/'OPTIMIZER_RESULT_STATE.json').exists(),'UNKNOWN_NOT_REISSUED','Existing incomplete episode is never reissued')
-        final=a.load_parent(out/'OPTIMIZER_RESULT_STATE.json')
-        require(a.checked_reference(final['record']['edited_parent'],final['path'])==start['path'],'BINDING_ERROR','Completed request start')
-        return dict(status='REUSED_COMPLETE',next_state=str(final['path']),revision_id=final['revision_id'],new_model_calls=0,
-                    invocation=invocation('REUSED_COMPLETE'),translation_calls=0)
+        if (out/'OPTIMIZER_RESULT_STATE.json').is_file():
+            final=a.load_parent(out/'OPTIMIZER_RESULT_STATE.json')
+            require(a.checked_reference(final['record']['edited_parent'],final['path'])==start['path'],'BINDING_ERROR','Completed request start')
+            return dict(status='REUSED_COMPLETE',next_state=str(final['path']),revision_id=final['revision_id'],new_model_calls=0,
+                        invocation=invocation('REUSED_COMPLETE'),translation_calls=0)
+    else:
+        start = None
+    from workflow_staging import unissued
+    unissued(out)
     limit = a.native_limit(selected)
     if limit is not None:
         return limit
@@ -337,7 +341,8 @@ def _run_state_locked(from_state, out, cache, ctx):
         if resources is not None:previous=resources;resources=None;previous[3]()
     require(sha(Path(from_state).read_bytes())==selected['artifact_sha256'],'STALE_BASE','Selected manifest changed')
     # Admission, current cold restore and authority all precede provider setup.
-    start=publish_start(selected,out,request_id)
+    if start is None:
+        start = publish_start(selected, out, request_id)
     progress = {}
     try:
         m,source_dir,_,_=a.prepare_native(start,out/'optimizer')
