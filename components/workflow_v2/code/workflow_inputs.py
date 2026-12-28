@@ -34,19 +34,17 @@ def matrix(path, n, info):
     return array
 
 
-def retained(work, source, decision, *, baseline=None, seal=None, provenance=None):
-    objects = source_objects(work, source, provenance)
+def prepared_pair(work, source, objects, terms):
+    from global_k58.profile import DISPLAY
+    import numpy as np
     calibration = objects['SOURCE_CALIBRATION']
     prepared = read(work/'PREPARED_A.json')
     features = prepared['features']
     n = source['N']
-    terms = read(work/'TERM_DECISIONS.json')
     profile = read(work/'K_PROFILE.json')
     receipt = read(work/'K_PROFILE_RECEIPT.json')
-    construction = read(work/'CONSTRUCTION_RECEIPT.json')
     a = matrix(work/'PREPARED_A.npy', n, features['A'])
-    matrix(work/'L0.npy', n, calibration['L_source'])
-    ah, lh = features['A']['sha256'], calibration['L_source']['sha256']
+    ah = features['A']['sha256']
     require(prepared['K_independent'] is True and
             prepared['source_features_sha256'] == receipt['source_features_sha256'] == digest(source) and
             prepared['term_decisions_sha256'] == receipt['term_decisions_sha256'] == digest(terms) and
@@ -65,6 +63,24 @@ def retained(work, source, decision, *, baseline=None, seal=None, provenance=Non
             receipt['report_only_mapping'] == mapping and [r['type_id'] for r in rows] == source['type_ids'] and
             [r[:3] for r in profile['TYPE_rows']] ==
             [[i, r['type_name'], terms[r['TYPE']]['terms']] for i, r in enumerate(rows)], 'K_PROFILE_BINDING')
+    prefix = profile['header']['spectrum']['raw_eigenvalue_prefix']
+    require(receipt['display_policy'] == DISPLAY and
+            spectrum['raw_prefix_dtype'] == 'float64' and
+            spectrum['raw_prefix_sha256'] == sha(np.asarray(prefix, dtype='float64').tobytes()) and
+            spectrum['A_modified'] is False and spectrum['eigenvectors_computed'] is False,
+            'K_SPECTRUM_RECEIPT_CHANGED')
+    return a, prepared, profile, receipt
+
+
+def retained(work, source, decision, *, baseline=None, seal=None, provenance=None):
+    objects = source_objects(work, source, provenance)
+    calibration = objects['SOURCE_CALIBRATION']
+    terms = read(work/'TERM_DECISIONS.json')
+    a, prepared, profile, receipt = prepared_pair(work, source, objects, terms)
+    features = prepared['features']
+    matrix(work/'L0.npy', source['N'], calibration['L_source'])
+    ah, lh = features['A']['sha256'], calibration['L_source']['sha256']
+    construction = read(work/'CONSTRUCTION_RECEIPT.json')
     if baseline is None:
         require(decision['A_sha256'] == ah and decision['profile_sha256'] == digest(profile) and
                 construction['fixed_q_sha256'] == sha(a.sum(axis=1).tobytes()), 'CONSTRAINED_INPUT_BINDING')

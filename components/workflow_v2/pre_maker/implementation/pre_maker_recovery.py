@@ -109,6 +109,22 @@ def verified_translation(out, cat, *, repair=False):
     return validate(directory, request, response, cat, publish=repair)
 
 
+def check_unissued(directory, request, stage, capacity=None):
+    # The dispatcher writes request and capacity before it reserves a call.
+    # A surviving prefix must agree before the caller acquires a provider.
+    from global_k55.protocol import check_capacity
+    if (directory/'REQUEST.json').is_file():
+        require(digest(read(directory/'REQUEST.json')) == digest(request),
+                'BINDING_ERROR', 'Unissued request changed')
+    if (directory/'CAPACITY.json').is_file():
+        saved = read(directory/'CAPACITY.json')
+        require(capacity is None or saved == capacity, 'BINDING_ERROR', 'Unissued capacity changed')
+        capacity = saved
+    if capacity is not None:
+        require(capacity['stage'] == stage, 'BINDING_ERROR', 'Unexpected call stage')
+        check_capacity(request, capacity)
+
+
 def check_pending(out, auth, cat, ledger):
     """Only an unreserved suffix of the bound operation may still be issued."""
     from global_k55.protocol import accepted_call
@@ -128,6 +144,8 @@ def check_pending(out, auth, cat, ledger):
                 'REQUEST.json', 'CAPACITY.json')) and not (d/'OPERATIONAL_FAILURE.json').exists(),
                 'UNKNOWN_NOT_REISSUED', 'Incomplete reserved call at ' + str(d))
     ledger.reconcile(reserved)
+    prepared = {d for d in directories(out) if d not in reserved and
+                any((d/name).is_file() for name in ('REQUEST.json', 'CAPACITY.json'))}
     delegated = any((out/name).exists() for name in
                     ('legacy', 'DELEGATION.json', 'DELEGATED_COMPLETION.json', 'DELEGATED_MAKER_PARENT.json'))
     constructed = any((out/name).exists() for name in
@@ -140,15 +158,22 @@ def check_pending(out, auth, cat, ledger):
         require(translated or not (started or delegated or reserved), 'UNKNOWN_NOT_REISSUED',
                 'Downstream evidence requires the original translation')
         if not translated:
+            from pre_maker_translate import payload as translation_payload
+            require(prepared <= {out/'translation'}, 'UNKNOWN_NOT_REISSUED', 'Unbound pending call')
+            check_unissued(out/'translation', translation_payload(submission['intent'], cat), 'translation')
             return None, False
         spec = verified_translation(out, cat, repair=not (work/'CONSTRAINED_SEAL.json').exists()
                                     and not delegated)
         reserved.remove(out/'translation')
     else:
-        require(not translated, 'BINDING_ERROR', 'Unexpected translation')
+        require(not translated and out/'translation' not in prepared, 'BINDING_ERROR', 'Unexpected translation')
         spec = sm.compile_spec(submission['structured'], cat)
     if sm.empty(spec):
         require(translated and not started and not reserved, 'BINDING_ERROR', 'Conflicting delegation')
+        if delegated:
+            require((out/'DELEGATION.json').is_file() and (out/'legacy').is_dir(),
+                    'UNKNOWN_NOT_REISSUED', 'Delegation evidence survived without its reservation or child')
+            verify_delegation(out, spec)
         return spec, False
     require(not delegated, 'BINDING_ERROR', 'Unexpected delegated operation')
     policy = sm.choose_policy(auth['type_order'], spec)
@@ -161,7 +186,7 @@ def check_pending(out, auth, cat, ledger):
             ('TERM_DECISIONS.json', 'CONCERN_RESULTS.json', 'PREPARED_A.npy', 'PREPARED_A.json',
              'K_PROFILE.json', 'K_PROFILE_RECEIPT.json', 'K_CAPACITY.json'))
     if not (out/'DISPATCH_PLAN.json').exists():
-        require(not (reserved or after_pages), 'UNKNOWN_NOT_REISSUED', 'Missing bound page plan')
+        require(not (reserved or prepared or after_pages), 'UNKNOWN_NOT_REISSUED', 'Missing bound page plan')
         return spec, False
     require(read(out/'DISPATCH_PLAN.json') == plan_binding(out), 'BINDING_ERROR', 'Page plan changed')
     require(model is not None, 'UNKNOWN_NOT_REISSUED', 'Bound plan without model evidence')
@@ -186,6 +211,8 @@ def check_pending(out, auth, cat, ledger):
                 page['blocks_sha256'] == digest(group) and page['capacity']['stage'] == 'concern',
                 'BINDING_ERROR', 'Planned concern request changed')
         if directory not in reserved:
+            check_unissued(directory, request, 'concern', page['capacity'])
+            prepared.discard(directory)
             pending = True
             continue
         require(not pending, 'UNKNOWN_NOT_REISSUED', 'Gap before a spent page')
@@ -203,11 +230,23 @@ def check_pending(out, auth, cat, ledger):
         if (work/name).exists():
             require(read(work/name) == value, 'BINDING_ERROR', 'Retained concern results changed')
     model_k = policy['chosen_K'] is None
+    require(not prepared or (model_k and prepared == {work/'K'}), 'UNKNOWN_NOT_REISSUED',
+            'Pending call outside the page plan or K policy')
+    require(model_k or not ((work/'K').exists() or (work/'K_CAPACITY.json').exists()),
+            'BINDING_ERROR', 'Model dispatch evidence for fixed K')
     require(not reserved or (model_k and reserved == {work/'K'}), 'UNKNOWN_NOT_REISSUED',
             'Unplanned calls or model K outside the policy')
     require(not later or not model_k or reserved, 'UNKNOWN_NOT_REISSUED', 'Missing model K acceptance')
+    if after_pages:
+        # Inspect or repair retained pairs while still offline. A valid pair
+        # bypasses both affinity construction and the eigensolver on resume.
+        from workflow_inputs import OBJECTS
+        items = [objects[key] for key in OBJECTS]
+        a, profile = prepared_profile(work, items, terms, policy, spec)
+        if model_k and not reserved:
+            capacity = read(work/'K_CAPACITY.json') if (work/'K_CAPACITY.json').is_file() else None
+            check_unissued(work/'K', rt.k_payload(profile), 'K', capacity)
     if reserved:
-        profile = read(work/'K_PROFILE.json')
         request = rt.k_payload(profile)
         cap = read(work/'K_CAPACITY.json')
         require(cap['stage'] == 'K', 'BINDING_ERROR', 'K capacity changed')
@@ -219,7 +258,7 @@ def check_pending(out, auth, cat, ledger):
     if (work/'K_DECISION.json').exists():
         saved = read(work/'K_DECISION.json')
         require(all(saved[k] == v for k,v in decision.items()) and
-                saved['profile_sha256'] == digest(read(work/'K_PROFILE.json')) and
+                saved['A_sha256'] == sha(a.tobytes()) and saved['profile_sha256'] == digest(profile) and
                 saved['specification_sha256'] == digest(spec), 'BINDING_ERROR', 'K decision changed')
     return spec, not pending and (not model_k or bool(reserved))
 
@@ -244,11 +283,17 @@ def retain_array(path, array):
 def prepared_profile(work, items, terms, policy, spec):
     """Repair a split write only from checked inputs, without inventing timing."""
     from global_k57.features import combine
-    from workflow_inputs import matrix
+    from workflow_inputs import OBJECTS, prepared_pair
     import time
     source, _, pool, vocabulary, capsules, calibration = items
     path = work/'PREPARED_A.npy'
     meta = work/'PREPARED_A.json'
+    profile_path, receipt_path = work/'K_PROFILE.json', work/'K_PROFILE_RECEIPT.json'
+    objects = dict(zip(OBJECTS, items))
+    if all(p.is_file() for p in (path, meta, profile_path, receipt_path)):
+        a, _, profile, receipt = prepared_pair(work, source, objects, terms)
+        check_restrictions(profile, receipt, spec, policy)
+        return a, profile
     tick = time.perf_counter()
     a, _, features = combine(source, vocabulary, {h:t['terms'] for h,t in terms.items()}, calibration)
     prepared = dict(features=features, source_features_sha256=digest(source),
@@ -258,8 +303,6 @@ def prepared_profile(work, items, terms, policy, spec):
         prepared['seconds'] = read(meta)['seconds']
     retain_array(path, a)
     exact(meta, prepared)
-    matrix(path, source['N'], read(meta)['features']['A'])
-    profile_path, receipt_path = work/'K_PROFILE.json', work/'K_PROFILE_RECEIPT.json'
     profile, receipt = rt.profile(source, pool, capsules, terms, a, features, policy, spec)
     if receipt_path.exists() or profile_path.exists():
         old = read(receipt_path) if receipt_path.exists() else {}
@@ -269,7 +312,20 @@ def prepared_profile(work, items, terms, policy, spec):
             receipt['spectrum'][key] = old.get('spectrum', {}).get(key)
     exact(profile_path, profile)
     exact(receipt_path, receipt)
+    prepared_pair(work, source, objects, terms)
+    check_restrictions(profile, receipt, spec, policy)
     return a, profile
+
+
+def check_restrictions(profile, receipt, spec, policy):
+    restrictions = profile['header']['user_restrictions']
+    require(profile['header']['domain'] == rt.domain_view(policy) and
+            receipt['effective_allowed_K'] == policy['allowed_K'] and
+            receipt['constrained_TYPE_mapping'] == restrictions['constrained_TYPE_mapping'] and
+            restrictions['specification_sha256'] == digest(spec) and
+            restrictions['k_clauses'] == spec['k_clauses'] and
+            restrictions['required_services'] == spec['services'] and restrictions['rules'] == spec['rules'],
+            'BINDING_ERROR', 'Constrained K profile')
 
 
 def verified_empty_translation(out, cat):
@@ -443,10 +499,8 @@ def verify_sealed(auth,cat,out,cfg):
     retained(work, source, decision)
     profile = read(work/'K_PROFILE.json')
     receipt = read(work/'K_PROFILE_RECEIPT.json')
-    require(profile['header']['domain'] == rt.domain_view(policy) and
-            receipt['effective_allowed_K'] == policy['allowed_K'] and
-            profile['header']['user_restrictions']['specification_sha256'] ==
-            decision['specification_sha256'] == digest(spec), 'BINDING_ERROR', 'Constrained K profile')
+    check_restrictions(profile, receipt, spec, policy)
+    require(decision['specification_sha256'] == digest(spec), 'BINDING_ERROR', 'Constrained K spec')
     from prepared_input import check_features
     check_features(auth, source, read(work/'SOURCE_RECEIPT.json'))
     require(digest(auth['f']) == digest(source) and sm.catalog(auth) == cat,

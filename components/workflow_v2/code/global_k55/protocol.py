@@ -23,9 +23,8 @@ def capacity(request,accounting):
  require(accounting.verified,'AUTHENTICATED_TOKENIZER_REQUIRED')
  return dict(stage="K55",input_token_limit=32768,input_tokens=n,input_bytes=size,output_reserve=reserve,num_ctx=32768,transport_byte_limit=131072,framed_sha256=sha(framed.encode()),fits=n+reserve<=32768 and size<=131072)
 
-def _binding(request, cap, source_hash, model):
-    from b6_q25_rc1.guard import identity
-    identity(model, 'ACCEPTED_CALL_MODEL')
+def check_capacity(request, cap):
+    """Check persisted framing and limits without acquiring the provider."""
     frame = template(request).encode()
     limit = 8192 if cap['stage'] in ('ownership', 'concern') else 32768
     require(cap['stage'] in ('K55', 'K', 'ownership', 'catalog', 'concern', 'translation') and
@@ -38,6 +37,12 @@ def _binding(request, cap, source_hash, model):
             0 <= cap['input_tokens'] <= cap['input_token_limit'] and
             cap['input_tokens'] + cap['output_reserve'] <= cap['num_ctx'],
             'CAPACITY_BLOCKED_NO_DISPATCH')
+
+
+def _binding(request, cap, source_hash, model):
+    from b6_q25_rc1.guard import identity
+    identity(model, 'ACCEPTED_CALL_MODEL')
+    check_capacity(request, cap)
     require(request['model'] == model['target_model'], 'REQUEST_MODEL_BINDING')
     return dict(request_sha256=digest(request), source_features_sha256=source_hash,
                 capacity_sha256=digest(cap), model_identity=model)
