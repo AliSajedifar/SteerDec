@@ -64,7 +64,7 @@ def check_pair(bundle, expected=_OMITTED):
 def check_maker_request(bundle, request):
     """Use one expectation at first admission and at completion, preserving extra provenance."""
     require(isinstance(request, dict) and
-            (request.get('form') == 'prepared') == ('prepared_input' in request),
+            (request.get('form') in ('prepared', 'translated_empty')) == ('prepared_input' in request),
             'INVALID_MAKER_INPUT_FORM')
     if 'prepared_input' not in request:
         return

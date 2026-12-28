@@ -37,6 +37,8 @@ def provider(local, output, *, calibration=None):
     except BaseException as exc:
         try:
             resources.close()
+            exc.steerdec_cleanup = dict(cleanup='COMPLETE')
         except BaseException as cleanup:
+            exc.steerdec_cleanup = dict(cleanup='FAILED', cause=str(cleanup))
             exc.add_note('Provider cleanup failed: ' + str(cleanup))
         raise

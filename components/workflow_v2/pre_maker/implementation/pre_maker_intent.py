@@ -140,7 +140,7 @@ def finish_admission(auth,cat,out,cfg,*,offline):
     marker = out/'PRODUCTION_RECEIPT.json'
     terminal = publication.terminal(out)
     exact(out/'TERMINAL_STATUS.json', terminal)
-    failures = publication.history(out, 'failures')
+    failures = publication.failure_history(out)
     status = ('COMPLETED_OFFLINE' if offline else
               'COMPLETED_AFTER_RETRY' if failures or terminal['cleanup'] != ['COMPLETE'] else 'SUCCESS')
     paths=dict(descriptor=auth['descriptor'],catalog=out/'CATALOG.json',submission=out/'SUBMISSION.json',specification=out/'SPECIFICATION.json',
@@ -255,8 +255,7 @@ def constrained(a, intent, specification, accept_translation, bundle, cfg):
                 sync_directory(out)
                 delegated = copy(a)
                 delegated.out = out/'legacy'
-                ordinary(delegated, dict(form='translated_empty', submission_sha256=digest(submission),
-                                         specification_sha256=digest(spec)))
+                ordinary(delegated, recovery.child_request(auth, out, spec))
                 return recovery.finish_delegated(auth, cat, out)
         # Timing covers this attempt through science and provider cleanup. It
         # deliberately excludes the final admission and receipt publication.
@@ -267,11 +266,14 @@ def constrained(a, intent, specification, accept_translation, bundle, cfg):
         return finish_admission(auth, cat, out, cfg, offline=offline)
     except BaseException as exc:
         # A conflicting retry must never modify an existing completion.
-        if not receipt.exists():
+        if not receipt.exists() and not (out/'DELEGATED_COMPLETION.json').exists():
             failures = out/'failures'
             failures.mkdir(exist_ok=True)
             exact(failures/f'{len(list(failures.glob("*.json")))+1:06d}.json',
                   dict(status=getattr(exc,'status','FAILED'), detail=str(exc),
+                       submission_sha256=sha((out/'SUBMISSION.json').read_bytes()), failed_UTC=now(),
+                       delegation_reserved=(out/'DELEGATION.json').is_file(),
+                       delegated_barrier_present=(out/'legacy/ALL_OUTPUTS_SEALED.json').is_file(),
                        traceback=traceback.format_exc(), elapsed_seconds=time.perf_counter()-started,
                        scientific_seal=(out/'maker/CONSTRAINED_SEAL.json').is_file(),
                        reserved_calls=len(ledger.slots), new_generation_retry=False))
@@ -300,12 +302,22 @@ def build_submission(a, auth, cat, spec, intent, accept_translation, cfg, out, l
             folder = out/'provider_attempts'
             folder.mkdir(exist_ok=True)
             attempt = folder/f'{len(list(folder.glob("*.json")))+1:06d}.json'
-            exact(attempt, dict(submission_sha256=sha((out/'SUBMISSION.json').read_bytes()), cleanup='UNKNOWN'))
+            owner = sha((out/'SUBMISSION.json').read_bytes())
+            exact(attempt, dict(submission_sha256=owner, cleanup='UNKNOWN', started_UTC=now()))
             setup = time.perf_counter()
-            resources, guard, accounting, identity = provider(a.cache, out/'provider', calibration=a.calibration)
+            try:
+                resources, guard, accounting, identity = provider(
+                    a.cache, out/'provider'/attempt.stem, calibration=a.calibration)
+            except BaseException as exc:
+                outcome = getattr(exc, 'steerdec_cleanup', dict(cleanup='UNKNOWN'))
+                save(attempt, dict(read(attempt), setup_failed=True, **outcome))
+                raise
             model = dict(identity=identity, tokenizer=accounting.identity, calibration=accounting.workflow_binding,
                          runtime=resources.runtime)
-            exact(out/'setup_attempts'/attempt.name, dict(model=model, seconds=time.perf_counter()-setup))
+            setup_record = out/'setup_attempts'/attempt.name
+            exact(setup_record, dict(model=model, seconds=time.perf_counter()-setup,
+                                     submission_sha256=owner, attempt=attempt.name))
+            save(attempt, dict(read(attempt), setup_sha256=sha(setup_record.read_bytes())))
             if (out/'MODEL_IDENTITY.json').exists():
                 prior = read(out/'MODEL_IDENTITY.json')
                 require(prior['identity']['identity'] == identity['identity'] and prior['tokenizer'] == accounting.identity
@@ -352,7 +364,9 @@ def main():
             import optimizer_partition as partition
             import user_intent_adapter as bridge
             marker=a.out/'DELEGATED_COMPLETION.json'
-            parent=bridge.checked_reference(read(marker)['legacy_parent'],marker)
+            parent = bridge.checked_reference(read(marker)['legacy_parent'], marker)
+            require(parent == a.out.resolve()/'DELEGATED_MAKER_PARENT.json',
+                    'BINDING_ERROR', 'Delegated parent location')
             descriptor=a.descriptor or bridge.checked_reference(read(parent)['descriptor'],parent)
             auth=partition.authenticate_source(descriptor)
             recovery.verify_delegated(auth,specmod.catalog(auth),a.out)

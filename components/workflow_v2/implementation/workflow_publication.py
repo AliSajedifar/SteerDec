@@ -4,7 +4,7 @@ import math
 from global_k54.common import read, digest, sha
 from steerdec.user_intent import require
 
-VERSION = 'STEERDEC_PRE_MAKER_INTENT_V2_1'
+VERSION = 'STEERDEC_PRE_MAKER_INTENT_V2_2'
 ENVELOPE = 'steerdec-constrained-draft-v1'
 
 
@@ -22,26 +22,67 @@ def draft(out, public):
 
 
 def history(out, folder):
-    return {p.name: sha(p.read_bytes()) for p in sorted((out/folder).glob('*.json'))}
+    directory = out/folder
+    require(not directory.is_symlink(), 'BINDING_ERROR', 'Linked attempt directory')
+    result = {}
+    for path in sorted(directory.glob('*.json')):
+        require(path.is_file() and not path.is_symlink(), 'BINDING_ERROR', 'Invalid attempt record')
+        result[path.name] = sha(path.read_bytes())
+    return result
+
+
+def duration(seconds):
+    return type(seconds) in (float, int) and math.isfinite(seconds) and seconds >= 0
+
+
+def failure_history(out):
+    records = history(out, 'failures')
+    submission = sha((out/'SUBMISSION.json').read_bytes())
+    for i, name in enumerate(records, 1):
+        value = read(out/'failures'/name)
+        require(name == f'{i:06d}.json' and value['submission_sha256'] == submission and
+                duration(value['elapsed_seconds']) and value['new_generation_retry'] is False,
+                'BINDING_ERROR', 'Parent failure history')
+    return records
+
+
+def provider_history(out):
+    """Authenticate setup observations independently of provider cleanup and child outcome."""
+    attempts = history(out, 'provider_attempts')
+    setups = history(out, 'setup_attempts')
+    submission = sha((out/'SUBMISSION.json').read_bytes())
+    model = read(out/'MODEL_IDENTITY.json')
+    require(attempts and setups and setups.keys() <= attempts.keys(), 'BINDING_ERROR', 'Missing provider history')
+    matched = False
+    states = []
+    for index, name in enumerate(attempts, 1):
+        item = read(out/'provider_attempts'/name)
+        state = item['cleanup']
+        require(name == f'{index:06d}.json' and item['submission_sha256'] == submission and
+                state in ('UNKNOWN', 'FAILED', 'COMPLETE') and (state != 'FAILED' or 'cause' in item),
+                'BINDING_ERROR', 'Provider attempt')
+        if 'setup_sha256' in item:
+            require(item['setup_sha256'] == setups.get(name), 'BINDING_ERROR', 'Missing provider setup')
+        if name in setups:
+            setup = read(out/'setup_attempts'/name)
+            require(setup['submission_sha256'] == submission and setup['attempt'] == name and
+                    duration(setup['seconds']), 'BINDING_ERROR', 'Provider setup observation')
+            if setup['model'] == model and item.get('setup_sha256') == setups[name]:
+                matched = True
+        states.append(state)
+    require(matched, 'BINDING_ERROR', 'Original setup does not establish this model')
+    outcome = 'FAILED' if 'FAILED' in states else 'UNKNOWN' if 'UNKNOWN' in states else 'COMPLETE'
+    return dict(provider_attempts=attempts, setup_attempts=setups, cleanup=states, cleanup_status=outcome)
 
 
 def terminal(out):
     timing = read(out/'TIMING.json')
-    duration = timing['seconds']
-    require(timing['operation'] == operation(out) and type(duration) in (float, int) and
-            math.isfinite(duration) and duration >= 0 and timing['mode'] in ('LIVE', 'OFFLINE_RECOVERY'),
+    require(timing['operation'] == operation(out) and duration(timing['seconds']) and
+            timing['mode'] in ('LIVE', 'OFFLINE_RECOVERY'),
             'BINDING_ERROR', 'Invalid constrained timing')
-    attempts = history(out, 'provider_attempts')
-    states = []
-    for index, name in enumerate(sorted(attempts), 1):
-        item = read(out/'provider_attempts'/name)
-        require(name == f'{index:06d}.json' and item['submission_sha256'] == timing['operation']['submission_sha256']
-                and item['cleanup'] in ('UNKNOWN', 'FAILED', 'COMPLETE'), 'BINDING_ERROR', 'Provider attempt')
-        states.append(item['cleanup'])
-    require(states, 'BINDING_ERROR', 'Missing original provider history')
-    return dict(schema='steerdec-constrained-terminal-v1', status='READY_FOR_RECEIPT',
-                operation=operation(out), timing_sha256=digest(timing), provider_attempts=attempts,
-                cleanup=states, standard_root_sha256=sha((out/'standard/EXTERNAL_ROOT.json').read_bytes()),
+    return dict(schema='steerdec-constrained-terminal-v2', status='READY_FOR_RECEIPT',
+                operation=operation(out), timing_sha256=digest(timing), **provider_history(out),
+                standard_root_sha256=sha((out/'standard/EXTERNAL_ROOT.json').read_bytes()),
                 final_partition_sha256=sha((out/'FINAL_PARTITION.json').read_bytes()))
 
 
@@ -64,7 +105,7 @@ def check(parent, prospective=None):
     seal_path = out/'maker/CONSTRAINED_SEAL.json'
     seal = read(seal_path)
     terminal_record = terminal(out)
-    failures = history(out, 'failures')
+    failures = failure_history(out)
     require(read(out/'TERMINAL_STATUS.json') == terminal_record and value['failures'] == failures and
             value['cleanup'] == terminal_record['cleanup'] and
             value['record_hash'] == digest({k:v for k,v in value.items() if k != 'record_hash'}) and

@@ -153,6 +153,15 @@ def check_pending(out, auth, cat, ledger):
     work = out/'maker'
     model = check_model(out, auth)
     submission = read(out/'SUBMISSION.json')
+    import workflow_publication as publication
+    for name in publication.failure_history(out):
+        failure = read(out/'failures'/name)
+        require(not failure['scientific_seal'] and failure['reserved_calls'] <= len(ledger.slots) and
+                (not failure['delegation_reserved'] or (out/'DELEGATION.json').is_file()) and
+                (not failure['delegated_barrier_present'] or (out/'legacy/ALL_OUTPUTS_SEALED.json').is_file()),
+                'UNKNOWN_NOT_REISSUED', 'Earlier failure identifies missing work')
+    if ledger.slots:
+        publication.provider_history(out)
     reserved = {out/key for key in ledger.slots}
     traces = ('INTENT.json', 'RESPONSE.json', 'ACCEPTED.json', 'OPERATIONAL_FAILURE.json',
               'TRANSPORTED_REQUEST.json', 'VALIDATION.json')
@@ -189,7 +198,7 @@ def check_pending(out, auth, cat, ledger):
         require(not translated and out/'translation' not in prepared, 'BINDING_ERROR', 'Unexpected translation')
         spec = sm.compile_spec(submission['structured'], cat)
     if sm.empty(spec):
-        require(translated and not started and not reserved, 'BINDING_ERROR', 'Conflicting delegation')
+        require(translated and not (started or reserved or prepared), 'BINDING_ERROR', 'Conflicting delegation')
         if delegated:
             require((out/'DELEGATION.json').is_file() and (out/'legacy').is_dir(),
                     'UNKNOWN_NOT_REISSUED', 'Delegation evidence survived without its reservation or child')
@@ -390,64 +399,117 @@ def verify_calls(out, cat, source, spec, policy, decision):
 
 
 def delegation(out, spec):
+    import workflow_publication as publication
     return dict(form='translated_empty', submission_sha256=digest(read(out/'SUBMISSION.json')),
-                specification_sha256=digest(spec), destination=str((out/'legacy').resolve()))
+                specification_sha256=digest(spec), destination=str(out/'legacy'),
+                provider_history=publication.provider_history(out),
+                earlier_failures=publication.failure_history(out))
 
 
 def verify_delegation(out, spec):
     from workflow_operations import CallLedger
     CallLedger(out, read(out/'SUBMISSION.json')).reconcile([out/'translation'])
-    require(read(out/'DELEGATION.json') == delegation(out, spec), 'BINDING_ERROR', 'Delegation changed')
+    saved = read(out/'DELEGATION.json')
+    expected = delegation(out, spec)
+    failures = expected['earlier_failures']
+    prior = saved['earlier_failures']
+    # A failure during child delivery can follow the immutable reservation.
+    require(isinstance(prior, dict) and prior == dict(list(failures.items())[:len(prior)]) and
+            saved == dict(expected, earlier_failures=prior) and not (out/'legacy').is_symlink(),
+            'BINDING_ERROR', 'Delegation or parent history changed')
 
 
-def finish_delegated(auth,cat,out):
-    import optimizer_partition as partition
-    import user_intent_adapter as bridge
-    check_model(out, auth)
-    verify_delegation(out, verified_empty_translation(out,cat))
-    from baseline_maker_v1.completion import authenticate
-    authenticate(auth['descriptor'],out/'legacy/current_monolith','current_monolith')
-    barrier=read(out/'legacy/ALL_OUTPUTS_SEALED.json')
-    require(barrier['status']=='COMPLETE' and barrier['final_baselines']==barrier['run_count']==1,
-            'INCOMPLETE_DELEGATED_RUN','Legacy child is not complete; no automatic redispatch')
-    parent_path=out/'DELEGATED_MAKER_PARENT.json'
-    if not parent_path.exists():bridge.make_maker_manifest(auth['descriptor'],out/'legacy/current_monolith',parent_path)
-    parent=bridge.load_parent(parent_path)
-    require(parent['entities'] and {r['id'] for r in parent['entities']}==set(auth['type_order']),
-            'BINDING_ERROR','Delegated source coverage')
-    marker=out/'DELEGATED_COMPLETION.json'
-    paths=[out/'DELEGATION.json',out/'CALL_RESERVATIONS.json',out/'legacy/CALL_RESERVATIONS.json',out/'SUBMISSION.json',out/'CATALOG.json',out/'MODEL_IDENTITY.json',parent_path,out/'legacy/ALL_OUTPUTS_SEALED.json',
-           out/'legacy/METHOD_FREEZE.json',out/'legacy/MODEL_IDENTITY.json']
-    paths += [p for p in sorted((out/'legacy/current_monolith').rglob('*')) if p.is_file() and p.suffix in ('.json','.npy')]
-    paths += [out/'translation'/n for n in ('INTENT.json','CAPACITY.json','REQUEST.json','RESPONSE.json','ACCEPTED.json','TRANSPORTED_REQUEST.json','VALIDATION.json')]
-    value=dict(schema='steerdec-delegated-maker-completion-v2',status='SUCCESS_DELEGATED',
-        project=partition.project_identity(auth),catalog_id=cat['catalog_id'],feature_code=code_hashes(),
-        standard_producer_sha256=rt.PINS['standard_manifest_sha256'],native_revision_id=parent['revision_id'],
-        legacy_parent=bridge.reference(parent_path,marker),unique_baselines=1,
-        artifacts={str(p.relative_to(out)):bridge.reference(p,marker) for p in paths})
-    exact(marker,record(value));return verify_delegated(auth,cat,out)
-
-def verify_delegated(auth,cat,out):
-    out = Path(out).resolve()
-    import optimizer_partition as partition
-    import user_intent_adapter as bridge
-    marker=out/'DELEGATED_COMPLETION.json';value=checked(marker,'steerdec-delegated-maker-completion-v2')
-    require(value['status'] == 'SUCCESS_DELEGATED' and value['unique_baselines'] == 1 and
-            bridge.checked_reference(value['legacy_parent'], marker) == (out/'DELEGATED_MAKER_PARENT.json').resolve() and
-            value['project'] == partition.project_identity(auth) and value['catalog_id'] == cat['catalog_id'] and
-            read(out/'CATALOG.json') == cat, 'BINDING_ERROR', 'Delegated source identity')
-    check_model(out, auth)
-    spec = verified_empty_translation(out, cat)
+def child_request(auth, out, spec):
+    from prepared_input import check_pair
     verify_delegation(out, spec)
-    parent=bridge.load_parent(bridge.checked_reference(value['legacy_parent'],marker))
-    require(parent['auth']['base'] == (out/'legacy/current_monolith').resolve() and
-            parent['auth']['descriptor'] == auth['descriptor'] and
-            parent['auth']['method']['request'] == dict(form='translated_empty',
-                submission_sha256=digest(read(out/'SUBMISSION.json')),
-                specification_sha256=digest(spec)),
-            'BINDING_ERROR', 'Delegated child does not belong to this request')
-    require(parent['revision_id']==value['native_revision_id'],'BINDING_ERROR','Delegated legacy endpoint changed')
-    return value
+    return dict(form='translated_empty', submission_sha256=digest(read(out/'SUBMISSION.json')),
+                specification_sha256=digest(spec), delegation_sha256=sha((out/'DELEGATION.json').read_bytes()),
+                prepared_input=dict(source=check_pair(auth), scientific_binding=auth['d']['scientific_binding']))
+
+
+DELEGATED_SCHEMA = 'steerdec-delegated-maker-completion-v2.2'
+
+
+def delegated_record(auth, cat, out, *, publish_parent=False):
+    """The writer and reader derive one receipt from the original parent and sealed child."""
+    import optimizer_partition as partition
+    import user_intent_adapter as bridge
+    import workflow_publication as publication
+    from baseline_maker_v1.completion import authenticate
+    check_model(out, auth)
+    submission = read(out/'SUBMISSION.json')
+    require(submission['version'] == publication.VERSION and submission['structured'] is None and
+            isinstance(submission['intent'], str) and submission['intent'].strip() and
+            read(out/'CATALOG.json') == cat == sm.catalog(auth) and
+            not any((out/name).exists() for name in ('maker', 'SPECIFICATION.json', 'K_POLICY.json',
+                    'DISPATCH_PLAN.json', 'CONSTRUCTED_PARTITION.json', 'PRODUCTION_RECEIPT.json')),
+            'BINDING_ERROR', 'Delegated source or conflicting constrained work')
+    spec = verified_empty_translation(out, cat)
+    request = child_request(auth, out, spec)
+    child = out/'legacy'
+    base = child/'current_monolith'
+    marker = out/'DELEGATED_COMPLETION.json'
+    parent_path = out/'DELEGATED_MAKER_PARENT.json'
+    require(base.resolve() == base and not marker.is_symlink() and not parent_path.is_symlink(),
+            'BINDING_ERROR', 'Delegated child or parent location')
+    # Authenticate the request and its exact producing release before even
+    # constructing the prospective parent, including on offline recovery.
+    result = authenticate(auth['descriptor'], base, 'current_monolith')
+    method = result['method']
+    require(result['base'] == base and method['request'] == request and
+            method['producer_sha256'] == rt.PINS['standard_manifest_sha256'] and
+            method['calibration'] == submission['calibration'] and
+            method['config_sha256'] == digest(read(rt.STANDARD/'metadata/METHOD_CONFIG.json')) and
+            method['runs'] == [dict(run_id='current_monolith', pass_name='primary')],
+            'BINDING_ERROR', 'Delegated Maker belongs to a different invocation')
+    if publish_parent and not parent_path.exists():
+        bridge.make_maker_manifest(auth['descriptor'], base, parent_path)
+    parent = bridge.load_parent(parent_path)
+    require(parent['path'] == parent_path and parent['kind'] == 'ORIGINAL_MAKER_BASELINE' and
+            parent['auth']['base'] == base and parent['auth']['descriptor'] == auth['descriptor'] and
+            parent['auth']['completion'] == result['completion'] and parent['auth']['method']['request'] == request and
+            [r['id'] for r in parent['entities']] == auth['type_order'],
+            'BINDING_ERROR', 'Delegated Maker parent does not identify this child')
+
+    history = publication.provider_history(out)
+    failures = publication.failure_history(out)
+    paths = [out/name for name in ('DELEGATION.json', 'CALL_RESERVATIONS.json', 'SUBMISSION.json',
+             'CATALOG.json', 'MODEL_IDENTITY.json', 'DELEGATED_MAKER_PARENT.json')]
+    paths.extend(child/name for name in ('CALL_RESERVATIONS.json', 'ALL_OUTPUTS_SEALED.json',
+                 'METHOD_FREEZE.json', 'MODEL_IDENTITY.json', 'DISPATCH_FREEZE.json', 'PREFLIGHT_CAPACITY.json'))
+    paths.extend(p for p in sorted(base.rglob('*')) if p.is_file() and p.suffix in ('.json', '.npy'))
+    paths.extend(out/'translation'/name for name in ('INTENT.json', 'CAPACITY.json', 'REQUEST.json',
+                 'RESPONSE.json', 'ACCEPTED.json', 'TRANSPORTED_REQUEST.json', 'VALIDATION.json'))
+    for folder in ('provider_attempts', 'setup_attempts', 'failures'):
+        paths.extend(out/folder/name for name in (failures if folder == 'failures' else history[folder]))
+    require(all(p.resolve() == p for p in paths), 'BINDING_ERROR', 'Redirected delegation evidence')
+    status = ('SUCCESS_DELEGATED' if not failures and history['cleanup'] == ['COMPLETE']
+              else 'COMPLETED_DELEGATED_WITH_HISTORY')
+    return record(dict(schema=DELEGATED_SCHEMA, version=publication.VERSION, status=status,
+        child_status='BASELINE_SEALED_SUCCESS', parent_provider=history, parent_failures=failures,
+        project=partition.project_identity(auth), catalog_id=cat['catalog_id'], feature_code=code_hashes(),
+        standard_producer_sha256=rt.PINS['standard_manifest_sha256'], native_revision_id=parent['revision_id'],
+        legacy_parent=bridge.reference(parent_path, marker), unique_baselines=1,
+        artifacts={p.relative_to(out).as_posix(): bridge.reference(p, marker) for p in paths}))
+
+
+def finish_delegated(auth, cat, out):
+    out = Path(out).resolve()
+    marker = out/'DELEGATED_COMPLETION.json'
+    if not marker.exists():
+        prospective = delegated_record(auth, cat, out, publish_parent=True)
+        exact(marker, prospective)
+    return verify_delegated(auth, cat, out)
+
+
+def verify_delegated(auth, cat, out):
+    out = Path(out).resolve()
+    marker = out/'DELEGATED_COMPLETION.json'
+    saved = checked(marker, DELEGATED_SCHEMA)
+    require(digest(saved) == digest(delegated_record(auth, cat, out)),
+            'BINDING_ERROR', 'Delegated receipt or parent history mismatch')
+    return saved
+
 
 def begin_construction(out,binding):
     folder=out/'constructor_attempts';folder.mkdir(exist_ok=True)
