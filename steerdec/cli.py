@@ -113,6 +113,10 @@ def inspect_route(name, registry, *, action=None, assets=None, producer=None, cp
     runtime = None
     if components[route["component"]].get("workflow"):
         runtime = resolver(registry)
+        if not cpu:
+            # Prepared-only consumers also authenticate the Parser-B role map.
+            # Checking this small declaration does not require the raw kit.
+            runtime.raw_contract()
         if file_hash(ROOT / "components/CURRENT_RELEASE.json") != registry["selector_sha256"]:
             raise ValueError("Production selector changed")
     coverage = {}

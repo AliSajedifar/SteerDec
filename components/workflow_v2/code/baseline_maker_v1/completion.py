@@ -140,8 +140,12 @@ def subject(descriptor, base, run_id):
                     method_sha256=digest(method), dispatch_sha256=digest(dispatch),
                     source_receipt_sha256=digest(receipt), producer_sha256=identity)
     if 'producer_sha256' in method:
-        from workflow_calibration import verify_binding
+        from workflow_calibration import verify_binding, load
         verify_binding(method['calibration'], method['code_hashes'])
+        # Supported Maker profiles share the exact tokenizer evidence. Check
+        # the full request set, including when a standard reader imports Maker.
+        require(method['calibration'] == load(Path(__file__).resolve().parents[1]).binding,
+                'MAKER_CALIBRATION_INVENTORY_CHANGED')
         provenance = method['source_inputs'][run_id]
         require(provenance['source'] == pair(bundle) and model['calibration'] == method['calibration'],
                 'MAKER_INPUT_OR_CALIBRATION_CHANGED')

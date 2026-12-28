@@ -11,9 +11,12 @@ def usage(out, auth, result, archive):
                   evidence_root_identity=review.get('evidence_root_identity'))
     native, timing, provenance = native_observations(result, archive, out/'optimizer/r2', record)
     plan = read(out/'RUN_PLAN.json')
-    require(read(out/'optimizer/PROVIDER_IDENTITY.json')['calibration'] == plan['native_calibration'] and
-            read(auth['base'].parent/'MODEL_IDENTITY.json')['calibration'] == plan['maker_calibration'],
-            'OPERATION_PROVIDER_DATA_CHANGED')
+    provider = read(out/'optimizer/PROVIDER_IDENTITY.json')
+    runtime = read(out/'optimizer/provider/infrastructure.json')
+    model = read(auth['base'].parent/'MODEL_IDENTITY.json')
+    require(provider['runtime'] == runtime and provider['tokenizer'] == runtime['accounting'] and
+            provider['calibration'] == runtime['calibration'] == plan['native_calibration'] and
+            model['calibration'] == plan['maker_calibration'], 'OPERATION_PROVIDER_DATA_CHANGED')
     stages = {}
     pages = auth['evidence']['accepted_pages']
     for name in ('Maker_concern', 'Maker_K'):
@@ -41,8 +44,7 @@ def usage(out, auth, result, archive):
     work = invocation('FRESH', native, maker=len(pages))
     return dict(schema='steerdec-composite-usage-v2', stages=stages, invocation=work,
                 total_scientific_calls=work['physical_starts'], native_provenance=provenance, native_timings=timing,
-                Maker_model_identity=read(auth['base'].parent/'MODEL_IDENTITY.json'),
-                optimizer_provider=read(out/'optimizer/PROVIDER_IDENTITY.json'),
+                Maker_model_identity=model, optimizer_provider=provider,
                 stage_commands={k:read(out/n) for k,n in [('parser','PREPARE_COMMAND.json'),('Maker','MAKER_COMMAND.json')]},
                 timing_note='Model spans are nested within stage clocks. Cache counts are included in prompt counts.',
                 monetary_cost=None, compute_units=None)

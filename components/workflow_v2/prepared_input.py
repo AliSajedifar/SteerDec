@@ -5,8 +5,9 @@ from pathlib import Path
 
 from va.full_evidence import read, require, safe, unique
 from global_k54.common import digest
+from release_view import raw_contract
 
-CONSUMER_SHA = "9b32462e1f547edf020801446f4f821bbf293bc75a395a580319a51d08949462"
+CONSUMER = 'src/m2m_adapters/veriarch_java/consumer.py'
 
 
 def identity(path):
@@ -29,6 +30,12 @@ ROLES = dict(consumer="consumer.py", context="native/context.json", facts="facts
              cards="native/source-cards.json", metric_view="native/metric-view.json",
              runtime_binding="runtime-binding.json", profile="profile.json",
              projection="native/projection.json", implementation_binding="implementation-binding.json")
+
+
+OPTIONAL_ROLES = dict(text_input="native/text-input.json", text="native/text.json",
+                      vectors="native/vectors.npy", idf="native/idf.npy", mapping="mapping.jsonl",
+                      coverage="coverage.json", provenance="input-provenance.json",
+                      support="native/support-index.json")
 
 
 def parser_digest(value):
@@ -56,7 +63,12 @@ def scientific_identity(root, descriptor, members):
     roles = descriptor["roles"]
     require(isinstance(roles, dict) and all(roles.get(k) == v for k,v in ROLES.items())
             and all(name in members for name in roles.values()), "Unbound or redirected Parser-B role")
-    require(members[roles["consumer"]]["sha256"] == CONSUMER_SHA, "Unsupported data-only consumer version")
+    require(all(roles.get(k, v) == v for k,v in OPTIONAL_ROLES.items()), "Redirected auxiliary role")
+    # The distribution declares these identities independently of an input.
+    # No raw kit directory or checkout is needed to read a prepared bundle.
+    contract = raw_contract()['members']
+    consumer = members[roles['consumer']]
+    require(consumer == contract['adapter/' + CONSUMER], 'Unsupported data-only consumer version')
 
     def data(role):
         return read(safe(root, roles[role]))
@@ -78,9 +90,18 @@ def scientific_identity(root, descriptor, members):
         renderer = data("renderer_binding")
         require(renderer["schema"] == "veriarch-java-full-renderer-binding-v1" and renderer["members"] and
                 parser_digest(renderer["members"]) == scientific["renderer_sha256"], "Renderer binding changed")
+        names = {name.removeprefix('renderer/') for name in contract if name.startswith('renderer/')}
+        require(names == renderer['members'].keys(), 'Unsupported renderer inventory')
+    implementation = data('implementation_binding')
+    if 'members' in implementation and CONSUMER in implementation['members']:
+        require(implementation['members'][CONSUMER] == consumer, 'Consumer and implementation disagree')
     runtime = data("runtime_binding")
     require(runtime["schema"] == "veriarch-java-runtime-binding-v1" and runtime["members"],
             "Missing consumer runtime binding")
+    prefix = 'p5/code/consumer_runtime/'
+    declared = {name.removeprefix(prefix): value for name,value in contract.items()
+                if name.startswith(prefix + 'veriarch/') and name.count('/') == 4 and name.endswith('.py')}
+    require(declared and runtime['members'] == declared, 'Unsupported Parser-B compatibility runtime')
     input_id = parser_digest(scientific)
     require(descriptor["input_id"] == input_id and descriptor["preparation_id"] == "parser-b:" + input_id,
             "Parser-B input or preparation ID changed")

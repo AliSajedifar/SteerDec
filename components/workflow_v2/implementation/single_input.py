@@ -54,6 +54,8 @@ def _execute_locked(a):
     out.mkdir(parents=True);clock=PhaseClock(out);tick=time.perf_counter();stage='admission'
     plan=dict(version=VERSION,mode='FRESH_RAW_COMPOSITE',run_id=a.run_id,created_UTC=now(),output_namespace=str(out),
       declared_checkout=str(root), expected_commit=commit, expected_tree=tree, repository_key=a.repository_key,
+      roots=[dict(path=name, role='PRODUCTION') for name in a.production_root],
+      exclusions=a.exclude, build_descriptor=a.build_descriptor,
       maker_calibration=maker_calibration.binding, native_calibration=native_calibration.binding,
       source_fallback_v2='OFF',experimental_repair='OFF',P5_B_C='RETAINED',P5_A='INACTIVE',
       limits=dict(baselines=1,optimizer_arms=1,starts=45,scans=45,rounds=15,commits=15,movements=15,focus_types=6,native_excluded_sets=10,candidate_rows='max(220,41*(K-1))'),
@@ -182,7 +184,7 @@ def _execute_locked(a):
             failure.update(endpoint_seal=str(out/'optimizer/ENDPOINT_SEAL.json'),
                            closure=result['arms'][0]['closure'], known_maker_calls=maker_calls,
                            recovery=['report', 'ordinary-report', '--composite', str(out), '--producer',
-                                     'small_n' if profile == 'workflow_small_n' else 'production', '--out', 'NEW_DIRECTORY'])
+                                     'small_n' if profile == 'workflow_small_n' else 'production', '--out', 'NEW_REPORT.json'])
             print(json.dumps(failure, sort_keys=True), flush=True)
         destination = out/'COMPOSITE_STATUS.json'
         if destination.exists():

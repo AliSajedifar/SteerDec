@@ -111,7 +111,9 @@ def prepare_raw(kit, args, plan):
     tree = kit.git(root, 'rev-parse', 'HEAD^{tree}')
     if plan is not None:
         from raw_source import verify_checkout
-        verify_checkout(plan, dict(checkout=str(root), repository_key=args.repository_key, commit=commit, tree=tree))
+        verify_checkout(plan, dict(checkout=str(root), repository_key=args.repository_key, commit=commit, tree=tree,
+                                   roots=[dict(path=name, role='PRODUCTION') for name in args.production_root or ()],
+                                   exclusions=args.exclude, build_descriptor=args.build_descriptor))
     java = args.java_home.resolve()
     need(args.repository_key, 'REPOSITORY_KEY_REQUIRED')
     need(args.production_root, 'DECLARED_PRODUCTION_ROOT_REQUIRED')

@@ -41,7 +41,7 @@ def validate_registration(reg):
         require(Path(plan['output_namespace']) == Path(reg['plan']).parent and
                 Path(reg['study']) == Path(reg['plan']).parent/'optimizer' and
                 plan['native_calibration'] == load(release/'code', release).binding and
-                plan['maker_calibration'] == a['method']['calibration'], 'REGISTERED_COMPOSITE')
+                plan['maker_calibration'] == a['method']['calibration'] == load(maker/'code', maker).binding, 'REGISTERED_COMPOSITE')
         completion = verify_composite(plan, a, reg['accepted_input'], reg['completion_status'])
         child = completion['completion']
         require(completion['status'] == child['status'] == 'BASELINE_SEALED_SUCCESS' and
@@ -182,9 +182,7 @@ def prepare(descriptor,base,run_id,study,release,plan_path,completion_status=Non
         require(p['status']=='READY' and not p['rounds'] and not p['assessments'] and not fresh['tables'],'COLD_READY')
         require(all(p[n]==0 for n in ('edits','new_starts','fresh_scans','commits','inherited_movements','inherited_attempts','inherited_history_events','inherited_revisions')),'ZERO_NATIVE_COUNTERS')
         require(cold['Q_fixed_state_verification']==q and cold['zero_used'],'NATIVE_INITIAL_Q_MATCH')
-    result=dict(status='READY',subject=subject,N=a['b']['N'],K=k,candidate_rows=cap,baseline_run_id=run_id,
-      baseline_partition_sha256=a['b']['canonical_partition_hash'],initial_state_id=state['state_id'],initial_Q=q,
-      cold=cold,source_binding=a['d']['scientific_binding'],provider_calls=0,candidate_assessments=0,official_evaluations=0,
-      zero_native_history_tables=True,original_consumer_rebound=True,registration_sha256=digest(reg))
+    from ordinary_results import binding
+    result = binding(a, reg, bound, cold, cap, digest(reg))
     exact(study/'BINDING_CHECK.json',result)
     return m,source,a,result
