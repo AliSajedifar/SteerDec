@@ -176,6 +176,8 @@ def publish_edit(parent, plan, out, *, request_id=None, acceptance=None):
                                    configuration=auth['h']['configuration'], assignment=auth['h']['assignment'])
         original_path = stage/'original-consumer/bind.json'; receipt_path = stage/'original-consumer/bind-receipt.json'
     validate_original(original,auth)
+    from prepared_input import check_pair
+    check_pair(auth)
     bound = derive_binding(original, edit, revision, parent['lineage']); restore(bound['snapshot'], {})
     exact(stage/'DERIVED_BINDING.json', bound)
     marker = stage/'EDITED_START.json'
@@ -194,6 +196,8 @@ def publish_edit(parent, plan, out, *, request_id=None, acceptance=None):
 
 
 def prepare_native(parent, study):
+    from prepared_input import check_pair
+    from workflow_calibration import load
     from steerdec.pilot_replication import FORMULA_PROFILE
     from steerdec.v3_turbomq import fingerprint
     from va.request_contract import REVISION, EXPERIMENTS
@@ -206,7 +210,8 @@ def prepare_native(parent, study):
     bound = read(parent['derived_binding']); snapshot = bound['snapshot']; inp = snapshot['input']; state = inp['original']['parent']
     cfg = inp['original']['context']['configuration']; k = len(cfg['service_ids']); q = snapshot['start']['parent_Q']
     source = study/'input'; data = source/'pair_data'; subject = parent['auth']['d']['subject_id']
-    reg = dict(version=ADAPTER, origin=origin, edited_start=reference(parent['path'], data/'USER_INTENT_REGISTRATION.json'),
+    reg = dict(version=ADAPTER, origin=origin, source=check_pair(parent['auth']),
+               calibration=load(RELEASE/'code').binding, edited_start=reference(parent['path'], data/'USER_INTENT_REGISTRATION.json'),
                release_manifest_sha256=sha((RELEASE/'metadata/RELEASE_IDENTITIES.json').read_bytes()), snapshot_sha256=fingerprint(snapshot))
     native_exact(data/'USER_INTENT_REGISTRATION.json', reg)
     envelope = dict(origin=origin, project=subject, k=k, validated_state=state, validated_configuration=cfg,
@@ -255,6 +260,10 @@ def validate_authority(m, source):
     require(m['live_adapter']==reg['version']==ADAPTER and sha(path.read_bytes())==m['user_intent_registration_sha256'], 'BINDING_ERROR','Edited registration')
     require(sha((RELEASE/'metadata/RELEASE_IDENTITIES.json').read_bytes())==reg['release_manifest_sha256'],'BINDING_ERROR','Successor manifest')
     parent=load_parent(checked_reference(reg['edited_start'],path),allow_own_active=True)
+    from prepared_input import check_pair
+    from workflow_calibration import load
+    require(reg['source'] == check_pair(parent['auth']) and reg['calibration'] == load(RELEASE/'code').binding,
+            'BINDING_ERROR', 'Standard source or calibration differs from native registration')
     origin=parent['kind']
     require(origin in (ORIGIN, PARTITION_START) and reg['origin']==origin, 'BINDING_ERROR', 'Authenticated start origin')
     bound=read(parent['derived_binding']); row=m['arms'][0]; artifact=read(source/row['member'])
@@ -533,7 +542,12 @@ def execute_native(selected,edited,out,m,source,resources,close):
     from va.evidence import assemble
     from va.budgeted_history import VIEW
     from va.channel import bind,reset,NativeGate,focus_language
+    from prepared_input import check_pair
+    from workflow_calibration import load
+    check_pair(edited['auth'])
+    require(accounting.workflow_binding == load(RELEASE/'code').binding, 'BINDING_ERROR', 'Native calibration')
     evidence=assemble(edited['auth']['descriptor'],view=VIEW)
+    check_pair(edited['auth'])
     evidence['user_service_catalog']=edited['catalog']
     token=bind(evidence,request_contract=m['run_spec']['request_contract'])
     try:

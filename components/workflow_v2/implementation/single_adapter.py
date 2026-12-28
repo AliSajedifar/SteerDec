@@ -36,7 +36,13 @@ def validate_registration(reg):
         require(sha(a['descriptor'].read_bytes())==plan['saved_descriptor_sha256'] and digest(a['seal'])==plan['saved_seal_sha256'], 'AUTHORIZED_SAVED_INPUT')
     if plan['mode']=='FRESH_RAW_COMPOSITE':
         require(plan['created_UTC']<=a['dispatch']['created_UTC'],'PROSPECTIVE_SINGLE_INPUT_PLAN')
-        completion=read(Path(reg['completion_status']))
+        from raw_source import verify_composite
+        from workflow_calibration import load
+        require(Path(plan['output_namespace']) == Path(reg['plan']).parent and
+                Path(reg['study']) == Path(reg['plan']).parent/'optimizer' and
+                plan['native_calibration'] == load(release/'code', release).binding and
+                plan['maker_calibration'] == a['method']['calibration'], 'REGISTERED_COMPOSITE')
+        completion = verify_composite(plan, a, reg['accepted_input'], reg['completion_status'])
         child = completion['completion']
         require(completion['status'] == child['status'] == 'BASELINE_SEALED_SUCCESS' and
                 child['process_returncode'] == 0 and child['verified_completion'] == a['completion'] and
@@ -124,6 +130,8 @@ def prepare(descriptor,base,run_id,study,release,plan_path,completion_status=Non
       study=str(study),release=str(release),plan=str(Path(plan_path).resolve()),plan_sha256=digest(plan),
       completion_status=None if completion_status is None else str(Path(completion_status).resolve()),
       seal_sha256=digest(a['seal']),descriptor_sha256=sha(a['descriptor'].read_bytes()),bind_sha256=receipt['output_sha256'])
+    if plan['mode'] == 'FRESH_RAW_COMPOSITE':
+        reg['accepted_input'] = read(Path(plan_path).parent/'ACCEPTED_INPUT.json')
     validate_registration(reg)
     exact(study/'REGISTRATION.json',reg)
     if plan['native_profile'] == 'workflow_small_n':

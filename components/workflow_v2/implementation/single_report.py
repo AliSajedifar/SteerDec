@@ -99,7 +99,7 @@ def report_fixed(out,auth,binding,result,seal):
     text = f"""# Fixed endpoint report
 
 The admitted checkout for {json.dumps(plan['repository_key'])}, subject {json.dumps(auth['d']['subject_id'])},
-commit {json.dumps(plan['expected_commit'])}, produced {baseline['N']} TYPEs in {baseline['chosen_K']} occupied services.
+commit {json.dumps(auth['d']['scientific_binding']['commit'])}, produced {baseline['N']} TYPEs in {baseline['chosen_K']} occupied services.
 Native status was {native['status']} after {native['starts']} logical reservations, {native['scan_entries']} scans,
 {native['rounds']} rounds, {native['commits']} commits and {native['movements']} movements.
 

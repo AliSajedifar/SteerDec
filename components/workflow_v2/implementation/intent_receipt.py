@@ -15,7 +15,11 @@ MEMBERS = ('SUBMISSION.json', 'REQUEST.json', 'TRANSPORTED_REQUEST.json',
 
 
 def submission(parent, text, namespace, producer):
-    key = dict(selected_revision=parent['revision_id'], intent_sha256=sha(text.encode()),
+    import user_intent_adapter as a
+    from prepared_input import check_pair
+    from workflow_calibration import load
+    key = dict(source=check_pair(parent['auth']), calibration=load(a.RELEASE/'code').binding,
+               selected_revision=parent['revision_id'], intent_sha256=sha(text.encode()),
                producer_sha256=producer, submission_namespace=str(namespace))
     return dict(key, request_id=digest(key))
 

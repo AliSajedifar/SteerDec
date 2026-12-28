@@ -153,8 +153,10 @@ def finish_admission(auth,cat,out,cfg):
 
 def execute(a, *, intent=None, specification=None, accept_translation=None):
     cfg, _ = runtime.verify()
-    require(Path(a.config).samefile(runtime.STANDARD/'metadata/METHOD_CONFIG.json'),
-            'BINDING_ERROR', 'Exact pinned Maker configuration required')
+    from release_view import method_config
+    config_bytes = method_config(runtime.STANDARD, a.config)
+    require(sha(config_bytes) == runtime.PINS['method_config_sha256'], 'BINDING_ERROR', 'Exact Maker config')
+    a.config = runtime.STANDARD/'metadata/METHOD_CONFIG.json'
     require(intent is None or specification is None, 'UNSUPPORTED_REQUEST', 'Choose text or structured input')
     request = dict(form='omitted' if intent is None else 'text',
                    intent_sha256=None if intent is None else sha(intent.encode()))
@@ -169,7 +171,9 @@ def execute(a, *, intent=None, specification=None, accept_translation=None):
         return ordinary(a, request)
 
     from prepared_input import admit
+    from workflow_calibration import load
     bundle = admit(a.descriptor)
+    a.calibration = load(a.provider_data, runtime.STANDARD)
     if a.source_root:
         from global_k54.source import source_root_adapter
         source_root_adapter(a.source_root, bundle['descriptor'])
@@ -194,7 +198,7 @@ def constrained(a, intent, specification, accept_translation, bundle, cfg):
     resources = None
     submission=dict(version=VERSION,descriptor_sha256=bundle['descriptor_sha256'],manifest_sha256=bundle['manifest_sha256'],
         standard_producer_sha256=runtime.PINS['standard_manifest_sha256'],feature_code=recovery.code_hashes(),
-        intent=intent,structured=specification,
+        intent=intent,structured=specification,calibration=a.calibration.binding,
         config_sha256=sha(Path(a.config).read_bytes()),max_translation_calls=1,max_K_calls=1,max_baselines=1)
     try:
         require((out/'SUBMISSION.json').is_file() or not any(p.name != 'execution.lock' for p in out.iterdir()),
@@ -204,7 +208,11 @@ def constrained(a, intent, specification, accept_translation, bundle, cfg):
         if (out/'PRODUCTION_RECEIPT.json').exists():
             verify_receipt(out/'PRODUCTION_RECEIPT.json')
             return dict(read(out/'PRODUCTION_RECEIPT.json'), reused=True)
-        auth=partition.authenticate_source(a.descriptor);cat=specmod.catalog(auth);exact(out/'CATALOG.json',cat)
+        auth = partition.authenticate_source(a.descriptor)
+        from prepared_input import check_pair, pair
+        check_pair(auth, pair(bundle))
+        cat = specmod.catalog(auth)
+        exact(out/'CATALOG.json', cat)
         if (out/'DELEGATED_COMPLETION.json').exists():return recovery.verify_delegated(auth,cat,out)
         if (out/'legacy').exists():
             require((out/'legacy/ALL_OUTPUTS_SEALED.json').exists(),'INCOMPLETE_DELEGATED_RUN','Incomplete legacy child is retained; no automatic redispatch')
@@ -214,7 +222,6 @@ def constrained(a, intent, specification, accept_translation, bundle, cfg):
             save(out/'RESUME.json',dict(status='SEALED_REUSED',provider_setups=0,new_model_calls=0,
                 new_constructor_invocations=0,completed_UTC=now()))
             return result
-        os.environ['STEERDEC_PROVIDER_DATA']=str(Path(a.provider_data).resolve())
         if specification is not None:
             spec=specmod.compile_spec(specification,cat);policy=specmod.choose_policy(auth['type_order'],spec)
         else:spec=None
@@ -224,14 +231,15 @@ def constrained(a, intent, specification, accept_translation, bundle, cfg):
                 'UNSUPPORTED_REQUEST','Pinned numerical versions required')
         gpu=subprocess.check_output(['nvidia-smi','--query-gpu=name','--format=csv,noheader'],text=True).strip()
         require(gpu=='NVIDIA L4','UNSUPPORTED_REQUEST','One NVIDIA L4 required for live dispatch')
-        setup=time.perf_counter();resources,guard,accounting,identity=provider(a.cache,out/'provider')
-        model_record=dict(identity=identity,tokenizer=accounting.identity,runtime=resources.runtime)
+        setup=time.perf_counter();resources,guard,accounting,identity=provider(a.cache,out/'provider',calibration=a.calibration)
+        model_record=dict(identity=identity,tokenizer=accounting.identity,calibration=accounting.workflow_binding,runtime=resources.runtime)
         setup_records=out/'setup_attempts';setup_records.mkdir(exist_ok=True)
         save(setup_records/f'{len(list(setup_records.glob("*.json")))+1:03d}.json',
              dict(model=model_record,seconds=time.perf_counter()-setup))
         if (out/'MODEL_IDENTITY.json').exists():
             prior=read(out/'MODEL_IDENTITY.json')
-            require(prior['identity']['identity']==identity['identity'] and prior['tokenizer']==accounting.identity,
+            require(prior['identity']['identity']==identity['identity'] and prior['tokenizer']==accounting.identity and
+                    prior['calibration']==accounting.workflow_binding,
                     'BINDING_ERROR','Resumed provider identity changed')
         else:exact(out/'MODEL_IDENTITY.json',model_record)
         if spec is None:

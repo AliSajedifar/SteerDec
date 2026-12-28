@@ -56,16 +56,17 @@ def submission_id(name, action, rest, registry):
     return parser.preflight(rest[1:], mode, ROOT)
 
 
-def kit_status(assets, required):
+def kit_status(assets, required, runtime):
     """The owner-supplied kit has an independent manifest and member contract."""
     if not required:
         if assets is not None:
             raise ValueError("--assets is only for actions using the raw-intake kit")
         return {"status": "NOT_REQUIRED"}
-    contract = json.loads((ROOT / "config/raw-intake-assets.json").read_bytes())
+    contract = runtime.raw_contract()
     members = contract["members"]
     result = dict(status="REQUIRED_NOT_SUPPLIED", expected_members=len(members),
-                  manifest_sha256=contract["asset_manifest_sha256"], verified_members=0)
+                  manifest_sha256=contract["asset_manifest_sha256"], verified_members=0,
+                  classpath_members=runtime.classpath_names(contract))
     if assets is None:
         return result
     root = Path(assets).resolve()
@@ -103,7 +104,7 @@ def closure(route, action, producer):
     return required
 
 
-def inspect_route(name, registry, *, action=None, assets=None, producer=None, cpu=False):
+def inspect_route(name, registry, *, action=None, assets=None, producer=None, cpu=False, provider_data=None):
     route = registry["routes"][name]
     components = registry["components"]
     pending = list(closure(route, action, producer))
@@ -180,7 +181,19 @@ def inspect_route(name, registry, *, action=None, assets=None, producer=None, cp
         uncovered.append("route_entry")
     if cpu and not constructor_checked:
         uncovered.append("constructor")
-    kit = kit_status(assets, route.get("raw_kit", False))
+    kit = kit_status(assets, route.get("raw_kit", False), runtime)
+    calibration = dict(status="RELEASE_MEMBERS_ONLY")
+    if provider_data is not None:
+        if name in ("maker", "ordinary", "small-n") or (name == "raw-intake" and action != "prepare"):
+            owner = "workflow_ordinary"
+        elif (name == "pre-maker" and action in (None, "execute")) or (name == "report" and action == "pre-maker"):
+            owner = "workflow_standard"
+        else:
+            raise ValueError("--provider-data applies only to Maker generation")
+        files = json.loads(runtime.marker(owner).read_bytes())["files"]
+        reference, rows = runtime.calibration_data(provider_data, {k[5:]:v for k,v in files.items() if k.startswith("code/")})
+        calibration = dict(status="VERIFIED", component=owner, root=str(Path(provider_data).resolve()),
+                           reference_sha256=hashlib.sha256(reference).hexdigest(), requests=sorted(rows))
     source_ok = bool(verified) and not uncovered
     return dict(route=name, action="construct" if cpu else action, producer=producer,
                 entry=str(entry) if not cpu else "global_k62.construct.construct",
@@ -189,7 +202,7 @@ def inspect_route(name, registry, *, action=None, assets=None, producer=None, cp
                 conditional_readers_not_inspected=sorted(conditional - coverage.keys()),
                 verified_source_members=len(verified), required_external_assets=sorted(required),
                 verified_external_assets=sorted(required - missing), missing_external_assets=sorted(missing),
-                raw_intake_kit=kit,
+                raw_intake_kit=kit, tokenizer_calibration=calibration,
                 declared_manifest_check="PASS" if source_ok else "INCOMPLETE",
                 declared_asset_check_passed=source_ok and not missing and kit["status"] in ("NOT_REQUIRED", "VERIFIED"),
                 execution_readiness="NOT_EVALUATED",
@@ -271,6 +284,7 @@ def main():
         cmd.add_argument("route")
         cmd.add_argument("action", nargs="?")
         cmd.add_argument("--assets", type=Path, help="Verify the separate raw-intake kit")
+        cmd.add_argument("--provider-data", type=Path, help="Verify relocated Maker tokenizer calibration")
         cmd.add_argument("--producer", help="Select a composite reader")
     run = commands.add_parser("run")
     run.add_argument("route")
@@ -301,7 +315,8 @@ def main():
         if args.command == "run":
             rest = args.arguments[1:] if args.arguments[:1] == ["--"] else args.arguments
             raise SystemExit(dispatch(args.route, registry["routes"][args.route], rest, registry))
-        result = inspect_route(args.route, registry, action=args.action, assets=args.assets, producer=args.producer)
+        result = inspect_route(args.route, registry, action=args.action, assets=args.assets, producer=args.producer,
+                               provider_data=args.provider_data)
         print(json.dumps(result, indent=2))
         if args.command == "check-assets" and not result["declared_asset_check_passed"]:
             raise SystemExit(2)

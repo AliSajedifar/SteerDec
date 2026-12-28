@@ -118,6 +118,7 @@ def previous_parent(ctx, path, allow_own_active, producer_hash):
         if key in parent['auth']:parent['auth'][key]=Path(parent['auth'][key])
     # Historical readers remain authoritative for native replay. Selection by
     # a current route additionally requires today's source and completion rules.
+    from prepared_input import pair
     if 'maker_manifest' in parent:
         from single_adapter import authenticate
         marker = parent['maker_manifest']
@@ -125,10 +126,13 @@ def previous_parent(ctx, path, allow_own_active, producer_hash):
         checked = authenticate(ctx.checked(row['descriptor'], marker), a.resolve_path(marker, row['baseline']),
                                row['baseline_run_id'])
         require(file_digest(checked['seal']) == row['seal_sha256'], 'BINDING_ERROR', 'Historical Maker seal')
+        parent['auth'].update(pair(checked))
     else:
         from prepared_input import admit, check_features
         auth = parent['auth']
-        check_features(admit(auth['descriptor']), auth['f'], auth['source_receipt'])
+        original = admit(auth['descriptor'])
+        check_features(original, auth['f'], auth['source_receipt'])
+        auth.update(pair(original))
     parent['historical_reader'] = expected
     return parent
 
@@ -165,6 +169,8 @@ def maker(path,value,ctx):
         require('producer_sha256' not in auth['method'], 'BINDING_ERROR', 'Current Maker requires a bound invocation')
     entities,catalog=a.catalogs(auth);owners={r['entity_id']:r['service_id'] for r in auth['h']['assignment']}
     lineage=dict(descriptor_sha256=sha(descriptor.read_bytes()),maker_seal_sha256=file_digest(auth['seal']))
+    if value['schema'] == a.MAKER_SCHEMA:
+        lineage['manifest_sha256'] = auth['manifest_sha256']
     cfg=PilotConfig.from_dict(auth['h']['configuration']);state=PilotState.from_candidate(auth['d']['preparation_id'],auth['h']['assignment'],cfg)
     raw=read(descriptor.parent/auth['d']['roles']['weighted_graph'])
     # Preparation precedes Maker K selection; score its sealed assignment with
@@ -332,6 +338,8 @@ def load_parent(path,*,allow_own_active=False):
             ctx.parents[path]=result_state(path,value,parent,ctx) if value['schema']==RESULT_V2 else validate_start(path,value,parent,ctx) if value['schema']==START_SCHEMA else validate_edit(path,value,parent,ctx)
             ctx.counts['parent_validations']+=1
         answer=ctx.parents[target]
+        from prepared_input import check_pair
+        check_pair(answer['auth'])
         if answer['kind'] in (a.ORIGIN,a.PARTITION_START) and (target.parent/'EPISODE.json').exists() and not allow_own_active and not answer.get('historical_reader'):
             endpoint_info(answer,target.parent/'optimizer/R2_RESULT.json',target.parent/'optimizer/ENDPOINT_SEAL.json',ctx)
         return dict(answer,artifact_sha256=ctx.read(target)[0])

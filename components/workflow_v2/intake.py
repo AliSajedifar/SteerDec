@@ -11,7 +11,7 @@ import sys
 import time
 import traceback
 
-from release_view import COMPONENTS, HERE, maker_release, need, sha, marker, read
+from release_view import COMPONENTS, HERE, maker_release, need, sha, marker, read, raw_contract, classpath_names
 
 
 def retained():
@@ -26,23 +26,22 @@ def retained():
     return module
 
 
-def project(kit, assets, out):
+def project(kit, assets, out, cfg):
     """Use the verified kit for projection, then admit exactly what it published."""
     from prepared_input import admit, check_features
     from m2m_adapters.veriarch_java.full_batch import stage_prepare
     from adapter_finish import finish
     from global_k54.source import prepare, source_root_adapter
 
-    native = out/'native-analysis'
-    package = kit.read(native/'analysis-package.json')
-    canonical = native/package['canonical_bundle']
+    from raw_source import verify_package
+    package, canonical = verify_package(out, cfg)
     bundle = kit.read(canonical)
     contracts = kit.read(assets/'SCHEMA_CONTRACTS.json')
     lock = kit.read(assets/'PARSER_RUNTIME_LOCK.json')
     canonical_identity = kit.identity(canonical)
     subject = dict(
         subject_id='current_monolith', commit=package['subject_commit'], tree=package['subject_git_tree'],
-        input_dir=str(native), intake_kind='ADDITIONAL5_NATIVE', transport_root=str(assets/'contracts'),
+        input_dir=str(out/'native-analysis'), intake_kind='ADDITIONAL5_NATIVE', transport_root=str(assets/'contracts'),
         selected_native=contracts, selected_canonical=canonical_identity,
         canonical_bundle_sha256=canonical_identity['sha256'], comparison=dict(producer_commit=lock['producer_commit']),
         producer=dict(commit=lock['producer_commit'], tree=lock['producer_tree'],
@@ -57,6 +56,10 @@ def project(kit, assets, out):
     root, prepared = stage_prepare(config, subject, work)
     descriptor = finish(config, subject, work, root, prepared)
     accepted = admit(descriptor)
+    scientific = accepted['d']['scientific_binding']
+    need(scientific['subject'] == subject['subject_id'] and scientific['commit'] == cfg['commit'] and
+         scientific['tree'] == cfg['tree'] and scientific['canonical_sha256'] == canonical_identity['sha256'],
+         'CHECKOUT_DESCRIPTOR_CHANGED')
     source, _, receipt = prepare(accepted['descriptor'])
     check_features(accepted, source, receipt)
     _, slice_receipt = source_root_adapter(root/'source', descriptor)
@@ -99,13 +102,16 @@ def direct_maven(kit, args, out):
                 distributionProvenance='WRAPPER_DECLARED')
 
 
-def prepare_raw(kit, args):
+def prepare_raw(kit, args, plan):
     assets, out, root = args.assets.resolve(), args.out.resolve(), args.source_root.resolve()
     need(not out.exists(), 'FRESH_OUTPUT_NAMESPACE_REQUIRED')
     out.mkdir(parents=True)
     need(kit.git(root, 'status', '--porcelain') == '', 'CLEAN_CHECKOUT_REQUIRED')
     commit = kit.git(root, 'rev-parse', 'HEAD')
     tree = kit.git(root, 'rev-parse', 'HEAD^{tree}')
+    if plan is not None:
+        from raw_source import verify_checkout
+        verify_checkout(plan, dict(checkout=str(root), repository_key=args.repository_key, commit=commit, tree=tree))
     java = args.java_home.resolve()
     need(args.repository_key, 'REPOSITORY_KEY_REQUIRED')
     need(args.production_root, 'DECLARED_PRODUCTION_ROOT_REQUIRED')
@@ -113,7 +119,15 @@ def prepare_raw(kit, args):
                roots=[dict(path=p, role='PRODUCTION') for p in args.production_root], exclusions=args.exclude,
                build_descriptor=args.build_descriptor, java_home=str(java),
                direct_maven=direct_maven(kit, args, out), out=str(out))
-    freeze = dict(version='STEERDEC_RAW_INTAKE_V2', started_UTC=kit.now(),
+    contract = raw_contract()
+    ordered = classpath_names(contract)
+    need(kit.identity(assets/'ASSET_MANIFEST.json')['sha256'] == contract['asset_manifest_sha256']
+         and kit.read(assets/'ASSET_MANIFEST.json') == contract['members'], 'RAW_KIT_CONTRACT_CHANGED')
+    jars = [assets/name for name in ordered]
+    need(all(os.pathsep not in str(p) and kit.identity(p) == contract['members'][n]
+             for n, p in zip(ordered, jars)), 'RAW_JAVA_CLASSPATH_CHANGED')
+    freeze = dict(kit_sha256=contract['asset_manifest_sha256'], classpath_members=ordered,
+                  version='STEERDEC_RAW_INTAKE_V2', started_UTC=kit.now(),
                   intake_manifest_sha256=sha(marker('workflow_intake')), retained_manifest_sha256=sha(marker('intake')),
                   checkout=cfg, adapter_pin=kit.identity(assets/'ADAPTER_PIN.json'),
                   parser_pin=kit.identity(assets/'PARSER_RUNTIME_LOCK.json'),
@@ -121,9 +135,10 @@ def prepare_raw(kit, args):
                   no_old_scientific_inputs=True, baseline_count_limit=1, experimental_repair='OFF')
     kit.write(out/'PREPARATION_FREEZE.json', freeze)
     kit.write(out/'intake-config.json', cfg)
-    parser = assets/'parser-runtime/parser-real-project-analyzer-0.1.0-SNAPSHOT.jar'
-    classpath = os.pathsep.join(map(str, [parser, *sorted((assets/'parser-runtime/lib').glob('*.jar'))]))
+    parser = jars[0]
+    classpath = os.pathsep.join(map(str, jars))
     classes = out/'bridge-classes'
+    need(os.pathsep not in str(classes), 'JAVA_CLASSPATH_SEPARATOR_IN_OUTPUT')
     classes.mkdir()
     kit.command([java/'bin/javac', '-proc:none', '-cp', classpath, '-d', classes, kit.HERE/'PrepareCheckout.java'],
                 out/'commands/01-compile-bridge.json')
@@ -134,17 +149,21 @@ def prepare_raw(kit, args):
     kit.command([java/'bin/java', '-Xmx512m', '-jar', parser, authority, 'VALIDATED_ANALYSIS_PACKAGE'],
                 out/'commands/03-fresh-parser.json')
     need(kit.git(root, 'status', '--porcelain') == '', 'CHECKOUT_MUTATED')
-    need(kit.git(root, 'rev-parse', 'HEAD') == commit, 'CHECKOUT_CHANGED')
-    return project(kit, assets, out)
+    need(kit.git(root, 'rev-parse', 'HEAD') == commit and kit.git(root, 'rev-parse', 'HEAD^{tree}') == tree,
+         'CHECKOUT_CHANGED')
+    return project(kit, assets, out, cfg)
 
 
-def baseline(kit, args, release, descriptor):
+def baseline(kit, args, release, descriptor, accepted):
     from completion_status_v1 import completion
     receipt = args.out / "commands/04-baseline.json"
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (release / "code", HERE))),
                PYTHONDONTWRITEBYTECODE="1")
+    binding = args.out/'BASELINE_INPUT.json'
+    kit.write(binding, accepted)
     child = kit.command([sys.executable, "-B", "-P", "-m", "baseline_maker_v1.run",
-                         "--descriptor", descriptor, "--config", release / "metadata/METHOD_CONFIG.json",
+                         "--descriptor", descriptor, "--accepted-input", binding, "--accepted-sha256", sha(binding),
+                         "--config", release / "metadata/METHOD_CONFIG.json",
                          "--out", args.baseline_out, "--provider-data", args.provider_data,
                          "--cache", args.cache], receipt, env, check=False)
     result = completion(args.baseline_out, descriptor, run_id="current_monolith",
@@ -159,7 +178,9 @@ def baseline(kit, args, release, descriptor):
     # has reloaded the files. Keep the retained process check and bind its output.
     answer = json.loads(child.stdout.splitlines()[-1])
     verified = answer['completions']['current_monolith']
-    need(answer['status'] == result['status'] == 'BASELINE_SEALED_SUCCESS' and
+    need(answer['request']['prepared_input'] == accepted and
+         result['descriptor_sha256'] == accepted['source']['descriptor_sha256'] and
+         answer['status'] == result['status'] == 'BASELINE_SEALED_SUCCESS' and
          verified['producer_sha256'] == answer['producer_sha256'] == identity and
          verified['barrier_sha256'] == sha(args.baseline_out/'ALL_OUTPUTS_SEALED.json') and
          verified['terminal_sha256'] == sha(args.baseline_out/'current_monolith/TERMINAL_STATUS.json') and
@@ -180,6 +201,9 @@ def main():
     mode.add_argument("--source-root", type=Path)
     mode.add_argument("--prepared-descriptor", type=Path)
     parser.add_argument("--repository-key")
+    parser.add_argument("--composite-plan", type=Path)
+    parser.add_argument("--plan-sha256")
+    parser.add_argument("--accepted-sha256")
     parser.add_argument("--production-root", action="append")
     parser.add_argument("--exclude", action="append", default=[])
     parser.add_argument("--build-descriptor", default="pom.xml")
@@ -199,12 +223,30 @@ def main():
     kit.verify_assets(args.assets.resolve())
     # This process uses only the raw kit's pinned P5 modules for extraction.
     # The current Maker runs in a fresh interpreter with its own code root.
-    from prepared_input import admit, check_features
+    from prepared_input import admit, check_features, pair
+    from raw_source import preparation
+    plan = None
+    if args.composite_plan is not None:
+        need(sha(args.composite_plan) == args.plan_sha256, 'EXPECTED_COMPOSITE_PLAN')
+        plan = kit.read(args.composite_plan)
+        need(args.composite_plan.resolve() == args.out.resolve().parent/'RUN_PLAN.json' and
+             Path(plan['output_namespace']) == args.out.resolve().parent and
+             ((args.stage == 'prepare' and args.source_root and args.out.name == 'preparation') or
+              (args.stage == 'baseline' and args.prepared_descriptor and args.out.name == 'baseline_integration')),
+             'COMPOSITE_INPUT_LOCATION')
+    else:
+        need(args.plan_sha256 is None and args.accepted_sha256 is None, 'MISSING_COMPOSITE_PLAN')
+    accepted = None
     try:
         if args.prepared_descriptor:
             from global_k54.source import prepare
             args.out.mkdir(parents=True)
-            bundle = admit(args.prepared_descriptor)
+            if plan is not None:
+                marker_path = args.out.resolve().parent/'ACCEPTED_INPUT.json'
+                need(sha(marker_path) == args.accepted_sha256, 'ACCEPTED_INPUT_CHANGED')
+                accepted = preparation(marker_path.parent, plan, args.prepared_descriptor,
+                                       expected=kit.read(marker_path))
+            bundle = admit(args.prepared_descriptor, expected=accepted['source'] if accepted else None)
             descriptor = bundle["descriptor"]
             features, _, receipt = prepare(descriptor)
             check_features(bundle, features, receipt)
@@ -212,14 +254,19 @@ def main():
                       dict(status="PREPARED_INPUT", parser_executed=False, source_admission_receipt=receipt,
                            descriptor=str(descriptor), descriptor_identity=kit.identity(descriptor)))
         else:
-            descriptor = prepare_raw(kit, args)
+            descriptor = prepare_raw(kit, args, plan)
             bundle = admit(descriptor)
             receipt = kit.read(args.out / "INPUT_PREPARATION.json")["source_admission_receipt"]
             need(receipt["descriptor_sha256"] == bundle["descriptor_sha256"] and
                  receipt["manifest_sha256"] == bundle["manifest_sha256"], "Fresh preparation binding changed")
-        result = baseline(kit, args, release, descriptor) if release else None
+        accepted = accepted or dict(source=pair(bundle), scientific_binding=bundle['d']['scientific_binding'])
+        if plan is not None and args.stage == 'baseline':
+            from release_view import calibration_data
+            files = kit.read(release/'metadata/RELEASE_IDENTITIES.json')['files']
+            calibration_data(args.provider_data, {k[5:]: v for k,v in files.items() if k.startswith('code/')})
+        result = baseline(kit, args, release, descriptor, accepted) if release else None
         status = dict(status="BASELINE_SEALED_SUCCESS" if result else "PREPARED",
-                      completion=result, new_model_calls=result["new_model_calls"] if result else 0, descriptor=str(descriptor),
+                      accepted_input=accepted, completion=result, new_model_calls=result["new_model_calls"] if result else 0, descriptor=str(descriptor),
                       descriptor_sha256=bundle["descriptor_sha256"], manifest_sha256=bundle["manifest_sha256"])
     except Exception as exc:
         kit.write(args.out / "INTEGRATION_STATUS.json",

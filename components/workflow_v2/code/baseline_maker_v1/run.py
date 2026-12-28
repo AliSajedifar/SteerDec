@@ -19,12 +19,13 @@ from .completion import authenticate, subject, dispatch_counts
 def verify_frozen(config):
     root = Path(__file__).resolve().parents[2]
     marker = root/'metadata/RELEASE_IDENTITIES.json'
-    require(Path(config).samefile(root/'metadata/METHOD_CONFIG.json'), 'REGISTERED_METHOD_CONFIG_REQUIRED')
+    from release_view import method_config
+    config_bytes = method_config(root, config)
     release = read(marker)
     for name, expected in release['files'].items():
         member = (root/name).resolve()
         require(member.is_relative_to(root) and sha(member.read_bytes()) == expected, 'FROZEN_RELEASE_DRIFT:' + name)
-    cfg = read(config)
+    cfg = json.loads(config_bytes, object_pairs_hook=unique)
     require(cfg['version'] == VERSION, 'FROZEN_METHOD_VERSION')
     return cfg, release
 
@@ -71,7 +72,7 @@ def execute(a, runs, *, submission=None):
             all(Path(k).name == k and k not in ('', '.', '..') for k in keys), 'DISTINCT_RUN_IDS_REQUIRED')
     require(not out.exists(), 'FRESH_OUTPUT_NAMESPACE_REQUIRED')
     out.mkdir(parents=True)
-    prepared, terminals, caps = {}, {}, {}
+    prepared, terminals, caps, bundles = {}, {}, {}, {}
     failures = []
 
     def block(key, stage, status, exc):
@@ -82,22 +83,28 @@ def execute(a, runs, *, submission=None):
     for row in runs:
         key = row['run_id']
         try:
-            bundle = admit(row['descriptor'])
+            expected = row.get('prepared_input')
+            bundle = admit(row['descriptor'], expected=expected['source'] if expected else None)
+            if expected:
+                require(bundle['d']['scientific_binding'] == expected['scientific_binding'],
+                        'ACCEPTED_SCIENTIFIC_INPUT_CHANGED')
             if row.get('descriptor_sha256'):
                 require(bundle['descriptor_sha256'] == row['descriptor_sha256'], 'DESCRIPTOR_HASH')
             items = prepare_run(bundle['descriptor'], out/key, a.source_root)
             check_features(bundle, items[0], read(out/key/'SOURCE_RECEIPT.json'))
+            bundles[key] = bundle
             prepared[key] = items
         except Exception as exc:
             block(key, 'source', 'BLOCKED_SOURCE', exc)
 
+    from prepared_input import pair
     freeze = dict(version=VERSION, created_UTC=now(), config_sha256=digest(cfg),
                   request=submission or dict(form='ordinary'),
                   release_sha256=digest(release), producer_sha256=producer,
                   code_hashes={n[5:]: h for n,h in release['files'].items() if n.startswith('code/')},
                   parent_restoration_sha256=release['files']['metadata/RESTORATION_RECEIPT.json'],
                   python=sys.version, numerical_versions=[np.__version__, scipy.__version__, sklearn.__version__],
-                  source_inputs={key: dict(source_features_sha256=digest(x[0]), projection_sha256=digest(x[1]),
+                  source_inputs={key: dict(source=pair(bundles[key]), source_features_sha256=digest(x[0]), projection_sha256=digest(x[1]),
                       identifier_pool_sha256=digest(x[2]), vocabulary_sha256=digest(x[3]),
                       capsules_sha256=digest(x[4]), calibration_sha256=digest(x[5])) for key,x in prepared.items()},
                   runs=[dict(run_id=r['run_id'], pass_name=r['pass']) for r in runs],
@@ -106,6 +113,9 @@ def execute(a, runs, *, submission=None):
     try:
         # A source-only failure needs neither a GPU probe nor a provider.
         if prepared:
+            from workflow_calibration import load
+            calibration = getattr(a, 'calibration', None) or load(a.provider_data)
+            freeze['calibration'] = calibration.binding
             freeze['gpu'] = subprocess.check_output(
                 ['nvidia-smi','--query-gpu=name,memory.total,driver_version','--format=csv,noheader'],
                 text=True).strip()
@@ -113,10 +123,10 @@ def execute(a, runs, *, submission=None):
             require(freeze['numerical_versions'] == ['2.1.3','1.16.3','1.6.1'], 'PINNED_NUMERICAL_VERSIONS')
         save(out/'METHOD_FREEZE.json', freeze)
         if prepared:
-            os.environ['STEERDEC_PROVIDER_DATA'] = str(a.provider_data.resolve())
             t = time.perf_counter()
-            resources, guard, accounting, identity = provider(a.cache, out/'provider')
-            model = dict(identity=identity, tokenizer=accounting.identity, runtime=resources.runtime,
+            resources, guard, accounting, identity = provider(a.cache, out/'provider', calibration=calibration)
+            model = dict(identity=identity, tokenizer=accounting.identity, calibration=accounting.workflow_binding,
+                         runtime=resources.runtime,
                          load_seconds=time.perf_counter()-t)
             save(out/'MODEL_IDENTITY.json', model)
             for key, items in prepared.items():
@@ -134,6 +144,7 @@ def execute(a, runs, *, submission=None):
                 if key in terminals:
                     continue
                 try:
+                    admit(row['descriptor'], expected=pair(bundles[key]))
                     execute_one(prepared[key], resources, guard, accounting, out/key, cfg)
                     checked = subject(row['descriptor'], out/key, key)
                     terminals[key] = dict(run_id=key, status='SEALED', seal_sha256=digest(checked['seal']),
@@ -191,7 +202,22 @@ def arguments(parser=None):
  for n in ('config','out','provider-data','cache'):p.add_argument('--'+n,type=Path,required=True)
  return p
 def main():
- p=arguments();p.add_argument('--descriptor',type=Path,required=True);a=p.parse_args()
- result=execute(a,[dict(run_id='current_monolith',descriptor=str(a.descriptor),**{'pass':'primary'})])
- print(json.dumps(result,sort_keys=True),flush=True)
+    parser = arguments()
+    parser.add_argument('--descriptor', type=Path, required=True)
+    parser.add_argument('--accepted-input', type=Path)
+    parser.add_argument('--accepted-sha256')
+    args = parser.parse_args()
+    row = dict(run_id='current_monolith', descriptor=str(args.descriptor), **{'pass':'primary'})
+    request = None
+    if args.accepted_input is not None:
+        data = args.accepted_input.read_bytes()
+        require(sha(data) == args.accepted_sha256, 'EXPECTED_BASELINE_INPUT')
+        row['prepared_input'] = json.loads(data, object_pairs_hook=unique)
+        request = dict(form='prepared', prepared_input=row['prepared_input'])
+    elif args.accepted_sha256 is not None:
+        parser.error('--accepted-sha256 requires --accepted-input')
+    result = execute(args, [row], submission=request)
+    print(json.dumps(result, sort_keys=True), flush=True)
+
+
 if __name__=='__main__':main()

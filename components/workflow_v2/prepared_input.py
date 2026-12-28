@@ -21,12 +21,92 @@ def canonical_descriptor(path):
     return path.resolve(strict=True)
 
 
-def admit(path):
+# The pinned consumer and retained adapter read these exact members. Additional
+# producer roles are allowed, but cannot redirect these inputs to a sibling.
+ROLES = dict(consumer="consumer.py", context="native/context.json", facts="facts.jsonl",
+             source_index="native/source-index.json", components="native/components.json",
+             model_evidence="model-evidence/index.json", weighted_graph="native/weighted-graph.json",
+             cards="native/source-cards.json", metric_view="native/metric-view.json",
+             runtime_binding="runtime-binding.json", profile="profile.json",
+             projection="native/projection.json", implementation_binding="implementation-binding.json")
+
+
+def parser_digest(value):
+    """Parser-B uses compact UTF-8 without the SteerDec receipt newline."""
+    data = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    return sha256(data.encode("utf-8")).hexdigest()
+
+
+def pair(bundle):
+    return {name: bundle[name] for name in ("descriptor_sha256", "manifest_sha256")}
+
+
+def check_pair(bundle, expected=None):
+    actual = pair(bundle)
+    if expected is not None:
+        require(actual == expected, "Prepared descriptor or manifest differs from the accepted pair")
+    root = bundle["descriptor"].parent
+    for name, key in (("veriarch-input.json", "descriptor_sha256"), ("manifest.json", "manifest_sha256")):
+        require(identity(root / name)["sha256"] == actual[key], "Prepared source changed: " + name)
+    return actual
+
+
+def scientific_identity(root, descriptor, members):
+    """Reconstruct adapter_finish.finish without running the supplied consumer."""
+    roles = descriptor["roles"]
+    require(isinstance(roles, dict) and all(roles.get(k) == v for k,v in ROLES.items())
+            and all(name in members for name in roles.values()), "Unbound or redirected Parser-B role")
+    require(members[roles["consumer"]]["sha256"] == CONSUMER_SHA, "Unsupported data-only consumer version")
+
+    def data(role):
+        return read(safe(root, roles[role]))
+
+    scientific = descriptor["scientific_binding"]
+    profile = data("profile")
+    require(scientific["subject"] == descriptor["subject_id"] and
+            scientific["treatment"] == descriptor["treatment"] and
+            scientific["profile_sha256"] == parser_digest(profile) and
+            scientific["projection_sha256"] == parser_digest(data("projection")) and
+            descriptor["future_profile"] == profile["future_profile"], "Scientific profile or subject mismatch")
+    for role, key in (("facts", "facts"), ("source_index", "source_index"),
+                      ("model_evidence", "model_evidence"), ("implementation_binding", "implementation")):
+        require(members[roles[role]]["sha256"] == scientific[key + "_sha256"],
+                "Scientific binding changed: " + role)
+    # Earlier bundles without a renderer declaration can only omit it as a unit.
+    if "renderer_binding" in roles or "renderer_sha256" in scientific or "renderer-binding.json" in members:
+        require(roles.get("renderer_binding") == "renderer-binding.json", "Renderer role")
+        renderer = data("renderer_binding")
+        require(renderer["schema"] == "veriarch-java-full-renderer-binding-v1" and renderer["members"] and
+                parser_digest(renderer["members"]) == scientific["renderer_sha256"], "Renderer binding changed")
+    runtime = data("runtime_binding")
+    require(runtime["schema"] == "veriarch-java-runtime-binding-v1" and runtime["members"],
+            "Missing consumer runtime binding")
+    input_id = parser_digest(scientific)
+    require(descriptor["input_id"] == input_id and descriptor["preparation_id"] == "parser-b:" + input_id,
+            "Parser-B input or preparation ID changed")
+    index = data("model_evidence")
+    require(index["schema"] == "veriarch-full-type-evidence-index-v1" and
+            index["facts"] == roles["facts"] and index["source_index"] == roles["source_index"] and
+            index["facts_identity"] == members[roles["facts"]], "Evidence index differs from the descriptor")
+    context = data("context")
+    require(context["preparation_id"] == descriptor["preparation_id"], "Context preparation ID changed")
+    config = context["configuration"]
+    axis = config["entity_ids"]
+    atoms = sorted(data("components"), key=lambda item: item["component_id"])
+    require(axis and len(axis) == len(set(axis)) and config["constraints"] == [] and
+            [r["component_id"] for r in atoms] == axis and
+            all(r["entity_mass"] == 1 and r["entity_ids"] == [r["component_id"]] for r in atoms),
+            "Supported source TYPE axis and base constraints required")
+    return axis
+
+
+def admit(path, *, expected=None):
     """Check all roles and bytes before anyone opens a feature store or a cache."""
     path = canonical_descriptor(path)
     root = path.parent
     marker = safe(root, "manifest.json")
-    manifest = read(marker)
+    manifest_bytes = marker.read_bytes()
+    manifest = json.loads(manifest_bytes, object_pairs_hook=unique)
     require(manifest["schema"] == "veriarch-java-b-manifest-v1", "Published Parser-B manifest required")
     members = manifest["members"]
     require(isinstance(members, dict) and path.name in members and "manifest.json" not in members,
@@ -39,28 +119,17 @@ def admit(path):
     require(actual == set(members) | {"manifest.json"}, "Unexpected/missing published source member")
     for name, expected in members.items():
         require(identity(safe(root, name)) == expected, "Published member changed: " + name)
-    descriptor = read(path)
+    descriptor_bytes = path.read_bytes()
+    require(sha256(descriptor_bytes).hexdigest() == members[path.name]["sha256"], "Descriptor changed")
+    descriptor = json.loads(descriptor_bytes, object_pairs_hook=unique)
     require(descriptor["schema"] == "veriarch-java-b-input-v1" and
             descriptor.get("baseline_required") is True and descriptor.get("chosen_k") is None and
             descriptor.get("universe_mode") == "B_FULL_SOURCE_TYPES_V1", "Unassigned full TYPE source required")
-    roles = descriptor["roles"]
-    required = {"consumer", "context", "facts", "source_index", "components", "model_evidence",
-                "weighted_graph", "cards", "metric_view", "runtime_binding"}
-    require(required <= roles.keys() and all(name in members for name in roles.values()),
-            "Bound descriptor roles required")
-    require(members[roles["consumer"]]["sha256"] == CONSUMER_SHA, "Unsupported data-only consumer version")
-    index = read(root / roles["model_evidence"])
-    require(index["facts"] == roles["facts"] and index["source_index"] == roles["source_index"],
-            "Evidence roles differ from the descriptor")
-    for role in ("facts", "source_index", "model_evidence"):
-        require(members[roles[role]]["sha256"] == descriptor["scientific_binding"][role + "_sha256"],
-                "Scientific binding changed: " + role)
-    config = read(root / roles["context"])["configuration"]
-    axis = config["entity_ids"]
-    require(axis and len(axis) == len(set(axis)) and config["constraints"] == [],
-            "Supported source TYPE axis and base constraints required")
-    return dict(descriptor=path, d=descriptor, type_order=axis,
-                descriptor_sha256=members[path.name]["sha256"], manifest_sha256=identity(marker)["sha256"])
+    axis = scientific_identity(root, descriptor, members)
+    bundle = dict(descriptor=path, d=descriptor, type_order=axis,
+                  descriptor_sha256=members[path.name]["sha256"], manifest_sha256=sha256(manifest_bytes).hexdigest())
+    check_pair(bundle, expected)
+    return bundle
 
 
 def check_features(bundle, features, receipt):
@@ -72,9 +141,7 @@ def check_features(bundle, features, receipt):
             receipt["source_features_sha256"] == digest(features) and
             features["descriptor_sha256"] == receipt["descriptor_sha256"] == bundle["descriptor_sha256"] and
             receipt["manifest_sha256"] == bundle["manifest_sha256"], "Prepared source binding changed")
-    for name, key in (("veriarch-input.json", "descriptor_sha256"), ("manifest.json", "manifest_sha256")):
-        require(identity(bundle["descriptor"].parent / name)["sha256"] == bundle[key],
-                "Source changed during preparation: " + name)
+    check_pair(bundle)
 
 
 def catalog_rows(bundle):

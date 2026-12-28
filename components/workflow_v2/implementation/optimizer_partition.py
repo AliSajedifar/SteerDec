@@ -17,7 +17,7 @@ VERSION='steerdec-partition-v1'
 EXTERNAL_SCHEMA='steerdec-external-partition-root-v1'
 START_SCHEMA='steerdec-partition-start-v1'
 EXTERNAL='EXTERNAL_PARTITION_INPUT'
-from prepared_input import admit as admit_source, canonical_descriptor, catalog_rows, check_features
+from prepared_input import admit as admit_source, canonical_descriptor, catalog_rows, check_features, check_pair, pair
 
 
 def authenticate_source(descriptor):
@@ -26,6 +26,7 @@ def authenticate_source(descriptor):
         try:
             descriptor = canonical_descriptor(descriptor)
             if descriptor in ctx.sources:
+                check_pair(ctx.sources[descriptor])
                 return ctx.sources[descriptor]
             s.producer(ctx)
             bundle = admit_source(descriptor)
@@ -39,7 +40,8 @@ def authenticate_source(descriptor):
 
 
 def project_identity(auth):
-    return dict(preparation_id=auth['d']['preparation_id'],descriptor_sha256=sha(auth['descriptor'].read_bytes()))
+    source = check_pair(auth)
+    return dict(preparation_id=auth['d']['preparation_id'],descriptor_sha256=source['descriptor_sha256'])
 
 
 def normalize(payload,auth):
@@ -98,7 +100,8 @@ def validate(project,partition):
         if 'native_state' in payload:
             require('constraints' in payload,'BINDING_ERROR','Known states must explicitly retain all active constraints')
             ref=payload['native_state'];target=a.checked_reference(ref,path);parent=a.load_parent(target)
-            require(project_identity(parent['auth'])==project_identity(auth),'BINDING_ERROR','Native state project mismatch')
+            require(project_identity(parent['auth']) == project_identity(auth) and pair(parent['auth']) == pair(auth),
+                    'BINDING_ERROR', 'Native state project mismatch')
             require('revision_id' not in ref or ref['revision_id']==parent['revision_id'],'BINDING_ERROR','Native revision mismatch')
             payload_agrees(normalized,parent)
         return dict(auth=auth,payload=dict(payload, schema_version=VERSION),normalized=normalized,parent=parent,path=path)
@@ -159,7 +162,7 @@ def bind_receipt(value,path,ctx,auth):
 
 
 def root_identity(normalized,auth,namespace,producer):
-    lineage=dict(descriptor_sha256=project_identity(auth)['descriptor_sha256'],external_partition_sha256=digest(normalized))
+    lineage=dict(check_pair(auth), external_partition_sha256=digest(normalized))
     content=snapshot_id(normalized['assignment'],normalized['catalog'],normalized['rules'],lineage)
     revision=digest(dict(schema=EXTERNAL_SCHEMA,content_snapshot_id=content,submission_namespace=namespace,producer_sha256=producer))
     return lineage,content,revision
@@ -198,6 +201,7 @@ def admit(project,partition,out):
         stage.mkdir(parents=True);exact(stage/'PARTITION.json',data['payload'])
         cfg,owners=original_partition(auth)
         bound,_=invoke(auth['descriptor'],stage/'original-consumer','bind',runtime_root=a.RELEASE/'code/consumer_runtime',configuration=cfg,assignment=owners)
+        check_pair(auth)
         a.validate_original(bound,auth)
         derived=a.derive_binding(bound,data['normalized'],revision,lineage,origin=EXTERNAL)
         exact(stage/'DERIVED_BINDING.json',derived);marker=stage/'EXTERNAL_ROOT.json'
@@ -302,7 +306,7 @@ def run(project,partition,out,cache):
             root=out.with_name(out.name+'.input')
             if root.exists():
                 parent=a.load_parent(root/'EXTERNAL_ROOT.json');payload_agrees(data['normalized'],parent)
-                require(project_identity(parent['auth'])==project_identity(data['auth']),'SOURCE_MISMATCH','Existing request project')
+                require(check_pair(parent['auth'])==check_pair(data['auth']),'SOURCE_MISMATCH','Existing request project')
             else:parent=admit(project,partition,root)
         return run_state(parent['path'],out,cache)
 

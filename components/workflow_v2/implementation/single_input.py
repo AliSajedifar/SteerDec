@@ -10,7 +10,9 @@ from single_adapter import VERSION, prepare, adapter_scope, checked_load
 def command(args,path):
     args=list(map(str,args));started=now();tick=time.perf_counter()
     with path.with_suffix('.log').open('w') as log:
-        done=subprocess.run(args,stdout=log,stderr=subprocess.STDOUT,text=True)
+        from release_view import HERE
+        done = subprocess.run(args, stdout=log, stderr=subprocess.STDOUT, text=True,
+                              env=dict(os.environ, PYTHONPATH=str(HERE), PYTHONDONTWRITEBYTECODE='1'))
     result=dict(args=args,started_UTC=started,ended_UTC=now(),seconds=time.perf_counter()-tick,returncode=done.returncode,log=str(path.with_suffix('.log')))
     exact(path,result);require(done.returncode==0,'CHILD_STAGE_FAILED:'+str(path));return result
 
@@ -33,11 +35,20 @@ def execute(a):
     from release_view import composite_releases
     native = Path(__file__).resolve().parents[1]
     maker, profile = composite_releases(native, a.release, a.maker_release, a.intake)
+    from workflow_calibration import load
+    from raw_source import preparation
+    maker_calibration = load(a.provider_data, maker)
+    native_calibration = load(native/'code', native)
+    root = a.source_root.resolve()
+    commit = subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
+    require(commit == a.expected_commit, 'DECLARED_CHECKOUT_COMMIT')
+    tree = subprocess.check_output(['git','-C',str(root),'rev-parse',commit+'^{tree}'],text=True).strip()
     gpu=subprocess.check_output(['nvidia-smi','--query-gpu=name','--format=csv,noheader'],text=True).splitlines()
     require(gpu==['NVIDIA L4'],'EXACTLY_ONE_L4_NO_SUBSTITUTE')
     out.mkdir(parents=True);clock=PhaseClock(out);tick=time.perf_counter();stage='admission'
     plan=dict(version=VERSION,mode='FRESH_RAW_COMPOSITE',run_id=a.run_id,created_UTC=now(),output_namespace=str(out),
-      declared_checkout=str(a.source_root.resolve()),expected_commit=a.expected_commit,repository_key=a.repository_key,
+      declared_checkout=str(root), expected_commit=commit, expected_tree=tree, repository_key=a.repository_key,
+      maker_calibration=maker_calibration.binding, native_calibration=native_calibration.binding,
       source_fallback_v2='OFF',experimental_repair='OFF',P5_B_C='RETAINED',P5_A='INACTIVE',
       limits=dict(baselines=1,optimizer_arms=1,starts=45,scans=45,rounds=15,commits=15,movements=15,focus_types=6,native_excluded_sets=10,candidate_rows='max(220,41*(K-1))'),
       native_profile=profile,release=str(native),release_manifest_sha256=sha((native/'metadata/RELEASE_IDENTITIES.json').read_bytes()),
@@ -48,6 +59,7 @@ def execute(a):
     from va.request_contract import REVISION as REQUEST_REVISION,EXPERIMENTS
     plan.update(request_contract=REQUEST_REVISION,optimizer_experiments=EXPERIMENTS)
     exact(out/'RUN_PLAN.json',plan)
+    selection = ['--composite-plan', out/'RUN_PLAN.json', '--plan-sha256', sha((out/'RUN_PLAN.json').read_bytes())]
     maker_calls = None
     work = None
     endpoint_complete = False
@@ -62,16 +74,22 @@ def execute(a):
               '--repository-key',a.repository_key,'--build-descriptor',a.build_descriptor,'--java-home',a.java_home,'--maven-home',a.maven_home,'--maven-archive',a.maven_archive]
             for value in a.production_root:cmd+=['--production-root',value]
             for value in a.exclude:cmd+=['--exclude',value]
-            command(cmd,out/'PREPARE_COMMAND.json')
+            command(cmd + selection,out/'PREPARE_COMMAND.json')
             prepared=read(out/'preparation/INTEGRATION_STATUS.json');require(prepared['status']=='PREPARED','FRESH_PREPARATION_COMPLETE')
             descriptor=Path(prepared['descriptor']);require(descriptor.resolve().is_relative_to(out/'preparation'),'FRESH_DESCRIPTOR_FROM_THIS_INVOCATION')
+            accepted = preparation(out, plan, descriptor)
+            exact(out/'ACCEPTED_INPUT.json', accepted)
+            accepted_sha = sha((out/'ACCEPTED_INPUT.json').read_bytes())
         stage='baseline_maker'
         with clock.segment('scientific_arm',stage=stage):
             command([sys.executable,'-B',a.intake,'baseline','--release',maker,'--assets',a.assets,'--out',out/'baseline_integration',
-              '--prepared-descriptor',descriptor,'--baseline-out',out/'baselines','--provider-data',a.provider_data,'--cache',a.cache],out/'MAKER_COMMAND.json')
+              '--prepared-descriptor',descriptor,'--baseline-out',out/'baselines','--provider-data',a.provider_data,'--cache',a.cache,
+              '--accepted-sha256', accepted_sha, *selection],out/'MAKER_COMMAND.json')
             completion=read(out/'baseline_integration/INTEGRATION_STATUS.json')
             require(completion['status']=='BASELINE_SEALED_SUCCESS' and
-                    completion['completion']['maker_manifest_sha256']==plan['maker_manifest_sha256'],
+                    completion['completion']['maker_manifest_sha256']==plan['maker_manifest_sha256'] and
+                    completion['accepted_input'] == accepted and
+                    sha((out/'ACCEPTED_INPUT.json').read_bytes()) == accepted_sha,
                     'CURRENT_INTAKE_COMPLETION')
             maker_calls = completion['new_model_calls']
         stage='native_bind'
@@ -95,7 +113,6 @@ def execute(a):
         from va.evidence import assemble
         from va.budgeted_history import VIEW
         from va.channel import bind,reset,NativeGate,focus_language
-        os.environ['STEERDEC_PROVIDER_DATA']=str(a.provider_data.resolve())
         evidence=assemble(descriptor,view=VIEW);token=bind(evidence,request_contract=m['run_spec']['request_contract'])
         def close():
             nonlocal resources
@@ -107,9 +124,9 @@ def execute(a):
             require(m['run_spec']['dispatch_authorized'],'LIVE_AUTHORITY_REQUIRED')
             with clock.segment('provider_setup',stage='optimizer'):
                 setup=out/'optimizer/provider';setup.mkdir()
-                resources=provider(a.cache,setup)
+                resources=provider(a.cache,setup,calibration=native_calibration)
                 client,accounting,native,_=resources[:4]
-                exact(out/'optimizer/PROVIDER_IDENTITY.json',dict(tokenizer=accounting.identity,runtime=read(setup/'infrastructure.json'),empty_loads=1,warmup_generations=0))
+                exact(out/'optimizer/PROVIDER_IDENTITY.json',dict(tokenizer=accounting.identity,calibration=accounting.workflow_binding,runtime=read(setup/'infrastructure.json'),empty_loads=1,warmup_generations=0))
             gate=NativeGate(focus_language().NativeGate(native.converter,native.vocabulary,out/'optimizer/native-focus'))
             return ObservedClient(client,out/'optimizer/MODEL_CALLS.jsonl'),accounting,gate,close
         try:

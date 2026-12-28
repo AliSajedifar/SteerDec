@@ -48,6 +48,23 @@ def marker(key):
     return path
 
 
+def raw_contract():
+    locator = read(ROOT/'config/routes.json')['raw_contract']
+    path = local(ROOT, locator['path'])
+    need(sha(path) == locator['sha256'], 'Raw contract changed')
+    return read(path)
+
+
+def classpath_names(contract):
+    """The producer uses the main JAR followed by sorted, direct lib/*.jar children."""
+    main = 'parser-runtime/parser-real-project-analyzer-0.1.0-SNAPSHOT.jar'
+    members = contract['members']
+    libs = sorted(n for n in members if n.startswith('parser-runtime/lib/')
+                  and n.count('/') == 2 and n.endswith('.jar'))
+    need(main in members and libs, 'Missing raw Java runtime contract')
+    return [main, *libs]
+
+
 def sources(key):
     """Logical member -> (one explicit, checked source locator, expected digest)."""
     manifest = read(marker(key))
@@ -129,6 +146,40 @@ def maker_identity(method):
                      "Maker code or restoration lineage mismatch")
             return identity
     raise ValueError("Unrecognized Maker method freeze")
+
+
+def calibration_data(directory, code):
+    """Used by inspection and both live providers. Return the bytes checked here."""
+    directory = Path(directory).resolve(strict=True)
+    name = 'tokenizer/TOKENIZER_REFERENCE.json'
+    reference = (directory/name).read_bytes()
+    need(sha256(reference).hexdigest() == code[name], 'TOKENIZER_REFERENCE_DRIFT')
+    rows = json.loads(reference)['calibrations']
+    need(isinstance(rows, list) and rows, 'EMPTY_TOKENIZER_CALIBRATION')
+    evidence = {}
+    for row in rows:
+        item = row['request_file']
+        need(Path(item).name == item and item not in ('', '.', '..') and chr(92) not in item,
+             'INVALID_CALIBRATION_PATH')
+        relative = 'tokenizer/' + item
+        data = (directory/relative).read_bytes()
+        need(sha256(data).hexdigest() == row['request_file_sha256'] == code[relative],
+             'TOKENIZER_REQUEST_BINDING:' + item)
+        evidence[item] = data
+    return reference, evidence
+
+
+def method_config(root, requested):
+    """A registered parent path may be an independent copy of the exact config."""
+    root = Path(root).resolve()
+    release = read(root/'metadata/RELEASE_IDENTITIES.json')
+    name = 'metadata/METHOD_CONFIG.json'
+    parent = local(ROOT, entry(release['layer']['parent'])['root'])
+    path = Path(requested).resolve(strict=True)
+    need(path in (root/name, parent/name), 'REGISTERED_METHOD_CONFIG_REQUIRED')
+    data = path.read_bytes()
+    need(sha256(data).hexdigest() == release['files'][name] == sha(root/name), 'METHOD_CONFIG_DRIFT')
+    return data
 
 
 def maker_release(requested=None):
