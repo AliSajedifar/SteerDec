@@ -37,7 +37,13 @@ def validate_registration(reg):
     if plan['mode']=='FRESH_RAW_COMPOSITE':
         require(plan['created_UTC']<=a['dispatch']['created_UTC'],'PROSPECTIVE_SINGLE_INPUT_PLAN')
         completion=read(Path(reg['completion_status']))
-        require(completion['status']=='BASELINE_SEALED_SUCCESS' and completion['completion']['seal_sha256']==digest(a['seal']) and completion['completion']['maker_manifest_sha256']==plan['maker_manifest_sha256'],'V1_3_ACTUAL_COMPLETION')
+        child = completion['completion']
+        require(completion['status'] == child['status'] == 'BASELINE_SEALED_SUCCESS' and
+                child['process_returncode'] == 0 and child['verified_completion'] == a['completion'] and
+                child['seal_sha256'] == digest(a['seal']) and
+                child['maker_manifest_sha256'] == plan['maker_manifest_sha256'] and
+                completion['new_model_calls'] == child['new_model_calls'] == len(a['evidence']['accepted_pages']),
+                'CURRENT_MAKER_COMPLETION')
         require(a['barrier']['run_count']==a['barrier']['final_baselines']==1,'ONE_FRESH_BASELINE')
     require(digest(a['seal'])==reg['seal_sha256'] and sha(a['descriptor'].read_bytes())==reg['descriptor_sha256'],'REGISTRATION_CURRENT_INPUT')
     study=Path(reg['study']);bound=read(study/'native/bind.json');receipt=read(study/'native/bind-receipt.json');request=read(study/'NATIVE_REQUEST.json')

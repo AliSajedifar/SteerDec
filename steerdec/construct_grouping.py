@@ -7,12 +7,17 @@ import sys
 
 def group_from_affinities(source, code, producer_sha256):
     # The caller has verified the pinned Maker source before importing it.
+    # The pinned constructor view has an exact member set even when the
+    # caller invokes the console entry without the interpreter's -B flag.
+    write_disabled = sys.dont_write_bytecode
     sys.path.insert(0, str(code))
     try:
+        sys.dont_write_bytecode = True
         import numpy as np
         from global_k62.construct import construct
         from global_k54.common import unique
     finally:
+        sys.dont_write_bytecode = write_disabled
         sys.path.pop(0)
 
     raw = Path(source).read_bytes()

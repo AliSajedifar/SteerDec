@@ -1,7 +1,7 @@
 """Immutable continuation records and iterative authenticated ancestry.
 
 No provider, model, candidate scan or automatic cycle is invoked here.
-Historical records are read by pinned, byte-verified V1.2/V1.1 producers.
+Historical records are read by the pinned standard or V1.2/V1.1 producer.
 """
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -110,7 +110,7 @@ def previous_parent(ctx, path, allow_own_active, producer_hash):
     ctx.counts['legacy_processes']+=1
     result=subprocess.run([sys.executable,str(a.RELEASE/'implementation/user_intent_previous.py'),str(release)],
         input=json.dumps(dict(path=str(path),allow_own_active=allow_own_active)),text=True,capture_output=True,env=env,check=False)
-    require(result.returncode==0,'BINDING_ERROR','Pinned V1.2/V1.1 validation failed: '+result.stderr[-3000:])
+    require(result.returncode==0,'BINDING_ERROR','Pinned previous producer validation failed: '+result.stderr[-3000:])
     parent=json.loads(result.stdout)
     for key in ('path','maker_manifest','root_manifest','original_bind','original_receipt','derived_binding'):
         if key in parent:parent[key]=Path(parent[key])

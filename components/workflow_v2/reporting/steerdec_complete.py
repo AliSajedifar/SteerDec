@@ -1,4 +1,4 @@
-"""Supported additive completion/reporting facade; frozen public entries remain unchanged."""
+"""Workflow v2 completion, reporting and explicit production-reader dispatch."""
 from pathlib import Path
 import argparse, json, sys, os
 for name in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','BLIS_NUM_THREADS','NUMEXPR_NUM_THREADS'):
@@ -8,8 +8,8 @@ from submission import add_inputs, submission
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest='command',required=True)
-    q=sub.add_parser('pre-maker');q.add_argument('--descriptor',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
+    p=argparse.ArgumentParser(description=__doc__, allow_abbrev=False); sub=p.add_subparsers(dest='command',required=True)
+    q=sub.add_parser('pre-maker', allow_abbrev=False);q.add_argument('--descriptor',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
     add_inputs(q);q.add_argument('--source-root',type=Path)
     q.add_argument('--cache',type=Path,required=True);q.add_argument('--provider-data',type=Path);q.add_argument('--config',type=Path)
     q=sub.add_parser('finalize');q.add_argument('--from-state',type=Path,required=True)
@@ -19,11 +19,11 @@ def main():
     for arg in ('descriptor','baseline','out'):q.add_argument('--'+arg,type=Path,required=True)
     q.add_argument('--baseline-run-id',required=True)
     for mode in ('run-state','apply-intent'):
-        q=sub.add_parser(mode)
+        q=sub.add_parser(mode, allow_abbrev=False)
         for arg in ('from-state','out','cache'):q.add_argument('--'+arg,type=Path,required=True)
         if mode=='apply-intent':q.add_argument('--intent-file',type=Path,required=True)
     for mode in ('export-composite','ordinary-report'):
-        q=sub.add_parser(mode)
+        q=sub.add_parser(mode, allow_abbrev=False)
         q.add_argument('--composite',type=Path,required=True);q.add_argument('--producer',choices=('production','small_n','production_v1','previous_production'),required=True)
         q.add_argument('--out',type=Path,required=True)
         if mode=='export-composite':

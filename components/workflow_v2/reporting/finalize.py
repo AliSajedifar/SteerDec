@@ -91,7 +91,13 @@ def finalize(from_state):
         link = safe['usage']['translation'].get('ownership')
         if link:
             references['translation_acceptance'] = ref(a.checked_reference(link['acceptance'], edited['path']), receipt_path)
-        stable = dict(schema='steerdec-offline-report-finalization-v2',
+        previous = read(receipt_path) if receipt_path.exists() else None
+        first_report = previous['original_status']['report_at_first_finalization'] if previous else report_status
+        need(first_report in ('CREATED_MISSING', 'PRESERVED_EXISTING'), 'INVALID_ORIGINAL_REPORT_STATUS')
+        original_status = dict(optimizer=result['status'], closure=record['closure'],
+                               report_at_first_finalization=first_report,
+                               producer_failures=evidence, delivery='UNVERIFIED')
+        stable = dict(schema='steerdec-offline-report-finalization-v2', original_status=original_status,
             result_state=ref(path, receipt_path), original_report=ref(report_path, receipt_path),
             derived_report=ref(derived_path, receipt_path), scientific_endpoint_complete=True,
             scientifically_closed=record['closure']['scientifically_closed'], report_complete=True,
@@ -101,9 +107,9 @@ def finalize(from_state):
             evaluation_timing_policy='Only saved evaluation observations are retained. Missing observations stay null.',
             preserved_failure_evidence=evidence,
             new_calls=dict(provider_setups=0, model_calls=0, translations=0, native_episodes=0, candidate_scans=0))
-        if receipt_path.exists():
-            old = read(receipt_path)
-            need({k: v for k, v in old.items() if k != 'finalization_seconds'} == stable, 'FINALIZATION_EVIDENCE_CHANGED')
+        if previous is not None:
+            need({k: v for k, v in previous.items() if k != 'finalization_seconds'} == stable,
+                 'FINALIZATION_EVIDENCE_CHANGED')
         else:
             atomic_create(receipt_path, dict(stable, finalization_seconds=time.perf_counter() - started))
         return dict(status='ENDPOINT_AND_REPORT_COMPLETE', report_action=report_status,
@@ -111,6 +117,7 @@ def finalize(from_state):
                     report_complete=True, delivery_complete=False, result_state=str(path),
                     report=str(derived_path), receipt=str(receipt_path), new_model_calls=0,
                     invocation=invocation('OFFLINE_FINALIZATION'), finalization_work=stable['new_calls'],
+                    original_status=original_status,
                     original_usage=dict(report=str(derived_path), field='report.usage',
                                         translation_status=safe['usage']['translation']['status'],
                                         optimizer_status=safe['usage']['optimizer']['status']))

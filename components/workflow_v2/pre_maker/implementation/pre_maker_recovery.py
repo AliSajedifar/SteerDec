@@ -59,12 +59,21 @@ def acceptances(out):
 
 
 def check_pending(out):
-    """An incomplete reservation is never a reason to provision a new allowance."""
+    """Rule out uncertainty and drift before any provider setup on recovery."""
+    from global_k55.protocol import accepted_call
     for directory in directories(out):
-        if any((directory/name).exists() for name in ('INTENT.json','RESPONSE.json','ACCEPTED.json',
-                                                        'OPERATIONAL_FAILURE.json','TRANSPORTED_REQUEST.json')):
-            require((directory/'ACCEPTED.json').is_file() and not (directory/'OPERATIONAL_FAILURE.json').exists(),
-                    'UNKNOWN_NOT_REISSUED', 'Unresolved prior call: ' + str(directory))
+        if not any((directory/name).exists() for name in ('INTENT.json', 'RESPONSE.json', 'ACCEPTED.json',
+                'OPERATIONAL_FAILURE.json', 'TRANSPORTED_REQUEST.json', 'VALIDATION.json')):
+            continue
+        required = ('INTENT.json', 'REQUEST.json', 'CAPACITY.json', 'RESPONSE.json', 'ACCEPTED.json')
+        require(not (directory/'OPERATIONAL_FAILURE.json').exists() and
+                all((directory/name).is_file() for name in required) and (out/'MODEL_IDENTITY.json').is_file(),
+                'UNKNOWN_NOT_REISSUED', 'Unresolved prior call: ' + str(directory))
+        model = read(out/'MODEL_IDENTITY.json')['identity']['identity']
+        source_hash = (read(out/'CATALOG.json')['catalog_id'] if directory == out/'translation'
+                       else digest(read(out/'maker/SOURCE_FEATURES.json')))
+        accepted_call(directory, read(directory/'REQUEST.json'), read(directory/'CAPACITY.json'),
+                      source_hash, model)
 
 
 def verified_translation(out, cat):
@@ -95,7 +104,7 @@ def verified_empty_translation(out, cat):
 
 def verify_calls(out, cat, source, spec, policy, decision):
     from global_k55.protocol import accepted_call
-    from global_k58.protocol import terms_result
+    from baseline_maker_v1.completion import concern_receipts
     work = out/'maker'
     model = read(out/'MODEL_IDENTITY.json')['identity']['identity']
     submission = read(out/'SUBMISSION.json')
@@ -103,26 +112,24 @@ def verify_calls(out, cat, source, spec, policy, decision):
         require(verified_translation(out, cat) == spec, 'BINDING_ERROR', 'Translation/specification mismatch')
     else:
         require(sm.compile_spec(submission['structured'], cat) == spec, 'BINDING_ERROR', 'Submitted specification')
-    pages = read(work/'PAGE_PLAN.json')['pages']
-    checks = read(work/'CONCERN_RESULTS.json')
-    blocks = {b['TYPE']: b for b in read(work/'CAPSULES.json')['blocks']}
-    require(len(pages) == len(checks), 'BINDING_ERROR', 'Concern page coverage')
-    for i, (page, check) in enumerate(zip(pages, checks), 1):
-        folder = work/'concern'/f'page_{i:03d}'
-        call = accepted_call(folder, page['request'], page['capacity'], digest(source), model)
-        validation = terms_result(call['response'], [blocks[h] for h in page['targets']])
-        require(check == read(folder/'VALIDATION.json') and check['validation'] == validation and
-                check['response_sha256'] == digest(call['response']) and
-                check['request_sha256'] == digest(page['request']), 'BINDING_ERROR', 'Concern response changed')
+    pages = concern_receipts(work, source, model)
+    expected = {work/name for name in pages}
+    if submission['intent'] is not None:
+        expected.add(out/'translation')
+    if policy['chosen_K'] is None:
+        expected.add(work/'K')
+    require(expected == {d for d in directories(out) if (d/'ACCEPTED.json').exists()},
+            'BINDING_ERROR', 'Unplanned or missing accepted calls')
     if policy['chosen_K'] is None:
         request = rt.k_payload(read(work/'K_PROFILE.json'))
         call = accepted_call(work/'K', request, read(work/'K_CAPACITY.json'), digest(source), model)
         require(decision['request_sha256'] == digest(request) and
                 decision['response_sha256'] == digest(call['response']) and
-                rt.k_result(call['response'], policy)['chosen_K'] == decision['chosen_K'],
+                all(decision[k] == v for k,v in rt.k_result(call['response'], policy).items()),
                 'BINDING_ERROR', 'Constrained K response changed')
     else:
-        require(decision['chosen_K'] == policy['chosen_K'], 'BINDING_ERROR', 'Fixed K changed')
+        require(decision['chosen_K'] == policy['chosen_K'] and decision['origin'] == policy['origin'] and
+                decision['domain'] == policy and decision['valid'] is True, 'BINDING_ERROR', 'Fixed K changed')
 
 
 def finish_delegated(auth,cat,out):
@@ -155,14 +162,17 @@ def verify_delegated(auth,cat,out):
     import optimizer_partition as partition
     import user_intent_adapter as bridge
     marker=out/'DELEGATED_COMPLETION.json';value=checked(marker,'steerdec-delegated-maker-completion-v2')
-    require(value['project']==partition.project_identity(auth) and value['catalog_id']==cat['catalog_id'],'BINDING_ERROR','Delegated source identity')
-    verified_empty_translation(out,cat)
+    require(value['status'] == 'SUCCESS_DELEGATED' and value['unique_baselines'] == 1 and
+            bridge.checked_reference(value['legacy_parent'], marker) == (out/'DELEGATED_MAKER_PARENT.json').resolve() and
+            value['project'] == partition.project_identity(auth) and value['catalog_id'] == cat['catalog_id'] and
+            read(out/'CATALOG.json') == cat, 'BINDING_ERROR', 'Delegated source identity')
+    spec = verified_empty_translation(out, cat)
     parent=bridge.load_parent(bridge.checked_reference(value['legacy_parent'],marker))
     require(parent['auth']['base'] == (out/'legacy/current_monolith').resolve() and
             parent['auth']['descriptor'] == auth['descriptor'] and
             parent['auth']['method']['request'] == dict(form='translated_empty',
                 submission_sha256=digest(read(out/'SUBMISSION.json')),
-                specification_sha256=digest(verified_empty_translation(out, cat))),
+                specification_sha256=digest(spec)),
             'BINDING_ERROR', 'Delegated child does not belong to this request')
     require(parent['revision_id']==value['native_revision_id'],'BINDING_ERROR','Delegated legacy endpoint changed')
     return value
@@ -208,7 +218,8 @@ def verify_sealed(auth,cat,out,cfg):
     work=out/'maker';seal=checked(work/'CONSTRAINED_SEAL.json','steerdec-constrained-maker-seal-v2')
     spec=read(out/'SPECIFICATION.json');policy=read(out/'K_POLICY.json');decision=read(work/'K_DECISION.json')
     trace=read(work/'CONSTRUCTION_RECEIPT.json');public=read(out/'CONSTRUCTED_PARTITION.json');source=read(work/'SOURCE_FEATURES.json')
-    require(seal['project']==partition.project_identity(auth) and seal['catalog_id']==cat['catalog_id'] and
+    require(seal['status'] == 'SEALED_BEFORE_EVALUATION' and seal['unique_baselines'] == 1 and
+        seal['project']==partition.project_identity(auth) and seal['catalog_id']==cat['catalog_id'] and
         seal['canonical_source_order_sha256']==digest(auth['type_order']) and source['type_ids']==auth['type_order'] and
         source['source_binding']==auth['f']['source_binding'] and seal['config_sha256']==digest(cfg),'BINDING_ERROR','Sealed source/configuration changed')
     require(spec==sm.compile_spec(spec,cat) and policy==sm.choose_policy(auth['type_order'],spec) and
@@ -232,5 +243,8 @@ def verify_sealed(auth,cat,out,cfg):
         {auth['type_order'][i]:trace['final_service_mapping'][str(j)] for j,core in enumerate(trace['final_cores']) for i in core}==normalized['assignment'] and
         not check_constraints(normalized['assignment'],spec['rules']),'BINDING_ERROR','Sealed ownership/constraints changed')
     attempts=sorted((out/'constructor_attempts').glob('*.json'))
-    require(len(attempts)==seal['constructor_executions'] and len(attempts)>=1,'BINDING_ERROR','Constructor accounting changed')
+    require(len(attempts) == seal['constructor_executions'] and len(attempts) >= 1 and
+            read(attempts[-1])['status'] == 'RETURNED' and
+            read(attempts[-1])['construction_sha256'] == digest(trace),
+            'BINDING_ERROR', 'Constructor accounting changed')
     return spec,policy,decision,public,seal

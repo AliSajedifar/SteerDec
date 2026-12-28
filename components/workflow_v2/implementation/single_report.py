@@ -28,7 +28,7 @@ def usage(out, auth, result, archive):
             # Omitted or invalid cache observations must stay unavailable.
             counters = {k: v if type(v) is int and v >= 0 else None for k, v in counters.items()}
             rows.append(dict(stage=name, dispatch=relative, acceptance_sha256=expected,
-                physical_starts=1, response_received=True, provider_usage=counters,
+                physical_starts=1, response_received=True, provider_done=True, provider_usage=counters,
                 generation_transport_seconds=returned['wall_seconds'], started_UTC=intent['started_UTC'],
                 ended_UTC=returned['completed_UTC'], context_input_tokens=intent['capacity']['input_tokens'],
                 options=read(folder/'REQUEST.json').get('options')))

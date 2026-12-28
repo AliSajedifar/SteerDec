@@ -1,6 +1,6 @@
 {
   "schema": "steerdec-components-v2",
-  "default_scientific_lineage": "workflow-ordinary-bae746d9",
+  "default_scientific_lineage": "workflow-ordinary-f1812e93",
   "qualification": "Workflow v2 is a source-only successor. No run or qualification is claimed. Historical results retain their original producers.",
   "components": {
     "ordinary": {
@@ -274,7 +274,7 @@
       "workflow": true,
       "layered": false,
       "manifest": "config/manifests/workflow_intake.json",
-      "manifest_sha256": "b545234437f291421fce3b1da57c1d0cf6ac1c130a6b87978ada210557a1fc7f"
+      "manifest_sha256": "e5af438df6722b7d1ae6de157241fe79e5283cbd6f1f4f6e11e0082a81cf9e00"
     },
     "workflow_ordinary": {
       "root": "components/workflow_v2/ordinary",
@@ -287,7 +287,7 @@
       "workflow": true,
       "layered": true,
       "manifest": "components/workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
-      "manifest_sha256": "bae746d9405768cf30382921aad294979f15e074bf3c4e9fdbc92c87d4539898"
+      "manifest_sha256": "f1812e937fa9ecb8e57285188d5161d4e3c0af0a1772cf014554ec4f165185af"
     },
     "workflow_small_n": {
       "root": "components/workflow_v2/small_n",
@@ -302,7 +302,7 @@
       "workflow": true,
       "layered": true,
       "manifest": "components/workflow_v2/small_n/metadata/RELEASE_IDENTITIES.json",
-      "manifest_sha256": "9c240105a6796a6c42ce24f6a45af03d1507d9c8cc1bd6425b9fc74eb7edc222"
+      "manifest_sha256": "eeef651435d5634c6993743c4becd1c6f8a2bc846dc38b56ca79599f3d99c016"
     },
     "workflow_standard": {
       "root": "components/workflow_v2/standard",
@@ -319,7 +319,7 @@
       "workflow": true,
       "layered": true,
       "manifest": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
-      "manifest_sha256": "68f17b0fb5b45d5b541e46a97b54731d96b5c2b3903fcf126f84b2a13b93d1b5"
+      "manifest_sha256": "2af7184d5410a062101ecbac797edda5b070bcac2d1427b927eaf07a0d2aa796"
     },
     "workflow_pre_maker": {
       "root": "components/workflow_v2/pre_maker",
@@ -338,7 +338,7 @@
       "workflow": true,
       "layered": true,
       "manifest": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
-      "manifest_sha256": "c39cf61ee77e4a44aa0b45a23bfcfba8b2790ac7a51c87f86f97f00fcb0cac70"
+      "manifest_sha256": "3b1089935750530f7a89d1c73a6b052bf700c72cd294cd23fe1dc5be7331a3fe"
     },
     "workflow_reporting": {
       "root": "components/workflow_v2/reporting",
@@ -351,7 +351,7 @@
       "workflow": true,
       "layered": true,
       "manifest": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
-      "manifest_sha256": "5d04396c3fd0a1603924b5ce5d33f8dfa9c69359734f155c1162550ae5c0d726"
+      "manifest_sha256": "07bb15ab7c09e001779d9d6a502e9e277c35525154bd6db8d7fe532aac1e9cf1"
     }
   },
   "routes": {
@@ -381,7 +381,7 @@
     "raw-intake": {
       "component": "workflow_intake",
       "entry": "components/workflow_v2/intake.py",
-      "purpose": "Raw Parser-B intake and completion bridge; external pinned asset kit required.",
+      "purpose": "Prepare with the separate raw kit. Baseline and run also require the selected ordinary Maker.",
       "status": "EXPLICIT",
       "arguments": [],
       "logical_entry": "intake.py",
@@ -516,12 +516,11 @@
           "workflow_intake"
         ],
         "production_v1": [
-          "ordinary",
-          "workflow_intake"
+          "ordinary"
         ],
         "previous_production": [
           "previous_production",
-          "workflow_intake"
+          "intake"
         ]
       }
     },
@@ -679,11 +678,11 @@
   },
   "release_resolver": {
     "path": "components/workflow_v2/release_view.py",
-    "sha256": "aa07a77e9aa5b474eb7293007fe3895949532693947ecfedf9dc620d1b895088"
+    "sha256": "4a8f3bd463e8e78abc973f4dab84f2b4f51746cd43266170ec2bdb87007b499c"
   },
   "previous_selector": {
     "path": "components/ordinary/CURRENT_RELEASE.json",
     "sha256": "7837af8ccedcdb4eafd149415380b33160073b8f1255ec590dbeb65ace978fb0"
   },
-  "selector_sha256": "83de4b6136e22bb6f2ace83d0b39602878e22531dd74cf6311d858fd2d139e00"
+  "selector_sha256": "b1f332091dbd2ea11d90892fe984ae3e00a180ed28c866bd1f8d38849d83e31b"
 }

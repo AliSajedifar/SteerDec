@@ -64109,37 +64109,37 @@
     },
     {
       "path": "config/manifests/workflow_intake.json",
-      "sha256": "b545234437f291421fce3b1da57c1d0cf6ac1c130a6b87978ada210557a1fc7f",
+      "sha256": "e5af438df6722b7d1ae6de157241fe79e5283cbd6f1f4f6e11e0082a81cf9e00",
       "members": 4
     },
     {
       "path": "components/workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "bae746d9405768cf30382921aad294979f15e074bf3c4e9fdbc92c87d4539898",
+      "sha256": "f1812e937fa9ecb8e57285188d5161d4e3c0af0a1772cf014554ec4f165185af",
       "members": 742,
       "parent_sha256": "ed0f1c741a206acf902634c5dc95645798f01028c8ca46f94d56d7c02a076cc9"
     },
     {
       "path": "components/workflow_v2/small_n/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "9c240105a6796a6c42ce24f6a45af03d1507d9c8cc1bd6425b9fc74eb7edc222",
+      "sha256": "eeef651435d5634c6993743c4becd1c6f8a2bc846dc38b56ca79599f3d99c016",
       "members": 742,
       "parent_sha256": "f0c2ef3206789c65cc380746c134ad5fa8df414864ef32a82e64dbc6279b3126"
     },
     {
       "path": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "68f17b0fb5b45d5b541e46a97b54731d96b5c2b3903fcf126f84b2a13b93d1b5",
+      "sha256": "2af7184d5410a062101ecbac797edda5b070bcac2d1427b927eaf07a0d2aa796",
       "members": 764,
       "parent_sha256": "4c102112a7cc93e9645856ff768a74be80d27d062a526c492ec290f2a45f873f"
     },
     {
       "path": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "c39cf61ee77e4a44aa0b45a23bfcfba8b2790ac7a51c87f86f97f00fcb0cac70",
+      "sha256": "3b1089935750530f7a89d1c73a6b052bf700c72cd294cd23fe1dc5be7331a3fe",
       "members": 8,
       "parent_sha256": "c8168cd3483521fa57c672406259f9f160b8fbf48db3f2e3e15a2a8632066731"
     },
     {
       "path": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "5d04396c3fd0a1603924b5ce5d33f8dfa9c69359734f155c1162550ae5c0d726",
-      "members": 11,
+      "sha256": "07bb15ab7c09e001779d9d6a502e9e277c35525154bd6db8d7fe532aac1e9cf1",
+      "members": 13,
       "parent_sha256": "7ff846f71b1d8c1070fbeb25477aa8ae15fc04a210962e7f98444652e6057375"
     }
   ],
@@ -64149,7 +64149,7 @@
     "base_commit": "ef3c5f8f256cf26a218d167dd6bc38ed52fc4ad4",
     "release_resolver": {
       "path": "components/workflow_v2/release_view.py",
-      "sha256": "aa07a77e9aa5b474eb7293007fe3895949532693947ecfedf9dc620d1b895088"
+      "sha256": "4a8f3bd463e8e78abc973f4dab84f2b4f51746cd43266170ec2bdb87007b499c"
     },
     "previous_selector": {
       "path": "components/ordinary/CURRENT_RELEASE.json",
@@ -64157,10 +64157,10 @@
     },
     "current_selector": {
       "path": "components/CURRENT_RELEASE.json",
-      "sha256": "83de4b6136e22bb6f2ace83d0b39602878e22531dd74cf6311d858fd2d139e00"
+      "sha256": "b1f332091dbd2ea11d90892fe984ae3e00a180ed28c866bd1f8d38849d83e31b"
     },
-    "default_lineage": "workflow-ordinary-bae746d9",
-    "registry_sha256": "6d8a196ac827660ac2e1b28550f14d6f711fa437c619465bc674497a26d21c27",
+    "default_lineage": "workflow-ordinary-f1812e93",
+    "registry_sha256": "66774c559e7c45cd3a5884358b57864026706cf7f6fd849332725a35909330f2",
     "member_resolution": "Layer overrides are relative to components/workflow_v2. Other logical members use the named parent root, including its unchanged external placements.",
     "changes": "Acceptance, recovery, provenance, fixed endpoint validation, usage and public dispatch. Original constructor, exact Q, budgets and focus policy retained.",
     "restoration": "Parent restoration receipts apply only to their original versions. Effective code hashes come from the corresponding successor files map.",

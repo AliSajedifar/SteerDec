@@ -19,24 +19,49 @@ SEALED = {
 }
 
 
-def accepted_pages(base, source, model):
+def concern_receipts(base, source, model):
+    """The validated page sequence must reproduce every persisted term decision."""
     from global_k55.protocol import accepted_call
-    from global_k58.protocol import k_payload
+    from global_k57.protocol import payload, terms_result
     plan = read(base/'PAGE_PLAN.json')
     paths = {}
     decisions = read(base/'CONCERN_RESULTS.json')
-    require(len(decisions) == len(plan['pages']), 'CONCERN_PAGE_COUNT')
+    blocks = {b['TYPE']: b for b in read(base/'CAPSULES.json')['blocks']}
+    targets = [key for key, block in blocks.items() if block['allowed_terms']]
+    empty = [key for key, block in blocks.items() if not block['allowed_terms']]
+    require(len(decisions) == len(plan['pages']) and
+            plan['eligible_TYPEs'] == targets == [h for page in plan['pages'] for h in page['targets']] and
+            plan['NO_SOURCE_TERMS'] == empty, 'CONCERN_PAGE_COVERAGE')
+    terms = {h: dict(terms=[], status='NO_SOURCE_TERMS', reason='NO_ALLOWED_SOURCE_TERMS',
+                     discarded_elements=[], duplicates_removed=[], truncated_valid_set=False) for h in empty}
     for index, (page, result) in enumerate(zip(plan['pages'], decisions), 1):
         directory = base/'concern'/f'page_{index:03d}'
-        receipt = accepted_call(directory, page['request'], page['capacity'], digest(source), model)
-        require(result == read(directory/'VALIDATION.json') and
-                result['request_sha256'] == digest(page['request']) and
-                result['response_sha256'] == digest(receipt['response']), 'PAGE_ACCEPTANCE_BINDING')
+        group = [blocks[h] for h in page['targets']]
+        request = payload(group)
+        require(page['request'] == request and page['request_sha256'] == digest(request) and
+                page['blocks_sha256'] == digest(group), 'CONCERN_REQUEST_CHANGED')
+        receipt = accepted_call(directory, request, page['capacity'], digest(source), model)
+        validation = terms_result(receipt['response'], group)
+        terms.update(validation['by_TYPE'])
+        require(result == read(directory/'VALIDATION.json') == dict(
+                page=index, targets=page['targets'], request_sha256=digest(request),
+                response_sha256=digest(receipt['response']), validation=validation), 'PAGE_ACCEPTANCE_BINDING')
         paths[directory.relative_to(base).as_posix()] = digest(read(directory/'ACCEPTED.json'))
+    require(terms == read(base/'TERM_DECISIONS.json'), 'CONCERN_DECISIONS_CHANGED')
+    return paths
+
+
+def accepted_pages(base, source, model):
+    from global_k54.protocol import bounds
+    from global_k55.protocol import accepted_call
+    from global_k58.protocol import k_payload, k_result
+    paths = concern_receipts(base, source, model)
     request = k_payload(read(base/'K_PROFILE.json'))
     receipt = accepted_call(base/'K', request, read(base/'K_CAPACITY.json'), digest(source), model)
     decision = read(base/'K_DECISION.json')
-    require(decision['request_sha256'] == digest(request) and
+    expected = k_result(receipt['response'], bounds(source['N']))
+    require(all(decision[key] == value for key, value in expected.items()) and
+            decision['request_sha256'] == digest(request) and
             decision['raw_response_sha256'] == digest(receipt['response']), 'K_ACCEPTANCE_BINDING')
     paths['K'] = digest(read(base/'K/ACCEPTED.json'))
     return paths
@@ -75,7 +100,10 @@ def subject(descriptor, base, run_id):
     receipt = read(base/'SOURCE_RECEIPT.json')
     check_features(bundle, f, receipt)
     exported = values['BASELINE_EXPORT.json']
-    require(exported['type_order'] == b['type_order'] and exported['N'] == n and
+    require(all(b[key] == exported[key] == value for key, value in h['provenance'].items()) and
+            h['configuration']['constraints'] == [] and
+            exported['services'] == [dict(id=s, name='Service ' + s[1:], TYPE_count=counts[s]) for s in services] and
+            exported['type_order'] == b['type_order'] and exported['N'] == n and
             exported['source_preparation_id'] == d['preparation_id'] and
             exported['descriptor_sha256'] == b['descriptor_sha256'] and
             exported['source_features_sha256'] == b['source_features_sha256'] and
@@ -87,7 +115,10 @@ def subject(descriptor, base, run_id):
             exported['validation_status'] == b['export_status'] == h['validation_status'] ==
             values['EXPORT_VALIDATION.json']['status'] == 'SCHEMA_AND_ASSIGNMENT_VALIDATED', 'EXPORT_BINDING')
     timing = read(base/'RUN_TIMING.json')
-    require(timing['sealed_UTC'] == seal['sealed_UTC'], 'POST_SEAL_TIMING_MISMATCH')
+    require(timing['sealed_UTC'] == seal['sealed_UTC'] and
+            timing['started_UTC'] <= timing['sealed_UTC'] and
+            0 <= timing['concern_dispatch_and_validation_seconds'] <= timing['concerns_to_seal_seconds'],
+            'POST_SEAL_TIMING_MISMATCH')
     method = read(producer/'METHOD_FREEZE.json')
     require(dispatch['method_freeze_sha256'] == digest(method) and method['runs'] == dispatch['runs'] and
             method['source_inputs'][run_id]['source_features_sha256'] == digest(f) and
@@ -104,6 +135,15 @@ def subject(descriptor, base, run_id):
                     method_sha256=digest(method), dispatch_sha256=digest(dispatch),
                     source_receipt_sha256=digest(receipt), producer_sha256=identity)
     if 'producer_sha256' in method:
+        provenance = method['source_inputs'][run_id]
+        require(provenance['capsules_sha256'] == digest(read(base/'CAPSULES.json')) and
+                provenance['calibration_sha256'] == b['calibration_sha256'] and
+                provenance['vocabulary_sha256'] == b['vocabulary_sha256'] and
+                b['code_sha256'] == {name.split('/')[-1]: value for name, value in method['code_hashes'].items()
+                                     if name.startswith('baseline_maker_v1/') and name.endswith('.py')
+                                     and name.count('/') == 1} and
+                method['code_hashes']['global_k62/construct.py'] == b['constructor_sha256'],
+                'MAKER_IMPLEMENTATION_OR_FEATURES_CHANGED')
         evidence['accepted_pages'] = accepted_pages(base, f, model['identity']['identity'])
     return dict(descriptor=descriptor, d=d, base=base, b=b, h=h, f=f, seal=seal,
                 dispatch=dispatch, method=method, evidence=evidence)
@@ -131,7 +171,8 @@ def authenticate(descriptor, base, run_id, *, barrier=None, single=True):
     if barrier is None:
         barrier = read(base.parent/'ALL_OUTPUTS_SEALED.json')
     terminal = read(base/'TERMINAL_STATUS.json')
-    require(terminal.get('status') == 'SEALED' and barrier.get('status') == 'COMPLETE',
+    require(terminal.get('status') == 'SEALED' and not terminal.get('cause') and
+            not terminal.get('traceback') and barrier.get('status') == 'COMPLETE',
             'MAKER_INVOCATION_NOT_COMPLETE')
     auth = subject(descriptor, base, run_id)
     seal, dispatch = auth['seal'], auth['dispatch']

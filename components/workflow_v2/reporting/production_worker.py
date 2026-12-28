@@ -39,10 +39,13 @@ def inspect(key, composite):
              plan['maker_manifest_sha256'] == PINS['dependencies']['production']['sha256'],
              'UNTRUSTED_MAKER_NATIVE_PAIR')
     else:
-        from bundle_runtime import completion_reader
-        from prepared_input import admit, check_features
-        completion_reader().completion(auth['base'].parent, auth['descriptor'], run_id=reg['baseline_run_id'])
-        check_features(admit(auth['descriptor']), auth['f'], read(auth['base']/'SOURCE_RECEIPT.json'))
+        # The frozen adapter remains authoritative for its native arm. Current
+        # selection additionally requires the same Maker evidence as maker-parent.
+        from maker_completion import authenticate
+        historical = authenticate(auth['descriptor'], auth['base'], reg['baseline_run_id'])
+        need(historical['seal'] == auth['seal'] and
+             historical['evidence']['producer_sha256'] == plan['release_manifest_sha256'],
+             'HISTORICAL_MAKER_BINDING')
     need(Path(reg['plan']).resolve() == out / 'RUN_PLAN.json' and Path(reg['study']).resolve() == native and
          Path(reg['release']).resolve() == release, 'COMPOSITE_REGISTRATION_PATH_MISMATCH')
     need(auth['h']['configuration']['constraints'] == [] and
@@ -90,6 +93,14 @@ def inspect(key, composite):
     if key in ('production', 'small_n'):
         from single_report import usage
         original_usage = usage(out, auth, result, archive)
+        saved = out/'report/USAGE.json'
+        if saved.is_file():
+            need(read(saved) == original_usage, 'CONFLICTING_ORDINARY_USAGE')
+        if not report_failure:
+            need(status['invocation'] == original_usage['invocation'] and
+                 status['new_model_calls'] == original_usage['total_scientific_calls'] and
+                 status['scientific_endpoint_complete'] is True and status['scientifically_closed'] is True and
+                 status['report_complete'] is True, 'CONFLICTING_COMPOSITE_STATUS')
     else:
         original_usage = dict(status='UNAVAILABLE', reason='HISTORICAL_MAKER_ACCEPTANCE_NOT_RETAINED')
     evidence = dict(composite_plan=out/'RUN_PLAN.json', composite_status=out/'COMPOSITE_STATUS.json',

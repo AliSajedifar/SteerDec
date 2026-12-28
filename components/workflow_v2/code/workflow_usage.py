@@ -34,13 +34,19 @@ def calls_from_member(members, audit, hint=None):
 
 def reduce_usage(rows, reserved_logical_calls, *, counts_known, all_responded, scope):
     """Reduce already authenticated occurrences; counts and measurements stay distinct."""
-    starts=sum(r['physical_starts'] for r in rows) if counts_known else None
-    responses=sum(r['response_received'] for r in rows)
-    counts_complete=counts_known and all_responded
+    known_starts = [r['physical_starts'] for r in rows if type(r['physical_starts']) is int]
+    starts = sum(known_starts) if counts_known else None
+    received = sum(r['response_received'] for r in rows)
+    # A transport response (including a provider error) does not by itself
+    # establish provider completion. Unknown completion stays distinct from 0.
+    done = sum(r['provider_done'] is True for r in rows)
+    completion_known = counts_known and all(
+        r['physical_starts'] == 0 or type(r['provider_done']) is bool for r in rows)
+    counts_complete = completion_known and all_responded and done == starts
     metric_values={}
     for key in METRICS:
         values=[r['provider_usage'][key] for r in rows if r['response_received'] and r['provider_usage'] is not None and r['provider_usage'].get(key) is not None]
-        full=counts_complete and len(values)==responses
+        full=counts_complete and len(values)==starts
         # A verified zero-start ledger establishes zero; missing rows do not.
         subtotal=sum(values) if values or starts==0 else None
         metric_values[key]=dict(status='RECORDED' if full else 'PARTIAL' if values else 'UNAVAILABLE',
@@ -60,9 +66,9 @@ def reduce_usage(rows, reserved_logical_calls, *, counts_known, all_responded, s
         reason=reason,
         scope=scope,
         reserved_logical_calls=reserved_logical_calls,physical_starts=starts,
-        completed_responses=responses if counts_known and (all_responded or all(
-            r.get("completion_reference") or r["physical_starts"] == 0 for r in rows)) else None,
-        observed_physical_starts=starts,observed_completed_responses=responses,
+        completed_responses=done if completion_known else None,
+        observed_physical_starts=sum(known_starts) if known_starts or counts_known else None,
+        observed_transport_responses=received, observed_completed_responses=done,
         counts_complete=counts_complete,provider_usage=metric_values,
         generation_transport_seconds=dict(total=sum(times) if timed else None,
             retained_subtotal=sum(times) if times or starts==0 else None,complete=timed,
@@ -113,7 +119,7 @@ def native_observations(result, archive, evidence_root, record, calls_hint=None)
         elif reserved=='NOT_RESERVED':
             need(starts==0 and not stage.get('completion'),'OBSERVATION_UNISSUED_CONFLICT')
         completion=call.get('completion')
-        received=False;usage=None;seconds=None;requests=[]
+        received=False;usage=None;seconds=None;requests=[];done=None
         if completion is not None:
             need(isinstance(completion,dict) and completion.get('logical_request_id')==lid,
                  'OBSERVATION_COMPLETION_OWNER')
@@ -130,6 +136,9 @@ def native_observations(result, archive, evidence_root, record, calls_hint=None)
                  type(completion.get('response_received')) is bool and
                  (not completion['response_received'] or len(requests) == 1), 'OBSERVATION_RESPONSE_STATUS')
             received=completion['response_received']
+            provider = completion.get('provider_object')
+            if received and isinstance(provider, dict) and type(provider.get('done')) is bool:
+                done = provider['done']
             usage=completion.get('usage')
             need(usage is None or isinstance(usage,dict),'OBSERVATION_USAGE_TYPE')
             if usage is not None:
@@ -144,7 +153,7 @@ def native_observations(result, archive, evidence_root, record, calls_hint=None)
             context_input_tokens=(stage.get('sizing') or {}).get('input_tokens'),
             options=(call.get('request') or {}).get('options'),
             logical_id=lid,reservation_status=reserved,physical_starts=starts,
-            response_received=received,physical_request_ids=[p['physical_request_id'] for p in requests],
+            response_received=received,provider_done=done,physical_request_ids=[p['physical_request_id'] for p in requests],
             request_reference=stage.get('request'),completion_reference=stage.get('completion'),
             provider_usage=usage,generation_transport_seconds=seconds))
     need(seen==set(expected),'OBSERVATION_STAGE_COVERAGE')
@@ -152,6 +161,12 @@ def native_observations(result, archive, evidence_root, record, calls_hint=None)
     usage=reduce_usage(rows,len(logical),counts_known=counts_known,all_responded=all_responded,scope='NATIVE_OPTIMIZER_ARM')
     timings=[];timing_ids=set()
     for span in audit.get('timings',[]):
+        # saved_timings and runner also retain unreadable spans and cleanup
+        # diagnostics. Neither is a measured duration or a reason to lose a report.
+        if span.get('status') == 'UNAVAILABLE' or span.get('scope') == 'cleanup_error':
+            timings.append(dict(span, duration_status='UNAVAILABLE', wall_seconds=None,
+                                cpu_seconds=None, additive=False))
+            continue
         identity=(span.get('invocation_id'),span.get('segment'))
         need(isinstance(identity[0],str) and type(identity[1]) is int and identity not in timing_ids,
              'OBSERVATION_TIMING_OCCURRENCE')
@@ -209,7 +224,7 @@ def translation_usage(edited, selected):
     need(usage is None or (usage.get('origin') == 'provider' and usage.get('duration_unit') == 'nanoseconds'
          and all(usage.get(k) is None or nonnegative(usage[k]) for k in METRICS)), 'TRANSLATION_USAGE')
     need(seconds is None or nonnegative(seconds), 'TRANSLATION_TRANSPORT_SPAN')
-    row = dict(stage='TRANSLATION', logical_id=details['logical_request_id'], response_received=True,
+    row = dict(stage='TRANSLATION', logical_id=details['logical_request_id'], response_received=True, provider_done=True,
                physical_starts=1, physical_request_ids=[details['physical_requests'][0]['physical_request_id']],
                provider_usage=usage, generation_transport_seconds=seconds, model_wall_seconds=raw['model_seconds'])
     return dict(reduce_usage([row], 1, counts_known=True, all_responded=True, scope='ACCEPTED_EDIT'),

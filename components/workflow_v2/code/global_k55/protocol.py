@@ -1,6 +1,6 @@
 """One immutable catalog and stateless pages; no semantic redispatch."""
 from pathlib import Path
-import json,time,traceback
+import json, os, time, traceback
 from global_k54.protocol import bounds,template
 from .common import *
 from .prompts import *
@@ -24,7 +24,16 @@ def capacity(request,accounting):
  return dict(input_tokens=n,input_bytes=size,output_reserve=reserve,num_ctx=32768,transport_byte_limit=131072,framed_sha256=sha(framed.encode()),fits=n+reserve<=32768 and size<=131072)
 
 def _binding(request, cap, source_hash, model):
-    require(cap.get('fits') is True, 'CAPACITY_BLOCKED_NO_DISPATCH')
+    from b6_q25_rc1.guard import identity
+    identity(model, 'ACCEPTED_CALL_MODEL')
+    frame = template(request).encode()
+    require(cap.get('fits') is True and cap['framed_sha256'] == sha(frame) and
+            cap['input_bytes'] == len(frame) <= cap['transport_byte_limit'] and
+            cap['output_reserve'] == request['options']['num_predict'] and
+            cap['num_ctx'] == request['options']['num_ctx'] and
+            0 <= cap['input_tokens'] <= cap['input_token_limit'] and
+            cap['input_tokens'] + cap['output_reserve'] <= cap['num_ctx'],
+            'CAPACITY_BLOCKED_NO_DISPATCH')
     require(request['model'] == model['target_model'], 'REQUEST_MODEL_BINDING')
     return dict(request_sha256=digest(request), source_features_sha256=source_hash,
                 capacity_sha256=digest(cap), model_identity=model)
@@ -35,7 +44,8 @@ def _acceptance(intent, receipt, after):
     response = receipt['response']
     require(isinstance(response, dict) and response.get('done') is True,
             'NO_COMPLETED_RESPONSE_NO_FORMAT_FALLBACK')
-    require(receipt['request_sha256'] == intent['request_sha256'] and
+    require(receipt['fresh_generation'] is True and receipt['completed_UTC'] >= intent['started_UTC'] and
+            receipt['request_sha256'] == intent['request_sha256'] and
             receipt['dispatch_namespace'] == intent['dispatch_namespace'], 'RESPONSE_BINDING')
     return dict(schema='steerdec-maker-acceptance-v2', status='ACCEPTED', done=True,
                 intent_sha256=digest(intent), response_sha256=digest(receipt),
@@ -70,7 +80,8 @@ def dispatch(request, cap, directory, resources, guard, source_hash):
     returned = directory/'RESPONSE.json'
     accepted = directory/'ACCEPTED.json'
     failure = directory/'OPERATIONAL_FAILURE.json'
-    if any(p.exists() for p in (intent, returned, accepted, failure)):
+    if any(p.exists() for p in (intent, returned, accepted, failure,
+                                directory/'VALIDATION.json', directory/'TRANSPORTED_REQUEST.json')):
         require(accepted.is_file(), 'AMBIGUOUS_DISPATCH_NO_RETRY')
         return accepted_call(directory, request, cap, source_hash, guard.live()['identity'])
 
@@ -95,7 +106,7 @@ def dispatch(request, cap, directory, resources, guard, source_hash):
         receipt = dict(request_sha256=digest(request), response=response,
                        wall_seconds=time.perf_counter()-tick, completed_UTC=now(),
                        dispatch_namespace=reservation['dispatch_namespace'], fresh_generation=True)
-        save(returned, receipt)
+        exact(returned, receipt)
         acceptance = _acceptance(reservation, receipt, guard.live())
     except Exception:
         save(failure, dict(ambiguous_completion=True, error=traceback.format_exc(),

@@ -48,6 +48,10 @@ def execute(a):
     from va.request_contract import REVISION as REQUEST_REVISION,EXPERIMENTS
     plan.update(request_contract=REQUEST_REVISION,optimizer_experiments=EXPERIMENTS)
     exact(out/'RUN_PLAN.json',plan)
+    maker_calls = None
+    work = None
+    endpoint_complete = False
+    report_complete = False
     try:
         commit=subprocess.check_output(['git','-C',str(a.source_root),'rev-parse','HEAD'],text=True).strip()
         require(commit==a.expected_commit,'DECLARED_CHECKOUT_COMMIT')
@@ -68,15 +72,21 @@ def execute(a):
             completion=read(out/'baseline_integration/INTEGRATION_STATUS.json')
             require(completion['status']=='BASELINE_SEALED_SUCCESS' and
                     completion['completion']['maker_manifest_sha256']==plan['maker_manifest_sha256'],
-                    'QUALIFIED_INTAKE_COMPLETION')
+                    'CURRENT_INTAKE_COMPLETION')
+            maker_calls = completion['new_model_calls']
         stage='native_bind'
         with clock.segment('preparation',stage=stage):
             m,source,auth,receipt=prepare(descriptor,out/'baselines/current_monolith','current_monolith',out/'optimizer',native,out/'RUN_PLAN.json',out/'baseline_integration/INTEGRATION_STATUS.json')
         if receipt['status'] == 'NATIVE_NOT_APPLICABLE':
-            exact(out/'COMPOSITE_STATUS.json', dict(status=receipt['status'], stage=stage, mode=plan['mode'],
-                  completed_UTC=now(), baseline_sealed=True, optimizer_started=False, endpoint_complete=False,
-                  report_complete=False, delivery_complete=False, applicability=receipt, phase_clocks=saved_phases(out)))
-            print(json.dumps(receipt), flush=True)
+            from workflow_usage import invocation
+            work = invocation('BASELINE_ONLY', maker=maker_calls)
+            status = dict(status=receipt['status'], stage=stage, mode=plan['mode'], completed_UTC=now(),
+                          baseline_sealed=True, optimizer_started=False, scientific_endpoint_complete=False,
+                          scientifically_closed=False, report_complete=False, delivery_complete=False,
+                          applicability=receipt, phase_clocks=saved_phases(out), invocation=work,
+                          new_model_calls=work['physical_starts'])
+            exact(out/'COMPOSITE_STATUS.json', status)
+            print(json.dumps(status), flush=True)
             return 2
         stage='optimizer';resources=None
         from r2_pair.cli import provider
@@ -114,19 +124,41 @@ def execute(a):
         exact(out/'optimizer/ENDPOINT_SEAL.json',seal)
         require(result['status']=='COMPLETE' and endpoint is not None and result['arms'][0]['scientifically_closed'],'OPTIMIZER_NOT_COMPLETE')
         require(result['arms'][0]['starts']>0,'NATIVE_BIND_IS_NOT_OPTIMIZER_EXECUTION')
+        endpoint_complete = True
         stage='official_report'
         with clock.segment('report_packaging',stage=stage):
             from single_report import report_fixed
             work = report_fixed(out,auth,receipt,result,seal)
-        exact(out/'COMPOSITE_STATUS.json',dict(status='COMPLETE',mode=plan['mode'],one_public_invocation=True,invocation=work,new_model_calls=work['physical_starts'],scientific_endpoint_complete=True,scientifically_closed=True,report_complete=True,delivery_complete=False,completed_UTC=now(),wall_seconds=time.perf_counter()-tick,
-          source_fallback_v2='OFF',experimental_repair='OFF',phase_clocks=saved_phases(out)))
-        print(json.dumps(read(out/'COMPOSITE_STATUS.json')),flush=True)
+        report_complete = True
+        status = dict(status='COMPLETE', mode=plan['mode'], one_public_invocation=True,
+                      invocation=work, new_model_calls=work['physical_starts'], baseline_sealed=True,
+                      scientific_endpoint_complete=True, scientifically_closed=True,
+                      report_complete=True, delivery_complete=False, completed_UTC=now(),
+                      wall_seconds=time.perf_counter()-tick, source_fallback_v2='OFF',
+                      experimental_repair='OFF', phase_clocks=saved_phases(out))
+        exact(out/'COMPOSITE_STATUS.json', status)
+        print(json.dumps(status), flush=True)
     except BaseException as exc:
-        save(out/'COMPOSITE_STATUS.json',dict(status='FAILED',stage=stage,mode=plan['mode'],completed_UTC=now(),wall_seconds=time.perf_counter()-tick,
-          baseline_seal_retained=(out/'baselines/current_monolith/FINAL_SEAL.json').is_file(),
-          endpoint_seal_retained=(out/'optimizer/ENDPOINT_SEAL.json').is_file(),
-          report_complete=False,delivery_complete=False,error=type(exc).__name__+': '+str(exc),traceback=traceback.format_exc(),quality_retry=False,phase_clocks=saved_phases(out)))
+        # A failed report never revokes a confirmed endpoint. Do not infer a
+        # physical call count from the presence of a model log or seal.
+        if stage == 'native_bind' and maker_calls is not None:
+            from workflow_usage import invocation
+            work = invocation('BASELINE_ONLY', maker=maker_calls)
+        failure = dict(status='FAILED', stage=stage, mode=plan['mode'], completed_UTC=now(),
+                       wall_seconds=time.perf_counter()-tick, invocation=work,
+                       new_model_calls=work['physical_starts'] if work is not None else None,
+                       baseline_seal_retained=(out/'baselines/current_monolith/FINAL_SEAL.json').is_file(),
+                       endpoint_seal_retained=(out/'optimizer/ENDPOINT_SEAL.json').is_file(),
+                       scientific_endpoint_complete=endpoint_complete, scientifically_closed=endpoint_complete,
+                       report_complete=report_complete, delivery_complete=False,
+                       error=type(exc).__name__+': '+str(exc), traceback=traceback.format_exc(),
+                       quality_retry=False, phase_clocks=saved_phases(out))
+        destination = out/'COMPOSITE_STATUS.json'
+        if destination.exists():
+            destination = out/'COMPOSITE_FAILURE.json'
+        exact(destination, failure)
         raise
+
 
 def main():
     p=argparse.ArgumentParser(description=__doc__, allow_abbrev=False);p.add_argument('mode',choices=['run'])

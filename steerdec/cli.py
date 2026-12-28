@@ -29,15 +29,31 @@ def file_hash(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def resolver(registry):
-    spec = registry["release_resolver"]
-    path = local_path(spec["path"])
-    if file_hash(path) != spec["sha256"]:
-        raise ValueError("Release resolver changed")
-    source = importlib.util.spec_from_file_location("release_view", path)
+def checked_module(name, path, expected):
+    if file_hash(path) != expected:
+        raise ValueError("Pinned distribution module changed: " + name)
+    source = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(source)
     source.loader.exec_module(module)
     return module
+
+
+def resolver(registry):
+    spec = registry["release_resolver"]
+    return checked_module("release_view", local_path(spec["path"]), spec["sha256"])
+
+
+def submission_id(name, action, rest, registry):
+    if name == "pre-maker":
+        mode, member = action, "implementation/submission.py"
+    elif name == "report" and action == "pre-maker":
+        mode, member = "execute", "submission.py"
+    else:
+        return None
+    key = registry["routes"][name]["component"]
+    path, expected = resolver(registry).sources(key)[member]
+    parser = checked_module("submission", path, expected)
+    return parser.preflight(rest[1:], mode, ROOT)
 
 
 def kit_status(assets, required):
@@ -110,7 +126,7 @@ def inspect_route(name, registry, *, action=None, assets=None, producer=None, cp
         component = components[key]
         pending.extend(component.get("dependencies", []))
         conditional.update(component.get("conditional_readers", []))
-        row = dict(verified=0, skipped=0, missing_external=0)
+        row = dict(verified=0, verified_external=0, skipped=0, missing_external=0)
         coverage[key] = row
         if not component.get("manifest"):
             row["status"] = "NO_MANIFEST"
@@ -152,8 +168,11 @@ def inspect_route(name, registry, *, action=None, assets=None, producer=None, cp
                 entry_checked = True
             if cpu and logical == "code/global_k62/construct.py":
                 constructor_checked = True
-            verified.add(relative)
-            row["verified"] += 1
+            if external:
+                row["verified_external"] += 1
+            else:
+                verified.add(relative)
+                row["verified"] += 1
         if not row["verified"]:
             uncovered.append(key)
         row["status"] = "COVERED" if row["verified"] else "NO_VERIFIED_MEMBERS"
@@ -169,7 +188,8 @@ def inspect_route(name, registry, *, action=None, assets=None, producer=None, cp
                 components=sorted(coverage), component_coverage=coverage, uncovered_components=sorted(uncovered),
                 conditional_readers_not_inspected=sorted(conditional - coverage.keys()),
                 verified_source_members=len(verified), required_external_assets=sorted(required),
-                missing_external_assets=sorted(missing), raw_intake_kit=kit,
+                verified_external_assets=sorted(required - missing), missing_external_assets=sorted(missing),
+                raw_intake_kit=kit,
                 declared_manifest_check="PASS" if source_ok else "INCOMPLETE",
                 declared_asset_check_passed=source_ok and not missing and kit["status"] in ("NOT_REQUIRED", "VERIFIED"),
                 execution_readiness="NOT_EVALUATED",
@@ -182,6 +202,9 @@ def inspect_route(name, registry, *, action=None, assets=None, producer=None, cp
 def option(rest, name):
     values = []
     for index, value in enumerate(rest):
+        flag = value.split("=", 1)[0]
+        if flag.startswith("--") and flag != name and name.startswith(flag):
+            raise ValueError("Use the full option " + name)
         if value == name:
             if index + 1 == len(rest) or rest[index+1].startswith("--"):
                 raise ValueError("Missing value for " + name)
@@ -210,6 +233,7 @@ def dispatch(name, route, rest, registry):
     if assets is not None:
         # Child paths are relative to the distribution root.
         assets = ROOT / Path(assets)
+    selected = submission_id(name, action, rest, registry)
     result = inspect_route(name, registry, action=action, producer=producer, assets=assets)
     if not result["declared_asset_check_passed"]:
         raise ValueError("Incomplete source or pinned assets. Use inspect for the exact requirements")
@@ -228,6 +252,8 @@ def dispatch(name, route, rest, registry):
     if component.get("workflow"):
         roots.append(local_path(registry["release_resolver"]["path"]).parent)
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPATH=os.pathsep.join(map(str, roots)))
+    if selected is not None:
+        env["STEERDEC_PRE_MAKER_SUBMISSION_SHA256"] = selected
     command = [sys.executable, "-B"]
     if route.get("module"):
         command += ["-P", "-m", route["module"]]

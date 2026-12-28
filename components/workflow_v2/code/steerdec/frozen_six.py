@@ -43,7 +43,11 @@ def scope_limit_stage(project,tables,info,r,stage_name,uses):
         current_round_uses=[u.record for u in uses])
     incumbent=tables[r['incumbent_table']]['selected'] if r.get('incumbent_table') else None
     transitioned = native_scope(r, s, sets, incumbent)
-    require(transitioned and s['status'] == 'NATIVE_SCOPE_LIMIT', 'native_scope_transition_required')
+    branch = 'RETAIN_COMMIT_THEN_NEW_PARENT' if incumbent else 'PROJECT_STOP'
+    require(transitioned and s['status'] == 'NATIVE_SCOPE_LIMIT' and
+            r.get('native_scope_branch') == branch and
+            (incumbent or r.get('terminal_reason') == 'NATIVE_SCOPE_LIMIT'),
+            'native_scope_transition_required')
     r['stages'].append(s)
 
 def native_scope(round_record,stage,combined,incumbent):

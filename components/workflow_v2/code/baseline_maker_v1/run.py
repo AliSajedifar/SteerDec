@@ -178,11 +178,11 @@ def execute(a, runs, *, submission=None):
         barrier['status'] = 'SEALED_OR_BLOCKED'
     save(out/'ALL_OUTPUTS_SEALED.json', barrier)
     require(barrier['status'] == 'COMPLETE', 'MAKER_BLOCKED: ' + str(out/'ALL_OUTPUTS_SEALED.json'))
-    for row in runs:
-        authenticate(row['descriptor'], out/row['run_id'], row['run_id'], single=False)
+    completions = {row['run_id']: authenticate(row['descriptor'], out/row['run_id'], row['run_id'],
+                                                 single=False)['completion'] for row in runs}
     print('MAKER_ALL_OUTPUTS_SEALED', len(seals), len(runs), flush=True)
     return dict(status='BASELINE_SEALED_SUCCESS', producer_sha256=producer, barrier=str(out/'ALL_OUTPUTS_SEALED.json'),
-                request=freeze['request'],
+                request=freeze['request'], completions=completions,
                 new_model_calls=barrier['actual_K_calls'] + barrier['actual_concern_calls'])
 
 

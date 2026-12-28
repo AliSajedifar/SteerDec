@@ -3,6 +3,7 @@
 Only a published edit can supply the reference. A directory name is never
 evidence of an operation and a raw reply is never an acceptance record.
 """
+import base64
 from pathlib import Path
 
 from global_k54.common import read, sha
@@ -17,6 +18,52 @@ def submission(parent, text, namespace, producer):
     key = dict(selected_revision=parent['revision_id'], intent_sha256=sha(text.encode()),
                producer_sha256=producer, submission_namespace=str(namespace))
     return dict(key, request_id=digest(key))
+
+
+def verify_occurrence(directory, request, details, physical):
+    """The provider records its ordered generation and both model checks durably."""
+    from steerdec.medium_capacity import MODEL_DIGEST
+    from steerdec.pilot_ollama import decode_provider
+    from workflow_usage import METRICS, nonnegative
+    pid = physical['physical_request_id']
+    events = [decode(line) for line in (directory/'EVENTS.jsonl').read_bytes().splitlines()]
+    events = [row for row in events if row['event'] in ('identity_check', 'transport_start', 'transport_result')]
+    require([row['event'] for row in events] ==
+            ['identity_check', 'transport_start', 'transport_result', 'identity_check'],
+            'BINDING_ERROR', 'Expected one translation between two identity checks')
+    before, start, result, after = events
+    require(result == dict(physical, event='transport_result') and
+            start['physical_request_id'] == pid and start['payload'] == physical['payload'] and
+            all(physical[k] == v for k, v in start.items() if k != 'event') and
+            physical['physical_index'] == 0 and not physical['ambiguous_generation'] and
+            physical['error'] is None and nonnegative(physical['duration_seconds']) and
+            details['elapsed_generation_transport_seconds'] == physical['duration_seconds'] and
+            details['http_status'] == 200 and details['raw_body_base64'] == physical['raw_body_base64'],
+            'BINDING_ERROR', 'Translation event and transport evidence disagree')
+    require(details['identity_checks'] == [before['decision'], after['decision']] and
+            details['model_digest'] == MODEL_DIGEST, 'BINDING_ERROR', 'Translation identity records')
+    for boundary, event in (('before', before), ('after', after)):
+        decision = event['decision']
+        require(event['boundary'] == boundary and event['generation_request_id'] == pid and
+                decision['ready'] is True and decision['identity_verified'] is True and
+                decision['model_digest'] == decision['expected_digest'] == MODEL_DIGEST,
+                'BINDING_ERROR', 'Translation model identity at ' + boundary)
+    provider = decode_provider(base64.b64decode(physical['raw_body_base64'], validate=True))
+    require(provider == details['provider_object'] and provider['done_reason'] == 'stop' and
+            provider['model'] == details['reported_model'] == details['requested_model'] == request['request']['model'],
+            'BINDING_ERROR', 'Translation provider response')
+    capacity = request['verification']['matched_token_accounting']
+    matched = details['matched_token_accounting']
+    require(matched['status'] == 'MATCHED' and matched['context_ids_equal'] is True and
+            capacity['input_tokens'] == matched['input_tokens'] == provider['prompt_eval_count'] and
+            capacity['tokenizer_identity'] == matched['tokenizer_identity'] and
+            provider.get('prompt_eval_cached_count') == matched['cached_tokens_included'],
+            'BINDING_ERROR', 'Translation token accounting')
+    # Preserve missing counters. Only present, valid provider fields can carry usage.
+    usage = details['usage']
+    require(usage['origin'] == 'provider' and usage['duration_unit'] == 'nanoseconds' and
+            all(usage.get(k) == (provider[k] if type(provider.get(k)) is int and provider[k] >= 0 else None)
+                for k in METRICS), 'BINDING_ERROR', 'Translation provider counters')
 
 
 def accepted(directory, parent, submitted, *, publish=False):
@@ -63,6 +110,7 @@ def accepted(directory, parent, submitted, *, publish=False):
             physical[0]['logical_request_id'] == logical and physical[0]['payload_sha256'] == request_hash and
             physical[0]['status'] == 200 and physical[0]['payload'] == payload,
             'BINDING_ERROR', 'Translation transport occurrence')
+    verify_occurrence(directory, request, details, physical[0])
     structured = decode(raw['content'])
     require(read(directory/'RESPONSE.json') == dict(raw, structured=structured),
             'BINDING_ERROR', 'Translation interpretation')
@@ -90,6 +138,7 @@ def check_edit(path, edit, parent):
             'BINDING_ERROR', 'Translation edit ownership')
     submitted = read(receipt.parent/'SUBMISSION.json')
     plan, raw = accepted(receipt.parent, parent, submitted)
-    require(submitted['request_id'] == edit['request_id'] and plan == edit['plan'],
+    require(submitted['request_id'] == edit['request_id'] and plan == edit['plan'] and
+            submitted['producer_sha256'] == edit['producer_sha256'],
             'BINDING_ERROR', 'Published edit differs from accepted translation')
     return raw

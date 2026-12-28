@@ -1,9 +1,9 @@
 {
   "version": "steerdec-pre-maker-intent-v2",
-  "standard_manifest_sha256": "68f17b0fb5b45d5b541e46a97b54731d96b5c2b3903fcf126f84b2a13b93d1b5",
+  "standard_manifest_sha256": "2af7184d5410a062101ecbac797edda5b070bcac2d1427b927eaf07a0d2aa796",
   "method_config_sha256": "0270032f0853da7856be7cca4719ad298508184a5135f2cfc29daaad6916e0e6",
   "restoration_receipt_sha256": "277fbcf8cf969d13a241b7e44930207df3756857f8d623c65b280d6b730d6c2e",
-  "production_pointer_sha256": "83de4b6136e22bb6f2ace83d0b39602878e22531dd74cf6311d858fd2d139e00",
+  "production_pointer_sha256": "b1f332091dbd2ea11d90892fe984ae3e00a180ed28c866bd1f8d38849d83e31b",
   "frozen_member_count": 764,
   "maker_sources": [
     {
@@ -14,7 +14,7 @@
     {
       "root": "standard",
       "path": "code/baseline_maker_v1/run.py",
-      "sha256": "e11849233a24846f980a82e0e04b98d229de63858b3165381e4d46c716f378f1"
+      "sha256": "3d80d1f3a153cfd8b66c08a1774f0e4b77568d33bd5ce056e927f557ec28b251"
     },
     {
       "root": "standard",
@@ -34,7 +34,7 @@
     {
       "root": "standard",
       "path": "code/global_k54/affinity.py",
-      "sha256": "924ccc281b8d577715a3ba9f0f62563e2bea1b6f362aab71d4023cc8cede398a"
+      "sha256": "284e3006592eee593ae13cd8e9b9f0413a1ec3d7558b7a1a81698fbcb554860d"
     },
     {
       "root": "standard",
@@ -84,17 +84,17 @@
     {
       "root": "standard",
       "path": "code/prepared_input.py",
-      "sha256": "b602587dbf5f291701a59c45ca81dec18f7b6489029c96d12f8f064ab2a90084"
+      "sha256": "fdc06cd461456c7bc4bbde189878806281392117999fcd473ab0504ad620d733"
     },
     {
       "root": "standard",
       "path": "code/global_k55/protocol.py",
-      "sha256": "249b5fe98d788c6773b22f66391f23173c66414851b76ffc4539625f9c86eebe"
+      "sha256": "643a78bcdb51c4fe1613bc66079ef621855bf41d73bb1c84efce13bd257fbe0c"
     },
     {
       "root": "standard",
       "path": "code/baseline_maker_v1/completion.py",
-      "sha256": "a70fe6d90b87ca2d14d3207cb0042d9f124164b0cb12f1cdea3949a1cca6dcf7"
+      "sha256": "7b4fc2a984062d43791c544b05b1d359acf8a3ac21f2208c6b2184f5314e45c7"
     },
     {
       "root": "standard",

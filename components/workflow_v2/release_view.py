@@ -55,12 +55,18 @@ def sources(key):
     parent = layer["parent"]
     need(sha(marker(parent)) == layer["parent_sha256"], "Parent release changed: " + parent)
     need(sha(Path(__file__)) == layer["resolver_sha256"], "Release resolver changed")
+    inherited = read(marker(parent))["files"]
     base = local(ROOT, entry(parent)["root"])
     overrides = layer["overrides"]
     need(overrides.keys() <= manifest["files"].keys(), "Unbound overrides")
     result = {}
     for name, digest in manifest["files"].items():
-        source = local(HERE, overrides[name]) if name in overrides else local(base, name)
+        if name in overrides:
+            source = local(HERE, overrides[name])
+        else:
+            if name in inherited:
+                need(digest == inherited[name], "Unacknowledged parent change: " + name)
+            source = local(base, name)
         result[name] = (source, digest)
     return result
 

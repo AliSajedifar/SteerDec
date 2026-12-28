@@ -58,7 +58,7 @@ Signed deltas are endpoint minus reference. ICP/NED percentage-point deltas are 
 
 ## Usage, time, and recovery
 
-`new_model_calls` on a live result covers physical generation starts in this invocation. The `invocation` record distinguishes reservations, physical starts and completed responses. A reused endpoint and offline `finalize` both have zero new calls. A recovered accepted translation may precede fresh optimizer starts. `original_usage` points to the observations of the producing operation. `finalization_work` describes offline work alone. These counts exclude provider setup loads.
+`new_model_calls` on a live result covers physical generation starts in this invocation. The `invocation` record distinguishes reservations, physical starts and completed responses. The original usage distinguishes `observed_transport_responses` from provider-confirmed `completed_responses`. A reused endpoint and offline `finalize` both have zero new calls. A recovered accepted translation may precede fresh optimizer starts. `original_usage` points to the observations of the producing operation. `finalization_work` describes offline work alone. These counts exclude provider setup loads. In `original_status`, `report_at_first_finalization` records whether a saved report existed or had to be derived.
 
 A continuation from `PARTITION_START.json` has no translation. An edit credits a translation only through a matching submission, selected revision, request, accepted response and edited revision. An adjacent translation directory proves nothing. Legacy ownership can be `UNAVAILABLE`.
 

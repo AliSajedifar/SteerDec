@@ -93,5 +93,3 @@ def repair(labels,a):
     output=canonical(z.tolist());validate(output,n);after=surrogate(output,a)
     assert after>=before-EPS and (not moves or after>before+EPS),'SURROGATE_REPAIR_INVARIANT'
     return output,dict(before=before,after=after,moves=moves,seconds=time.perf_counter()-start)
-
-

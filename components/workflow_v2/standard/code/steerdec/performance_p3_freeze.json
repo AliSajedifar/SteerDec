@@ -21,7 +21,7 @@
     "C"
   ],
   "semantic_reference": "unchanged weighted_representation / weighted_pilot; P1 full independent recount",
-  "user_intent_successor": "V1.2 revision-scoped service allocation only; assignment-rule semantics and native science unchanged",
+  "user_intent_successor": "Workflow v2 retains revision-scoped allocation, rejects ambiguous temporary references and orders unnamed TYPEs by canonical ID.",
   "workflow_parent_freeze_sha256": "70c7f5bd0dcd2976add30f4e9dbe8ed212b611547470923623c76e4800f73b7e",
   "workflow_revision": "steerdec-workflow-v2"
 }

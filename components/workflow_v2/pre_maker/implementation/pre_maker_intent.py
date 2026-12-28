@@ -42,7 +42,20 @@ def verify_receipt(path):
     require(not check_constraints(parent['assignment'],parent['rules']),'BINDING_ERROR','Receipt rules failed')
     cat = specmod.catalog(parent['auth'])
     require(cat == read(path.parent/'CATALOG.json'), 'BINDING_ERROR', 'Sealed catalog changed')
-    recovery.verify_sealed(parent['auth'],cat,path.parent,read(runtime.STANDARD/'metadata/METHOD_CONFIG.json'))
+    _, policy, decision, public, seal = recovery.verify_sealed(
+        parent['auth'], cat, path.parent, read(runtime.STANDARD/'metadata/METHOD_CONFIG.json'))
+    partition.payload_agrees(partition.normalize(public, parent['auth']), parent)
+    require(receipt['status'] == 'SUCCESS' and receipt['rules_satisfied'] is True and
+            receipt['unique_baselines'] == seal['unique_baselines'] == 1 and
+            receipt['constructor_executions'] == seal['constructor_executions'] and
+            receipt['alternative_baselines'] == receipt['optimizer_episodes'] == 0 and
+            receipt['K'] == decision['chosen_K'] == len(parent['catalog']) and
+            receipt['K_origin'] == decision['origin'] and receipt['allowed_K'] == policy['allowed_K'] and
+            receipt['Q_exact'] == parent['Q_exact'] and
+            bridge.checked_reference(receipt['artifacts']['standard_root'], path) == parent['path'] and
+            bridge.checked_reference(receipt['artifacts']['seal'], path) ==
+            (path.parent/'maker/CONSTRAINED_SEAL.json').resolve(),
+            'BINDING_ERROR', 'Constrained completion and selected parent disagree')
     return parent
 
 def build_and_admit(auth,cat,spec,policy,items,resources,guard,accounting,out,cfg):
@@ -187,6 +200,7 @@ def constrained(a, intent, specification, accept_translation, bundle, cfg):
         require((out/'SUBMISSION.json').is_file() or not any(p.name != 'execution.lock' for p in out.iterdir()),
                 'UNKNOWN_NOT_REISSUED', 'Unbound prior work')
         exact(out/'SUBMISSION.json',submission)
+        recovery.check_pending(out)
         if (out/'PRODUCTION_RECEIPT.json').exists():
             verify_receipt(out/'PRODUCTION_RECEIPT.json')
             return dict(read(out/'PRODUCTION_RECEIPT.json'), reused=True)
@@ -200,7 +214,6 @@ def constrained(a, intent, specification, accept_translation, bundle, cfg):
             save(out/'RESUME.json',dict(status='SEALED_REUSED',provider_setups=0,new_model_calls=0,
                 new_constructor_invocations=0,completed_UTC=now()))
             return result
-        recovery.check_pending(out)
         os.environ['STEERDEC_PROVIDER_DATA']=str(Path(a.provider_data).resolve())
         if specification is not None:
             spec=specmod.compile_spec(specification,cat);policy=specmod.choose_policy(auth['type_order'],spec)
@@ -249,7 +262,7 @@ def constrained(a, intent, specification, accept_translation, bundle, cfg):
         if resources is not None:resources.close()
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=['catalog','preview','execute','verify'])
+    p=argparse.ArgumentParser(description=__doc__, allow_abbrev=False);p.add_argument('mode',choices=['catalog','preview','execute','verify'])
     p.add_argument('--descriptor',type=Path);p.add_argument('--out',type=Path,required=True)
     add_inputs(p);p.add_argument('--source-root',type=Path)
     p.add_argument('--config',type=Path,default=runtime.STANDARD/'metadata/METHOD_CONFIG.json')

@@ -45,7 +45,7 @@ def admit(path):
             descriptor.get("universe_mode") == "B_FULL_SOURCE_TYPES_V1", "Unassigned full TYPE source required")
     roles = descriptor["roles"]
     required = {"consumer", "context", "facts", "source_index", "components", "model_evidence",
-                "weighted_graph", "cards", "metric_view"}
+                "weighted_graph", "cards", "metric_view", "runtime_binding"}
     require(required <= roles.keys() and all(name in members for name in roles.values()),
             "Bound descriptor roles required")
     require(members[roles["consumer"]]["sha256"] == CONSUMER_SHA, "Unsupported data-only consumer version")

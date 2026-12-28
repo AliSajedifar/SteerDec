@@ -34,7 +34,7 @@ def export_composite(composite, producer, out, receipt, admission):
     auth = p.authenticate_source(verified['descriptor'])
     payload = dict(schema_version=p.VERSION, project=p.project_identity(auth),
         services=[dict(id=sid, name=sid, entities=[e for e in auth['type_order'] if verified['assignment'][e] == sid]) for sid in verified['services']],
-        constraints=empty_rules(), producer=dict(name='SteerDec production composite endpoint', version='1'))
+        constraints=empty_rules(), producer=dict(name='SteerDec production composite endpoint', version='2'))
     normalized = p.normalize(payload, auth)
     need(normalized['assignment'] == verified['assignment'], 'EXPORT_ENDPOINT_OWNERS_MISMATCH')
     atomic_create(out, payload)
@@ -43,14 +43,15 @@ def export_composite(composite, producer, out, receipt, admission):
     parent = a.load_parent(parent['path'])
     p.payload_agrees(normalized, parent)
     need(Fraction(parent['Q_exact']) == Fraction(verified['Q_exact']) and parent['rules'] == empty_rules(), 'EXPORTED_NATIVE_Q_OR_RULE_MISMATCH')
-    value = dict(schema='steerdec-production-endpoint-export-v1', partition=ref(out, receipt), standard_root=ref(parent['path'], receipt),
+    value = dict(schema='steerdec-production-endpoint-export-v2', partition=ref(out, receipt), standard_root=ref(parent['path'], receipt),
         original_evidence={k:ref(v['path'], receipt) for k,v in verified['evidence'].items()},
         producing_release=producer, original_status=verified['original_status'], evidence_root_identity=verified['evidence_root_identity'], verification=verified['native_verification'],
         endpoint_state_id=verified['endpoint_state_id'], Q_exact=verified['Q_exact'], scientific_closure=verified['closure'],
         attribution='NEW_STANDARD_ROOT_AT_IMPORTED_ENDPOINT; earlier production history linked only by this receipt',
         new_model_calls=0)
     atomic_create(receipt, value)
-    return dict(status='EXPORTED_ADMITTED_RELOADED', partition=str(out), receipt=str(receipt), root=p.summary(parent))
+    return dict(status='EXPORTED_ADMITTED_RELOADED', partition=str(out), receipt=str(receipt), root=p.summary(parent),
+                new_model_calls=0, delivery_complete=False, original_status=verified['original_status'])
 
 
 def ordinary_report(composite, producer, out):
