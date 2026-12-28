@@ -22,9 +22,9 @@
   "normal_entrypoint": "workflow_v2/implementation/single_input.py",
   "release_manifest": {
     "path": "workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
-    "sha256": "27343a5e8147c126266d2e9d1aabeceda4df2a7ca3e01f8bc939f6acc3990754"
+    "sha256": "880881f437d6337620e60df574a9f4ea6a69769e36390bf885d9e31987e5f214"
   },
-  "default_lineage": "workflow-ordinary-27343a5e",
+  "default_lineage": "workflow-ordinary-880881f4",
   "qualification": "Source only. This workflow has not been executed or qualified.",
   "component": "workflow_ordinary",
   "resolver": "workflow_v2/release_view.py",

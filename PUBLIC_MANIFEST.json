@@ -36,7 +36,7 @@
     {
       "path": "components/CURRENT_RELEASE.json",
       "bytes": 1288,
-      "sha256": "6d1c6024b68d7ec5496b5fdfda0f944aa2fd6717924e3f1cddc491d7b7a903b0"
+      "sha256": "9aff2935b87b8810d0744195d5056066a3fd8021b3bc261586564b232e294c5b"
     },
     {
       "path": "components/README.md",
@@ -51775,8 +51775,8 @@
     },
     {
       "path": "components/workflow_v2/code/workflow_usage.py",
-      "bytes": 19570,
-      "sha256": "24dcc18537920fb629fa08e98d81c8848d10d33fbd475ceaeb59f55cfa435966"
+      "bytes": 20793,
+      "sha256": "2a6e8bef754068c1e013e2b17665dae306806287559ee03d429e19c076af7289"
     },
     {
       "path": "components/workflow_v2/implementation/intent_receipt.py",
@@ -51841,7 +51841,7 @@
     {
       "path": "components/workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
       "bytes": 87189,
-      "sha256": "27343a5e8147c126266d2e9d1aabeceda4df2a7ca3e01f8bc939f6acc3990754"
+      "sha256": "880881f437d6337620e60df574a9f4ea6a69769e36390bf885d9e31987e5f214"
     },
     {
       "path": "components/workflow_v2/pre_maker/implementation/pre_maker_intent.py",
@@ -51871,12 +51871,12 @@
     {
       "path": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
       "bytes": 1966,
-      "sha256": "4b6c1cdc38aff7459b9a80094b74d627b4b563ee75b63ebef2236d7865fe4f70"
+      "sha256": "860c9f7394f617b8bac9ddeed11e03469bb29b9b5a05a282ebcc76ccaebbe508"
     },
     {
       "path": "components/workflow_v2/pre_maker/metadata/PINS.json",
       "bytes": 5952,
-      "sha256": "d5562f16f00785e77b38b6331c1a134c7a2b8552c6749d580431a9c366df6d8e"
+      "sha256": "90aaa31748bddd19ddbc1a11a435aa3e9ad85595e26eae018037d18c8d3ebf0a"
     },
     {
       "path": "components/workflow_v2/prepared_input.py",
@@ -51901,7 +51901,7 @@
     {
       "path": "components/workflow_v2/reporting/PINS.json",
       "bytes": 5522,
-      "sha256": "48e50f73cb98ebb0590b8fde1b4b21abd33a4e8313ae8caba6716d8e79cb09a7"
+      "sha256": "26cc4bb998b342424194aa4f7c11170b6b8ade8256e13912d728d29d108e0566"
     },
     {
       "path": "components/workflow_v2/reporting/bundle_runtime.py",
@@ -51921,7 +51921,7 @@
     {
       "path": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
       "bytes": 2784,
-      "sha256": "16b03c05edc2a98c221f3e20f4c90efc8adc0cf51047f92c66f1bd3633e2152b"
+      "sha256": "6e73781e32d1a5c448171625f686602681f74901018b7ce09e593de1c1c07472"
     },
     {
       "path": "components/workflow_v2/reporting/no_intent.py",
@@ -51945,8 +51945,8 @@
     },
     {
       "path": "components/workflow_v2/reporting/production_worker.py",
-      "bytes": 14843,
-      "sha256": "5e8521c7fa909aad92c8693a5b32044c0a778ce737cd018c343ca579d1cd0440"
+      "bytes": 15036,
+      "sha256": "543087a60ac5f5b9a01b19006b5de7d29de76b69a94b712db4eeffe21c7af9e6"
     },
     {
       "path": "components/workflow_v2/reporting/steerdec_complete.py",
@@ -51955,13 +51955,13 @@
     },
     {
       "path": "components/workflow_v2/reporting/wrapper_observations.py",
-      "bytes": 9822,
-      "sha256": "b69801437ff9e3cd372715ccf375c4b06d8b7694659f3e115e3c8e10e390d98c"
+      "bytes": 11556,
+      "sha256": "28e394ce4213e0c7f7a5ee4f1b79e1e5107067fc2eb9e32da0c76a859a057231"
     },
     {
       "path": "components/workflow_v2/small_n/metadata/RELEASE_IDENTITIES.json",
       "bytes": 86933,
-      "sha256": "a16195c11fa9ece646ff91cfb9243a515fd5615a3aeef3fbd356d7c7e1a0b9ff"
+      "sha256": "2f4e9a33b47bcd3f118016c64b27a63a0fcb51a7ed3bd17d65a8c5367c90cd17"
     },
     {
       "path": "components/workflow_v2/standard/code/steerdec/performance_p3_freeze.json",
@@ -51976,7 +51976,7 @@
     {
       "path": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
       "bytes": 90773,
-      "sha256": "17e707a42c1cf426846af12a74e913bc051737ca3c0fddccc03f6946cf330899"
+      "sha256": "c08263e0921a65a9c87e233cbf414c67d284398f201de99b9a07453d75b24f2f"
     },
     {
       "path": "components/workflow_v2/submission.py",
@@ -52026,12 +52026,12 @@
     {
       "path": "config/routes.json",
       "bytes": 28904,
-      "sha256": "0555945563fad52ff53f3677c83b4fa126298b90aa6a1acdb43a97fe60860bb7"
+      "sha256": "276429237084b5b4c2b9c5195d3a96900c0bbf4cef775f46af0a924cd3297b66"
     },
     {
       "path": "config/source-lineage.json",
       "bytes": 4080467,
-      "sha256": "ce14437d3d7ad14f71cf8b3442b0145464f30bfab888b5b8e245dab40732c130"
+      "sha256": "dd15541940251134a6ea71d5a8c39c87b80140a61addf1572aa7826d95b87170"
     },
     {
       "path": "docs/architecture.md",

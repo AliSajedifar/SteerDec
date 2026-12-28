@@ -8,7 +8,7 @@
       "component": "workflow_pre_maker",
       "root": "workflow_v2/pre_maker",
       "manifest": "metadata/FEATURE_IDENTITIES.json",
-      "sha256": "4b6c1cdc38aff7459b9a80094b74d627b4b563ee75b63ebef2236d7865fe4f70",
+      "sha256": "860c9f7394f617b8bac9ddeed11e03469bb29b9b5a05a282ebcc76ccaebbe508",
       "members": 8
     },
     "previous_production": {
@@ -27,14 +27,14 @@
       "component": "workflow_ordinary",
       "root": "workflow_v2/ordinary",
       "manifest": "metadata/RELEASE_IDENTITIES.json",
-      "sha256": "27343a5e8147c126266d2e9d1aabeceda4df2a7ca3e01f8bc939f6acc3990754",
+      "sha256": "880881f437d6337620e60df574a9f4ea6a69769e36390bf885d9e31987e5f214",
       "members": 749
     },
     "standard": {
       "component": "workflow_standard",
       "root": "workflow_v2/standard",
       "manifest": "metadata/RELEASE_IDENTITIES.json",
-      "sha256": "17e707a42c1cf426846af12a74e913bc051737ca3c0fddccc03f6946cf330899",
+      "sha256": "c08263e0921a65a9c87e233cbf414c67d284398f201de99b9a07453d75b24f2f",
       "members": 774
     },
     "v11": {
@@ -71,11 +71,11 @@
       "component": "workflow_small_n",
       "root": "workflow_v2/small_n",
       "manifest": "metadata/RELEASE_IDENTITIES.json",
-      "sha256": "a16195c11fa9ece646ff91cfb9243a515fd5615a3aeef3fbd356d7c7e1a0b9ff",
+      "sha256": "2f4e9a33b47bcd3f118016c64b27a63a0fcb51a7ed3bd17d65a8c5367c90cd17",
       "members": 749
     }
   },
-  "production_pointer_sha256": "6d1c6024b68d7ec5496b5fdfda0f944aa2fd6717924e3f1cddc491d7b7a903b0",
+  "production_pointer_sha256": "9aff2935b87b8810d0744195d5056066a3fd8021b3bc261586564b232e294c5b",
   "production_wrappers": {
     "previous_production": {
       "files": {

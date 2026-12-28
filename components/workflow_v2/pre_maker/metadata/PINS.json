@@ -1,9 +1,9 @@
 {
   "version": "steerdec-pre-maker-intent-v2.2",
-  "standard_manifest_sha256": "17e707a42c1cf426846af12a74e913bc051737ca3c0fddccc03f6946cf330899",
+  "standard_manifest_sha256": "c08263e0921a65a9c87e233cbf414c67d284398f201de99b9a07453d75b24f2f",
   "method_config_sha256": "0270032f0853da7856be7cca4719ad298508184a5135f2cfc29daaad6916e0e6",
   "restoration_receipt_sha256": "277fbcf8cf969d13a241b7e44930207df3756857f8d623c65b280d6b730d6c2e",
-  "production_pointer_sha256": "6d1c6024b68d7ec5496b5fdfda0f944aa2fd6717924e3f1cddc491d7b7a903b0",
+  "production_pointer_sha256": "9aff2935b87b8810d0744195d5056066a3fd8021b3bc261586564b232e294c5b",
   "frozen_member_count": 774,
   "maker_sources": [
     {
@@ -139,7 +139,7 @@
     {
       "root": "standard",
       "path": "code/workflow_usage.py",
-      "sha256": "24dcc18537920fb629fa08e98d81c8848d10d33fbd475ceaeb59f55cfa435966"
+      "sha256": "2a6e8bef754068c1e013e2b17665dae306806287559ee03d429e19c076af7289"
     },
     {
       "root": "standard",
