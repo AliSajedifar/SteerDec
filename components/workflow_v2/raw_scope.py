@@ -1,5 +1,7 @@
 """Read the fresh Java intake contract from sealed files, independent of the live checkout."""
 from collections import Counter
+from pathlib import Path
+import maven_posix
 import posixpath
 import re
 from urllib.parse import unquote, urlsplit
@@ -119,6 +121,13 @@ def inventory(cfg, snapshot):
     return unit, roots, dict(entries=selected, manifestHash=checksum), decisions
 
 
+def verify_maven(out, direct, *, live=False):
+    from release_view import marker, raw_contract
+    registered = raw_contract()['members'][maven_posix.ARCHIVE]
+    adapter = read(marker('workflow_intake'))['files']['maven_posix.py']
+    maven_posix.verify(out, direct, registered, adapter, live=live)
+
+
 def verify_build(out, cfg, authority, unit, roots):
     data = authority['project_intake']
     meta = out/'intake'
@@ -134,6 +143,7 @@ def verify_build(out, cfg, authority, unit, roots):
     require(sorted(model[0]['sourceRoots'], key=lambda row: java_key(row['path'])) == expected,
             'RAW_MAVEN_SOURCE_ROOTS')
     direct = cfg['direct_maven']
+    verify_maven(out, direct)
     require(authority['environment']['direct_maven'] ==
             {re.sub(r'(?<!^)(?=[A-Z])', '_', k).lower(): v for k, v in direct.items()}, 'RAW_MAVEN_AUTHORITY')
     # Jackson serializes these four Java Paths as file URIs.
@@ -142,7 +152,9 @@ def verify_build(out, cfg, authority, unit, roots):
         uri = urlsplit(recorded[name])
         require(uri.scheme == 'file' and not (uri.netloc or uri.query or uri.fragment), 'RAW_MAVEN_URI')
         recorded[name] = unquote(uri.path)
-    require(recorded == direct and direct['distributionSha256'] == classpath['distributionSha256'],
+    require(recorded == direct and direct['distributionSha256'] == classpath['distributionSha256'] and
+            classpath['mavenVersion'] == maven_posix.VERSION and
+            posixpath.basename(unquote(urlsplit(classpath['distributionUrl']).path)) == maven_posix.ARCHIVE,
             'RAW_MAVEN_EXECUTION')
     environment = model[0]['environment']
     cp, resolved = classpath['compileClasspath'], classpath['resolutionArtifacts']
@@ -210,9 +222,14 @@ def verify_scope(out, cfg, authority):
 
 INTAKE_MEMBERS = ('source-inventory.json', 'subject-content-manifest.json', 'compile-classpath.json',
                   'effective-pom.xml', 'dependency-tree.txt', 'environment.json')
-RETAINED = ('PREPARATION_FREEZE.json', 'intake-config.json', 'authority.yaml',
+RETAINED = (*maven_posix.RETAINED, 'PREPARATION_FREEZE.json', 'intake-config.json', 'authority.yaml',
             'scope.json', 'ADAPTER_PIN.json', 'intake/project-model.json', 'intake/java-path-scope-ledger.json',
             *('intake/' + name for name in INTAKE_MEMBERS))
+
+
+def retained_members(cfg):
+    # verify_maven authenticates the content-addressed launcher name.
+    return (*RETAINED, Path(cfg['direct_maven']['executable']).name)
 
 
 def verify_projection(out, cfg, canonical, root):
