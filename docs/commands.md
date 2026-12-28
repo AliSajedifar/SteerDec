@@ -30,7 +30,7 @@ The full research workspace used `intent-execution prepare` and `consume`, bindi
 
 ## Build a grouping on CPU
 
-From the updated source root, run `python -B -m steerdec construct --input examples/shop-affinities.json --output grouping.json` with a fresh output filename. The command verifies the registered Maker source and invokes its fixed-K constructor on the supplied TYPE order and matrices. For the tested installation, ownership check and output, see the [newcomer Quickstart](quickstart.md).
+From the updated source root, run `python -B -m steerdec construct --input examples/shop-affinities.json --output grouping.json` with a fresh output filename. The command verifies just the registered CPU constructor and its source dependencies. Supply a whole-number K from 3 through `min(30, N)`. See the [Quickstart](quickstart.md).
 
 ## File-only tools
 
@@ -38,11 +38,14 @@ From the updated source root, run `python -B -m steerdec construct --input examp
 |---|---|
 | `python -B -m steerdec list` | Prints route purposes/status; no scientific import. |
 | `python -B -m steerdec inspect maker` | Hash-checks declared closure; missing assets may coexist with exit 0. |
-| `python -B -m steerdec check-assets maker` | Same report; exit 2 for missing assets, 0 for declared file/asset success. No execution-readiness claim. |
+| `python -B -m steerdec check-assets maker` | Exits 2 for missing assets or incomplete source coverage. A successful file check leaves execution readiness unevaluated. |
+| `python -B -m steerdec inspect raw-intake prepare` | Checks the intake sources and lists the separate kit. Use `baseline` or `run` to include the ordinary Maker. |
+| `python -B -m steerdec check-assets raw-intake baseline --assets /path/to/kit` | Also verifies the kit manifest and all its members. |
+| `python -B -m steerdec inspect report ordinary-report --producer small_n` | Includes the selected adapter and its ordinary Maker dependency. |
 | `python -B tools/install_assets.py --mapping /path/map.json --require-complete` | Verifies/copies supplied artifacts, checks all placements, exits 2 if incomplete. No download/model work. |
 | `python -B tools/export_source.py --output /new/outside/path/source.zip` | Positive source export with fixed metadata and readback; refuses an existing output or output inside this source root. |
 
-Unknown routes, changed manifest members and conflicting asset content fail. Check stderr as well as the exit status. Inspection accepts no producer arguments.
+Use `inspect ROUTE [ACTION]` or `check-assets ROUTE [ACTION]`. Omission selects the union of declared actions. `--producer` narrows a composite reader. `--assets` supplies the separate kit for raw actions. Inspect `component_coverage`, `uncovered_components`, `conditional_readers_not_inspected`, `missing_external_assets` and `raw_intake_kit`. Historical ancestry may require additional readers. A changed member or unknown action fails. A missing kit prevents `check-assets` success.
 
 ## Common scientific entries
 
@@ -54,11 +57,11 @@ All rows below follow `python -B -m steerdec run ROUTE --`. Paths are supplied v
 | `report maker-parent` | `--descriptor D --baseline SUBJECT_DIR --baseline-run-id current_monolith --out FILE` | Deterministic saved-Maker authentication and reference envelope. |
 | `report run-state` | `--from-state STATE --out NEW_DIR --cache K` | Native binding, one model/native episode, then finalization. |
 | `report apply-intent` | `--from-state STATE --intent-file TEXT --out NEW_DIR --cache K` | Translation/edit/native episode, except blank `NO_INTENT`. |
-| `report pre-maker` | `--descriptor D --out NEW_DIR --cache K` | Ordinary or constrained Maker. Optional `--intent-file` **or** `--spec-file`, `--source-root`, `--provider-data`, `--config`. Defaults use the pinned standard component; the two submission forms are mutually exclusive. |
+| `report pre-maker` | `--descriptor D --out DIR` | Supply `--cache K` for live work. Optional `--intent-file` **or** `--spec-file`, `--source-root`, `--provider-data` and `--config`. Omit the cache for offline completion with a verified seal and the original submission. |
 | `report finalize` | `--from-state COMPLETED_STATE` | Authenticates fixed endpoints and builds/preserves reports beside the state; may compute official metrics. |
 | `report observe` | `--from-state COMPLETED_STATE --out REPORT_DIR` | Authenticated native observation supplement; optional `--calls-file` must match the already-bound member. |
-| `report ordinary-report` | `--composite DIR --producer production --out FILE` | Fixed ordinary endpoint authentication and presentation; `previous_production` is the other allowed producer. |
-| `report export-composite` | `--composite DIR --producer production --out STEERDEC_PARTITION --receipt FILE --admission NEW_DIR` | Rule-free ordinary endpoint export, new standard root, separate provenance receipt; also accepts `previous_production`. |
+| `report ordinary-report` | `--composite DIR --producer production --out FILE` | Authenticates a sealed, closed ordinary endpoint and derives its presentation offline. Also accepts `small_n`, `production_v1` and `previous_production`. |
+| `report export-composite` | `--composite DIR --producer production --out STEERDEC_PARTITION --receipt FILE --admission NEW_DIR` | Exports a verified rule-free endpoint, creates a new standard root and saves provenance. Same four producer choices. |
 | `partition catalog` | `--project D --out FILE` | Source authentication and empty ownership template. |
 | `partition validate` | `--project D --partition FILE` | Ownership/rules/source validation, no admission. |
 | `partition admit` | `--project D --partition FILE --out NEW_DIR` | Full data-only native binding/cold restore. |
@@ -68,11 +71,15 @@ All rows below follow `python -B -m steerdec run ROUTE --`. Paths are supplied v
 | `partition convert-fqn` | `--project D --mapping FILE --out FILE` | Exact-unique-FQN conversion; complete service mapping required. |
 | `pre-maker catalog` | `--descriptor D --out FILE` | Source catalog for a structured pre-Maker specification. |
 | `pre-maker preview` | `--descriptor D --out FILE --spec-file FILE` | Compiles/validates a structured specification and K policy; this mode does not translate text. |
-| `pre-maker execute` | `--descriptor D --out NEW_DIR --cache K` | Direct feature entry; optional intent/spec/config/provider-data/source-root. Prefer facade for no-intent completion checks. |
+| `pre-maker execute` | `--descriptor D --out DIR` | Same live and offline rules as `report pre-maker`. Supply at most one text or JSON object file. |
 | `pre-maker verify` | `--out EXISTING_DIR` | Feature receipt verification; not a provider/readiness test. |
-| `intent apply-intent` | `--from-state STATE --intent-file TEXT --out NEW_DIR --cache K` | Direct V1.2 cycle; facade adds current finalization. |
+| `intent apply-intent` | `--from-state STATE --intent-file TEXT --out NEW_DIR --cache K` | Direct standard cycle. The reporting facade also finalizes the result. |
 
-The `ordinary run` raw command and required asset/toolchain flags are shown in [workflows](workflows.md#raw-java-input). `raw-intake prepare|baseline|run` requires `--assets`, `--out` and exactly one of `--source-root`/`--prepared-descriptor`. Baseline/run additionally require `--baseline-out`, `--provider-data`, `--cache`; raw mode needs the declared checkout/toolchain arguments. It does not take ordinary's `--expected-commit` flag: the outer ordinary composite owns that precheck. Prepared-descriptor mode explicitly reports `parser_executed=false`.
+For a direct Maker request, omit both `--accepted-input` and `--accepted-sha256` or supply both. The file must contain an object with `source` holding the exact `descriptor_sha256` and `manifest_sha256`, plus the matching `scientific_binding`. The flag digest covers the complete file bytes. A null, empty or partial envelope is invalid.
+
+The `ordinary run` command and toolchain arguments are shown in [workflows](workflows.md#raw-java-input). `raw-intake prepare|baseline|run` requires `--assets`, `--out` and exactly one of `--source-root` or `--prepared-descriptor`. Baseline and run also require `--baseline-out`, `--provider-data` and `--cache`. The composite carries its expected commit, checkout, repository key and tree into preparation and carries the accepted descriptor and manifest hashes through baseline generation and registration. Standalone prepared-descriptor mode reports `parser_executed=false`.
+
+For current native commands, `NATIVE_NOT_APPLICABLE` prints the eligibility counts and exits with code 2. A blank intent returns `NO_INTENT` successfully. A completed Maker baseline remains valid independently of native eligibility.
 
 ## Optional and historical routes
 
@@ -84,4 +91,6 @@ python -B -m steerdec run packed -- catalog --project /path/veriarch-input.json 
 
 Do not pass another `--source-policy` or `--route`; the public wrapper rejects those overrides. Even catalog publication on these entries writes a policy marker beside its output. Their states belong to those producers; use their retained readers and exact ancestry, not an arbitrary `report` facade. `prepared-reader` names a prepared predecessor producer, not a universal historical reader.
 
-`small-n` is the explicit ordinary applicability alternative. `legacy-report` exposes the prior facade and its own narrower command set; it is not the latest observation supplement. These entries remain references for deliberate variant use; they do not change the default or create new scientific qualification.
+`small-n run` selects the small-N native adapter. Its `--release` identifies that adapter and `--maker-release` identifies the ordinary Maker. See [both release paths](workflows.md#raw-java-input). Use `production` or `small_n` for the matching current composite, `production_v1` for the previous ordinary component and `previous_production` for the earlier intake wrapper.
+
+`report-v1` retains the preceding facade's `finalize`, `observe` and `ordinary-report` actions. `legacy-report` retains the older `finalize` and `ordinary-report` actions. Those frozen readers keep their own producer names and output formats. Use them only for their original evidence.

@@ -20,15 +20,25 @@ Use the original error, selected route, exact input/state, and output namespace 
 | `INVALID_PLAN`, ambiguity, `CONFLICT`, `NOT_APPLIED_BY_POLICY`, `CONSTRUCTION_BLOCKED` | Unsupported/stale intent, contradictory requirements, or the fixed greedy policy did not find a legal construction | Read the specific status, correct the request against the selected catalog, and make a new explicit request. Policy failure is not proof of global infeasibility; no silent rule relaxation. |
 | Incompatible producer/state or broken native reference | Wrong reader, isolated moved endpoint, missing ancestors, or attempted conversion by renaming files | Restore coherent original ancestry and use its producer-compatible reader. Preserve frozen originals; do not rewrite referenced hashes. |
 | `OUTPUT_EXISTS`, `DUPLICATE_MISMATCH`, `FRESH_OUTPUT_NAMESPACE_REQUIRED` | Namespace already belongs to a different/incomplete operation | For a genuinely new authorized run choose a new path. For recovery reconcile the existing journal; a new directory must not bypass uncertainty. |
-| `UNKNOWN_NOT_REISSUED`, ambiguous dispatch, active output | A request may have been issued without a complete authenticated response | Stop automatic retries. Preserve durable intent, captured response, worker/terminal and ledger evidence; reconcile the same operation before any subsequent action. |
+| `UNKNOWN_NOT_REISSUED`, ambiguous dispatch or active output | An issued request may lack original acceptance | Preserve the intent, raw response, acceptance if present, terminal and ledger. Reconcile this operation. A matching request digest alone cannot authorize recovery. |
+| Pre-Maker input rejected | Conflicting flags, a non-object specification or invalid preview | Use only one submission flag. Preview requires `--spec-file`. JSON `null` is invalid even with empty text. |
+| Temporary destination collides | A temporary reference, ID or display name identifies more than one service | Pick unambiguous aliases across the entire batch. Preserve imported IDs. |
+| `OPERATION_IN_PROGRESS` | A live writer holds the operation lock | Wait for that writer to finish. Recheck the endpoint and its receipt before attempting recovery. |
+| `STAGING_CONFLICT` or `STAGING_UNBOUND` | A staged destination cannot be tied to the same operation | Keep the stage, input, reservation and original revision. Only verified matching work may be promoted. |
+| `PUBLICATION_PENDING` | A constrained root lacks a final production receipt | Preserve the seal and all attempts. Repeat the original pre-Maker command without `--cache` for offline completion. |
+| `NATIVE_NOT_APPLICABLE` | A native request has fewer than six selectable components | Expect exit code 2 and no optimized endpoint. Preserve any completed baseline. |
+| `RAW_EFFECTIVE_SCOPE`, `RAW_EFFECTIVE_INVENTORY` or `RAW_ADAPTER_BINDING` | The effective parser inputs disagree with the approved scope or pinned implementation | Restore the complete original preparation and bundle. Keep the original checkout identity, exclusions, Maven choice and adapter pin. |
+| `MAKER_DOMAIN_CONFLICT` | The ordinary prior has no supported service count | Preserve the failure. There is no sealed baseline from this request. |
 | Colab cannot allocate an L4 | Resource/provisioning availability, not a scientific result | Save local preparation, wait for actual task-owned L4 confirmation, and reconcile any prior dispatch before launch. Do not take over another task's runtime or fall back locally. |
-| Maker returned but native binding fails | Maker barrier/subject seal/source/model/run ID is not complete or coherent | Inspect `ALL_OUTPUTS_SEALED.json`, subject terminal, `FINAL_SEAL.json`, and use literal run ID `current_monolith` for the prepared single-input route. |
-| Report is missing or conflicts | Endpoint may be valid while reporting is incomplete; existing report may belong to another schema/location | Use compatible `report finalize` only on a completed state. Preserve conflicting reports and original producer directory; do not delete or overwrite them to pass. |
+| Maker failed after producing a seal | Subject timing, terminal, export, counts or barrier may be missing or inconsistent | Keep the entire output. Only a coherent complete invocation with the literal run ID `current_monolith` can produce a new prepared Maker parent. |
+| Report is missing or conflicts | A fixed endpoint may be valid even after reporting failed | For standard results use `report finalize`. For a closed ordinary composite use `report ordinary-report` with the matching producer. Keep old reports in place and preserve failures. |
 | Unknown timing/tokens or partial observations | Required owned observations were never captured or are unavailable at the supported location | Keep nulls and completeness reasons. A known subtotal, successful supplement or elapsed notebook time is not complete cost. |
 
 ## Recovery, continuation, and a fresh run are different
 
-**Recovery** reconciles the same operation with its existing reservations, state and immutable receipts. An uncertain physical request is not automatically dispatched again.
+**Recovery** reconciles the same operation with its existing reservations, state and immutable receipts. An uncertain physical request is never automatically dispatched again.
+
+Repeat the original request unchanged after an interrupted initialization. Native registration and edit submission appear only after a complete private write. Pre-Maker can recover a matching initial `.part` prefix only before dispatch, with no unrelated output. Preserve private directories and fragments. An existing reservation or an unidentified attempt requires its original evidence.
 
 **Continuation** explicitly selects an authenticated completed endpoint and starts one new episode with its unchanged rules and the appropriate fresh namespace/counters. It does not pretend the earlier episode never happened.
 

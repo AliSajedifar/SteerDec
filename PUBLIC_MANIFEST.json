@@ -1,7 +1,7 @@
 {
   "schema": "steerdec-public-source-v1",
   "license_status": "Apache-2.0 for SteerDec project-owned material. Separate terms apply to third-party material and external assets.",
-  "qualification": "Source distribution. The CPU quickstart exercises the constructor; scientific workflows require the documented external assets and runtime.",
+  "qualification": "Workflow v2 is unexecuted. Scientific workflows require the documented external assets and runtime.",
   "members": [
     {
       "path": ".gitattributes",
@@ -10,8 +10,8 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 3751,
-      "sha256": "6d043fd35b88f801159468fbf30dbbb44df12e37d3d92e8793b2021ea6843ce6"
+      "bytes": 3851,
+      "sha256": "69d6239ec76e16347a2c0d96728b0e2c47407191a959613ba50ac2a7af0b08e1"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -25,8 +25,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 13004,
-      "sha256": "c0b155dc0799810423758600c39c809d64e860eb35b5ff46d60ac953fcb04ae0"
+      "bytes": 13159,
+      "sha256": "f90f180381822ee7ba8a31772be7253a3f8381d52a1acea24436995e3a2c3ea4"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -35,13 +35,13 @@
     },
     {
       "path": "components/CURRENT_RELEASE.json",
-      "bytes": 1142,
-      "sha256": "7837af8ccedcdb4eafd149415380b33160073b8f1255ec590dbeb65ace978fb0"
+      "bytes": 1288,
+      "sha256": "9aff2935b87b8810d0744195d5056066a3fd8021b3bc261586564b232e294c5b"
     },
     {
       "path": "components/README.md",
-      "bytes": 1125,
-      "sha256": "4416dd0ada7be495ced49644718ff151f771e2f3f8da3dddf41e7a473bec6907"
+      "bytes": 1131,
+      "sha256": "518a5ee30bce52e71ede88966a3aa3c705b53feedb3861e37962223676fba8b6"
     },
     {
       "path": "components/exclusion/release/standard/code/b6_q25_rc1/MODEL_LOCK.json",
@@ -18502,6 +18502,11 @@
       "path": "components/maker_bootstrap/deployment/bootstrap65.py",
       "bytes": 5135,
       "sha256": "a2e237db06d28c34bfa88fbc03c5320b4065f67536ca7bd1b49cd3e6ca5a86c0"
+    },
+    {
+      "path": "components/ordinary/CURRENT_RELEASE.json",
+      "bytes": 1142,
+      "sha256": "7837af8ccedcdb4eafd149415380b33160073b8f1255ec590dbeb65ace978fb0"
     },
     {
       "path": "components/ordinary/release/code/b6_q25_rc1/MODEL_LOCK.json",
@@ -51684,14 +51689,329 @@
       "sha256": "ceaab672f5bb5e96f5b409516973a66f962e5f00e581b3be13490cf850390650"
     },
     {
+      "path": "components/workflow_v2/README.md",
+      "bytes": 5388,
+      "sha256": "676e84f964431feffdbb4f4ca153af2572a622b1530daf9a47b467c1f50ecaed"
+    },
+    {
+      "path": "components/workflow_v2/code/baseline_maker_v1/completion.py",
+      "bytes": 15745,
+      "sha256": "23783162fe8e4aad43460b5f8a7c030cb88c702c14651a1040871e0b2c85226a"
+    },
+    {
+      "path": "components/workflow_v2/code/baseline_maker_v1/run.py",
+      "bytes": 15032,
+      "sha256": "096d61801277c95fba4e11d32d283010c08b6481b69fb0ffdf0b44eae6b69974"
+    },
+    {
+      "path": "components/workflow_v2/code/global_k54/affinity.py",
+      "bytes": 4616,
+      "sha256": "284e3006592eee593ae13cd8e9b9f0413a1ec3d7558b7a1a81698fbcb554860d"
+    },
+    {
+      "path": "components/workflow_v2/code/global_k54/official.py",
+      "bytes": 3103,
+      "sha256": "09ff499c81e070589ead93f09087ed6c2adccb3df9bb21e77db286aaadcdc666"
+    },
+    {
+      "path": "components/workflow_v2/code/global_k54/provider.py",
+      "bytes": 2100,
+      "sha256": "9cf6b3e2e583065c346ed4ad614f00d6fc47ca9a4265861f9bd20ae88c189cf4"
+    },
+    {
+      "path": "components/workflow_v2/code/global_k55/protocol.py",
+      "bytes": 11756,
+      "sha256": "e306cbfb6da3bdcdc0afd9eb9276892ccc82f200878894b05162c1230464ec25"
+    },
+    {
+      "path": "components/workflow_v2/code/r2_pair/baseline.py",
+      "bytes": 5539,
+      "sha256": "7dc632e901b5a20a1d8724790ea3c2c7e095f620a714452abe6c057cbe56fd2a"
+    },
+    {
+      "path": "components/workflow_v2/code/r2_pair/cli.py",
+      "bytes": 3596,
+      "sha256": "316aca753f01d7951c0aeb9be797738fa341c6178b28c60295acd42fcc2f0c6e"
+    },
+    {
+      "path": "components/workflow_v2/code/r2_pair/report.py",
+      "bytes": 22994,
+      "sha256": "c8d4450d40d3481900f29562aae9503109f92190e07095834794d1e31cc1da87"
+    },
+    {
+      "path": "components/workflow_v2/code/r2_pair/runner.py",
+      "bytes": 4260,
+      "sha256": "71969bacaf2e5ee1305d67c729beb4a9a6d4b9e06c1c6a2e06bbb9e456ca8031"
+    },
+    {
+      "path": "components/workflow_v2/code/steerdec/frozen_six.py",
+      "bytes": 9847,
+      "sha256": "124e4271e42200b7d8448389c97435f8834d6c55ca30019a3f3e1732a3861234"
+    },
+    {
+      "path": "components/workflow_v2/code/steerdec/user_intent.py",
+      "bytes": 20398,
+      "sha256": "3a1d87ba56a11b9e5f5a3465566c97da6e0cac241cc02f2975b220d26de97097"
+    },
+    {
+      "path": "components/workflow_v2/code/workflow_applicability.py",
+      "bytes": 628,
+      "sha256": "7a5a6f0c782a6da68cb430f4250dde1e94b6e4675fd1887467726f296836b105"
+    },
+    {
+      "path": "components/workflow_v2/code/workflow_calibration.py",
+      "bytes": 1893,
+      "sha256": "c92744281292a9825747bcd7bd5351edf9dc487e2dedefb016720e5aa95bd182"
+    },
+    {
+      "path": "components/workflow_v2/code/workflow_inputs.py",
+      "bytes": 6180,
+      "sha256": "ea87b9e2fca008a6e80f6062c35d3e086f7fb8706965cf1775537a1cc2d1879d"
+    },
+    {
+      "path": "components/workflow_v2/code/workflow_operations.py",
+      "bytes": 3642,
+      "sha256": "e324fec2991e6b6cad28b487fc3df1cd5710287c524c4682f83cd3411cf4c0d3"
+    },
+    {
+      "path": "components/workflow_v2/code/workflow_usage.py",
+      "bytes": 20793,
+      "sha256": "2a6e8bef754068c1e013e2b17665dae306806287559ee03d429e19c076af7289"
+    },
+    {
+      "path": "components/workflow_v2/implementation/intent_receipt.py",
+      "bytes": 10552,
+      "sha256": "96be959f160a0d25e801d8685d76462bbc1bdb38fba1eef4d7cee3f4c9708772"
+    },
+    {
+      "path": "components/workflow_v2/implementation/optimizer_partition.py",
+      "bytes": 24696,
+      "sha256": "e9ce87384254a4a60abba50e51d815afa5131ff7d76db7472142c690670ce0fe"
+    },
+    {
+      "path": "components/workflow_v2/implementation/single_adapter.py",
+      "bytes": 16187,
+      "sha256": "981d73a3e83ee26311b569355751651bc9fb824c59290f51c698aed55a47b60d"
+    },
+    {
+      "path": "components/workflow_v2/implementation/single_input.py",
+      "bytes": 15220,
+      "sha256": "a24ef37b9de67f09d568eddf84269610f3edf1b23b3ed5eaa82cf35097c8a277"
+    },
+    {
+      "path": "components/workflow_v2/implementation/single_report.py",
+      "bytes": 7786,
+      "sha256": "499fb0e6c30f2a88697f9c7da72e66b4c918a5291d550ca72e93769a1e503a44"
+    },
+    {
+      "path": "components/workflow_v2/implementation/user_intent_adapter.py",
+      "bytes": 52093,
+      "sha256": "905093da7bb2ca145f1376ed1af76dbedc0c27532b2bef4676226e6cf64b999a"
+    },
+    {
+      "path": "components/workflow_v2/implementation/user_intent_state.py",
+      "bytes": 28349,
+      "sha256": "17ae13dca29a58c9ea39b983292c6ed6414881ec69cfd7701215e6e852cb96c2"
+    },
+    {
+      "path": "components/workflow_v2/implementation/workflow_attempts.py",
+      "bytes": 6286,
+      "sha256": "abbfca109b0074631b37f29ab3db4307d9b175c8b0ef123cc8e2ba59aa978b89"
+    },
+    {
+      "path": "components/workflow_v2/implementation/workflow_publication.py",
+      "bytes": 9045,
+      "sha256": "a2dad77aa7c4086ff731d1045fa9414a317c2828c8461c6a1b6995b1e582d212"
+    },
+    {
+      "path": "components/workflow_v2/implementation/workflow_staging.py",
+      "bytes": 5708,
+      "sha256": "2832612f52bf0518e8df90db27cc8331e81f012762e2d6632985037da0b5e6f2"
+    },
+    {
+      "path": "components/workflow_v2/intake.py",
+      "bytes": 18605,
+      "sha256": "9af4092c56519ef25b265f0db47176c935b9575a98a65fe0dc67208e6991f47b"
+    },
+    {
+      "path": "components/workflow_v2/maven_posix.py",
+      "bytes": 1440,
+      "sha256": "ca8f72bf4d69639342f2c374cc0422338bb04176a8dd485ebd968d255838d525"
+    },
+    {
+      "path": "components/workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
+      "bytes": 87189,
+      "sha256": "880881f437d6337620e60df574a9f4ea6a69769e36390bf885d9e31987e5f214"
+    },
+    {
+      "path": "components/workflow_v2/pre_maker/implementation/pre_maker_intent.py",
+      "bytes": 24971,
+      "sha256": "bd380a5f9ec995058733824fcc842453cec000939b15f7e00abc33848cbc02e7"
+    },
+    {
+      "path": "components/workflow_v2/pre_maker/implementation/pre_maker_recovery.py",
+      "bytes": 35407,
+      "sha256": "24c9bc30cb1837ffcb059cf859945981fbdb22618dcfd8497e9149d6459bad2c"
+    },
+    {
+      "path": "components/workflow_v2/pre_maker/implementation/pre_maker_runtime.py",
+      "bytes": 5046,
+      "sha256": "a8988d650c117e00cc848654ea71bb57a60b0c8d3a543890946086876f0b4054"
+    },
+    {
+      "path": "components/workflow_v2/pre_maker/implementation/pre_maker_spec.py",
+      "bytes": 10130,
+      "sha256": "a154cdc6893293232560ae147893cd896c3cfd97fec8f0645fa7a9efd29c3ee2"
+    },
+    {
+      "path": "components/workflow_v2/pre_maker/implementation/pre_maker_translate.py",
+      "bytes": 8047,
+      "sha256": "e2ca6d7d5d2c8880c5637c6bfe8869316f00d5dc86550a7465bf7310a65e632c"
+    },
+    {
+      "path": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
+      "bytes": 1966,
+      "sha256": "860c9f7394f617b8bac9ddeed11e03469bb29b9b5a05a282ebcc76ccaebbe508"
+    },
+    {
+      "path": "components/workflow_v2/pre_maker/metadata/PINS.json",
+      "bytes": 5952,
+      "sha256": "90aaa31748bddd19ddbc1a11a435aa3e9ad85595e26eae018037d18c8d3ebf0a"
+    },
+    {
+      "path": "components/workflow_v2/prepared_input.py",
+      "bytes": 12101,
+      "sha256": "c81f93bcc2a8d86e0d868b876e318237ab3b3cb2a498b81b51d59967b0cae436"
+    },
+    {
+      "path": "components/workflow_v2/raw_scope.py",
+      "bytes": 15727,
+      "sha256": "8f2de87ae59eaab40f79aacbefebf4de826102ab7559a3f75fb5dea4af0fab6f"
+    },
+    {
+      "path": "components/workflow_v2/raw_source.py",
+      "bytes": 12357,
+      "sha256": "e5bc3acc068b6b1f8beded3515ae2a1a8997dc924b468df36c81c024f009fd0e"
+    },
+    {
+      "path": "components/workflow_v2/release_view.py",
+      "bytes": 10464,
+      "sha256": "07d01f21a71687f2846abee069717c37f7c48ff94fd8aec61ce7fff9714ab66c"
+    },
+    {
+      "path": "components/workflow_v2/reporting/PINS.json",
+      "bytes": 5522,
+      "sha256": "26cc4bb998b342424194aa4f7c11170b6b8ade8256e13912d728d29d108e0566"
+    },
+    {
+      "path": "components/workflow_v2/reporting/bundle_runtime.py",
+      "bytes": 3699,
+      "sha256": "8ec6f1a3585eb0e5c0dc992779db4831602befc2baf1483c1974b9f78f2e1876"
+    },
+    {
+      "path": "components/workflow_v2/reporting/finalize.py",
+      "bytes": 14625,
+      "sha256": "cd53528f3adc62e1a776b68aaa679cc3889a6bbfcaf6275d843f94f4305aef0c"
+    },
+    {
+      "path": "components/workflow_v2/reporting/handoff.py",
+      "bytes": 6295,
+      "sha256": "3ca34f7a6942624dc7d51bb5aea785e57ea74dfcad0a5210433f78a71c0a9352"
+    },
+    {
+      "path": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
+      "bytes": 2784,
+      "sha256": "6e73781e32d1a5c448171625f686602681f74901018b7ce09e593de1c1c07472"
+    },
+    {
+      "path": "components/workflow_v2/reporting/no_intent.py",
+      "bytes": 2529,
+      "sha256": "6dc4422cb7717bac192c0f580f424ff5590f7d0fc50e6411bfd6a62b04c25018"
+    },
+    {
+      "path": "components/workflow_v2/reporting/observations.py",
+      "bytes": 2739,
+      "sha256": "a808d02d0ce88281a92382f88a770c98b53445c0347f6911f50c2fe4c6e0e969"
+    },
+    {
+      "path": "components/workflow_v2/reporting/ordinary_results.py",
+      "bytes": 3757,
+      "sha256": "0e2d1b14fddd5d6fa65d3c2520330cbe4ec56edea9cea353192f17dd5d261882"
+    },
+    {
+      "path": "components/workflow_v2/reporting/presentation.py",
+      "bytes": 1440,
+      "sha256": "32975479777b74de7ed7841b789838b5d54e94f899f50961faa62059fc70d01f"
+    },
+    {
+      "path": "components/workflow_v2/reporting/production_worker.py",
+      "bytes": 15036,
+      "sha256": "543087a60ac5f5b9a01b19006b5de7d29de76b69a94b712db4eeffe21c7af9e6"
+    },
+    {
+      "path": "components/workflow_v2/reporting/steerdec_complete.py",
+      "bytes": 3976,
+      "sha256": "e6926348a0477897c93718db788e0977d9dfab08357f28679a54f6f8bf3192da"
+    },
+    {
+      "path": "components/workflow_v2/reporting/wrapper_observations.py",
+      "bytes": 11556,
+      "sha256": "28e394ce4213e0c7f7a5ee4f1b79e1e5107067fc2eb9e32da0c76a859a057231"
+    },
+    {
+      "path": "components/workflow_v2/small_n/metadata/RELEASE_IDENTITIES.json",
+      "bytes": 86933,
+      "sha256": "2f4e9a33b47bcd3f118016c64b27a63a0fcb51a7ed3bd17d65a8c5367c90cd17"
+    },
+    {
+      "path": "components/workflow_v2/standard/code/steerdec/performance_p3_freeze.json",
+      "bytes": 1872,
+      "sha256": "fe90d57be4a3500c991f10779b0d9467b9622f19c276483d84184f9cdffa2f4d"
+    },
+    {
+      "path": "components/workflow_v2/standard/metadata/LEGACY_STANDARD.json",
+      "bytes": 189,
+      "sha256": "0234c67a4fc34ced9cb534cbd0bba1e4480e3a24ca32a508fd79cf41009e2ff4"
+    },
+    {
+      "path": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
+      "bytes": 90773,
+      "sha256": "c08263e0921a65a9c87e233cbf414c67d284398f201de99b9a07453d75b24f2f"
+    },
+    {
+      "path": "components/workflow_v2/submission.py",
+      "bytes": 2824,
+      "sha256": "173ad42399bb66287bab09ee8d549698c819dfc4e69862abab28f6a0608fd30b"
+    },
+    {
       "path": "config/external-assets.json",
       "bytes": 193819,
       "sha256": "a358d33b006ae083e8dc0c7c74afca8ac52c93512bf7197e29f4a4d6b47c43b3"
     },
     {
+      "path": "config/manifests/intake.json",
+      "bytes": 1197,
+      "sha256": "52566d58dde293a334e9e2f2946ffa9e9abcbd03607639685ff7173f16d38ab9"
+    },
+    {
+      "path": "config/manifests/maker_bootstrap.json",
+      "bytes": 191,
+      "sha256": "19ac6e5b4d9cef8ff86f2ff9892f1dec3382989b6015782216edd4e709fca325"
+    },
+    {
+      "path": "config/manifests/reporting_legacy.json",
+      "bytes": 908,
+      "sha256": "3218d0cedf410529270e3f315ba01dceb23f8dc416cd73da17282da6679c4251"
+    },
+    {
+      "path": "config/manifests/workflow_intake.json",
+      "bytes": 637,
+      "sha256": "0aa0a9c9f9789c875a4c1717584f4d177ac889215111e7cf946ada39889bacf1"
+    },
+    {
       "path": "config/public-files.json",
-      "bytes": 918140,
-      "sha256": "304be57d60f8b6eb9ffb68951aa7ddf3fd2bcf3ec4e15598875123975fe92bc2"
+      "bytes": 921903,
+      "sha256": "9ebdd2bd908c090091a67eaec5f48ae7c24bcfe865219f08d8099c1ba163ea51"
     },
     {
       "path": "config/raw-intake-assets.json",
@@ -51705,18 +52025,18 @@
     },
     {
       "path": "config/routes.json",
-      "bytes": 20333,
-      "sha256": "00d0d592e4feae46ef91565cbe03a626effa4b0d2cb4d3032df59af73fd0c7b9"
+      "bytes": 28904,
+      "sha256": "276429237084b5b4c2b9c5195d3a96900c0bbf4cef775f46af0a924cd3297b66"
     },
     {
       "path": "config/source-lineage.json",
-      "bytes": 4075061,
-      "sha256": "fb47410e30e06345f7602276890c55a1713b02c71ada9a8b1d28660ab48fa5aa"
+      "bytes": 4080467,
+      "sha256": "dd15541940251134a6ea71d5a8c39c87b80140a61addf1572aa7826d95b87170"
     },
     {
       "path": "docs/architecture.md",
-      "bytes": 19041,
-      "sha256": "4142b69b74d04a64ecac75bdfc7651bfa5034840696535a32db4e5a265e31823"
+      "bytes": 19413,
+      "sha256": "dca8ee196bc7d59a547a9df87c2f77f07e257dc211783544d6a8db42a422c401"
     },
     {
       "path": "docs/badges/benchmark.svg",
@@ -51740,13 +52060,13 @@
     },
     {
       "path": "docs/commands.md",
-      "bytes": 9596,
-      "sha256": "0367234c69212c65c290ba7a40f2a24a329715192cf8871d261652f8ba49b3b6"
+      "bytes": 11281,
+      "sha256": "b376d20d576faa9cd6d9f927a4f90f3c9d7e82560db1e858c04dfa7a6d15a095"
     },
     {
       "path": "docs/development.md",
-      "bytes": 18143,
-      "sha256": "686b20bcda62acf6aeb1f616bc2d5bb8b8e5cd57898ac7cfa7b7dac210f22cfd"
+      "bytes": 18229,
+      "sha256": "8c15abea18c3f53c30548e64d6dc829a71c16c9121d2637a7bfbafbd39e6353b"
     },
     {
       "path": "docs/figures/architecture.pdf",
@@ -51800,8 +52120,8 @@
     },
     {
       "path": "docs/installation.md",
-      "bytes": 13351,
-      "sha256": "29e9360a6fc10ce20ce6f36564d9c382284c263e86a991d19a29128520cabcc3"
+      "bytes": 14492,
+      "sha256": "e5d1098382defa7f5ec7a27d9f0b0e929f9fbf94aa56a79638df8e8c80c0afaa"
     },
     {
       "path": "docs/licensing.md",
@@ -51810,13 +52130,13 @@
     },
     {
       "path": "docs/outputs.md",
-      "bytes": 6837,
-      "sha256": "0cce7e1eba87189a67ef0300a556b165a3d9b90621ef202aa825bb8bbd6411da"
+      "bytes": 10131,
+      "sha256": "e4ad130894bbe7148370920e5feff0e9126b555d62fd1741f7004d66403de307"
     },
     {
       "path": "docs/quickstart.md",
-      "bytes": 6788,
-      "sha256": "e804ad32deabd9957784a3c423c5ba68854970c535fa53bf742f0e0d6f0a03c5"
+      "bytes": 6611,
+      "sha256": "8727b59eb8288b301c820ea4818751de5755d740e9e602cba4bd6e3dbfc0f69b"
     },
     {
       "path": "docs/research-results.md",
@@ -51830,13 +52150,13 @@
     },
     {
       "path": "docs/troubleshooting.md",
-      "bytes": 6885,
-      "sha256": "69ab7d57cb5313153aa28a0a7d068e13b77a7167be33ae7e81bf75c5bbf48274"
+      "bytes": 8809,
+      "sha256": "7bc8082edf66ba6b5873c7ac1353c9397dab40e858457b5703c9620967069ca3"
     },
     {
       "path": "docs/workflows.md",
-      "bytes": 14738,
-      "sha256": "3547084ac61751467f40c03ddaa4136a76bbf15c4b347174aad4d4f22950935f"
+      "bytes": 17985,
+      "sha256": "8ae7912b76296090cf9cc35e1b10da0ad9f3e1d67fa4109824113a9194913775"
     },
     {
       "path": "examples/asset-map.example.json",
@@ -51845,8 +52165,8 @@
     },
     {
       "path": "examples/first-run.env.example",
-      "bytes": 494,
-      "sha256": "a44be162cf8e987d91944d8a6a348c74183df1a8552eaab967339301bcc121af"
+      "bytes": 497,
+      "sha256": "14fd7e64f136d7418d6951d4f997df71c03804537a1b44b9ab9f2554e545707b"
     },
     {
       "path": "examples/input-format.md",
@@ -55630,13 +55950,13 @@
     },
     {
       "path": "steerdec/cli.py",
-      "bytes": 7232,
-      "sha256": "5ad48f070912516b325d4f106dc8752cc9dda38919862283e29d2a63c2140af9"
+      "bytes": 17059,
+      "sha256": "3ae9453c4e7fcdae1c4572f8163a0512ddf2da374499cd50372114e645083284"
     },
     {
       "path": "steerdec/construct_grouping.py",
-      "bytes": 2951,
-      "sha256": "826b1d789dd60b1759eb1bd5ce623c3a4e47d4af2eb6ab2da42b7caf2b9e27a6"
+      "bytes": 3529,
+      "sha256": "133e7b7ac4bd0669c1d7401da9066e001515206e421b7c197bf1e3562e5a2209"
     },
     {
       "path": "third_party/mono2micro-evaluation/LICENSE",
@@ -55665,8 +55985,8 @@
     },
     {
       "path": "tools/export_source.py",
-      "bytes": 4307,
-      "sha256": "d25f4fa0586546d92cbd27697571dc62b2500f033304c95fa505f45efb4eb5b0"
+      "bytes": 4846,
+      "sha256": "13425af2ce6fab66eaf3e19bb0fffd6fda2957bbc714ec0fa92f3c298cc3bb55"
     },
     {
       "path": "tools/install_assets.py",

@@ -7,12 +7,17 @@ import sys
 
 def group_from_affinities(source, code, producer_sha256):
     # The caller has verified the pinned Maker source before importing it.
+    # The pinned constructor view has an exact member set even when the
+    # caller invokes the console entry without the interpreter's -B flag.
+    write_disabled = sys.dont_write_bytecode
     sys.path.insert(0, str(code))
     try:
+        sys.dont_write_bytecode = True
         import numpy as np
         from global_k62.construct import construct
         from global_k54.common import unique
     finally:
+        sys.dont_write_bytecode = write_disabled
         sys.path.pop(0)
 
     raw = Path(source).read_bytes()
@@ -26,8 +31,8 @@ def group_from_affinities(source, code, producer_sha256):
     if len(set(types)) != len(types):
         raise ValueError("TYPE names must be unique")
     k = data["service_count"]
-    if type(k) is not int or not 3 <= k <= len(types):
-        raise ValueError("service_count must be an integer from 3 to the number of TYPEs")
+    if type(k) is not int or not 3 <= k <= min(30, len(types)):
+        raise ValueError("service_count must be an integer from 3 to min(30, number of TYPEs)")
 
     def matrix(key):
         array = np.asarray(data[key])
@@ -44,6 +49,9 @@ def group_from_affinities(source, code, producer_sha256):
         raise ValueError("source_cosine values must be in [0, 1]")
     packages = [name.rpartition(".")[0] for name in types]
     labels, _ = construct(affinity, k, source_cosine, packages)
+    if (len(labels) != len(types) or any(type(label) is not int for label in labels)
+            or set(labels) != set(range(k)) or max(labels.count(i) for i in range(k)) > len(types) // 2):
+        raise ValueError("Constructor returned invalid TYPE coverage, occupancy or capacity")
     services = [{"id": f"S{i + 1:02d}", "entities": []} for i in range(k)]
     for name, label in zip(types, labels, strict=True):
         services[label]["entities"].append(name)

@@ -17,7 +17,7 @@
 
 The walkthrough uses ordinary Maker followed by the standard constrained-capable native successor. It does not claim byte-identical requests to the raw ordinary composite or to a frozen study. Keep optional packed/repaired producers and their readers explicit.
 
-The full Maker, native and raw Java workflows below were checked against their implementations. `tools/steerdec.py run` dispatches real work, including for deterministic admission, reporting and export. Use the required task-owned Colab/Linux L4 execution environment. The [newcomer Quickstart](quickstart.md) exercises the fixed-K constructor locally. A separate supplied-project check also exercised catalog, FQN conversion, validation, admission and export on the standard partition route.
+The [current releases and their readers](../components/workflow_v2/README.md) are source revisions with no new runtime qualification. Use the specified Colab/Linux L4 environment for scientific runs. The [Quickstart](quickstart.md) covers the separate fixed-K CPU constructor. Commands under `run` dispatch real work, including file creation for admission, reporting and export.
 
 ## Prepared Maker-to-native workflow
 
@@ -35,10 +35,12 @@ test -f "$STEERDEC_DESCRIPTOR"
 test ! -e "$STEERDEC_RUN_ROOT"
 mkdir -p "$STEERDEC_RUN_ROOT"
 python -B -m steerdec check-assets maker
-python -B -m steerdec check-assets report
+python -B -m steerdec check-assets partition catalog
+python -B -m steerdec check-assets report maker-parent
+python -B -m steerdec check-assets report run-state
 ```
 
-The checks cover declared component files, not the provider or source semantics. `STEERDEC_RUN_ROOT` is a new container for this workflow. Do not pre-create its `maker`, `native`, or subsequent episode directories. Keep the input's original manifest member set unchanged; do not copy the input alone without its source/consumer siblings.
+The checks cover the declared files for these actions. Input semantics and provider readiness are separate. Create a fresh `STEERDEC_RUN_ROOT` and leave its episode subdirectories absent. Keep `veriarch-input.json`, `manifest.json` and the exact declared members together. An alternative descriptor name or an extra file in that bundle fails admission.
 
 ### 2. Authenticate the project and obtain its catalog
 
@@ -60,9 +62,9 @@ python -B -m steerdec run maker -- \
   --cache "$STEERDEC_PROVIDER_CACHE"
 ```
 
-This provisions the pinned provider, makes bounded source-token selections and one K decision, and constructs one partition. It writes the single subject at `maker/current_monolith/`; the run ID is literally `current_monolith`, not the directory name you chose. Important files are `BASELINE.json`, `BASELINE_EXPORT.json`, `CONSUMER_HANDOFF.json`, and `FINAL_SEAL.json`, with provider/method/dispatch records and `ALL_OUTPUTS_SEALED.json` in the parent Maker directory.
+Maker checks the prepared descriptor and manifest, the source identity and the selected files before provider setup. It accepts a registered method config with identical bytes and the original or exactly relocated calibration files. If no subject passes admission, the source failure remains in the output and no provider starts. For a valid subject, Maker makes bounded source-token selections and one K decision. The single subject directory is `maker/current_monolith/`.
 
-Maker can finish with a blocked terminal recorded in its barrier. A shell exit code alone is insufficient. Require `ALL_OUTPUTS_SEALED.json.status == "COMPLETE"`, `run_count == 1`, `final_baselines == 1`, and a `SEALED` terminal for `current_monolith`. The next command authenticates those artifacts and rejects an incomplete or mismatched baseline.
+A blocked invocation exits unsuccessfully, even if `FINAL_SEAL.json` was written. Preserve all its evidence. Successful publication requires a `SEALED` terminal, timing, `BASELINE.json`, `BASELINE_EXPORT.json`, `CONSUMER_HANDOFF.json`, a matching seal and a `COMPLETE` barrier in `../ALL_OUTPUTS_SEALED.json` with one run and one final baseline. Parent creation and reload check that these records agree.
 
 ### 4. Create an authenticated selectable Maker parent
 
@@ -74,7 +76,7 @@ python -B -m steerdec run report -- maker-parent \
   --out "$STEERDEC_RUN_ROOT/MAKER_PARENT.json"
 ```
 
-This performs deterministic authentication, writes a small reference envelope, and returns its exact path/revision, N, K and Q summary. It does not optimize. `--baseline` is the **subject directory**, not `BASELINE.json` and not the Maker parent directory. Preserve the whole Maker output and accepted input because this envelope references their authority.
+The command authenticates the whole subject directory, writes a reference envelope binding the seal and completion evidence, and returns its path, revision, N, K and Q. Preserve the Maker directory and original input. Reload authenticates these references again.
 
 ### 5. Bind and run one native episode
 
@@ -92,7 +94,7 @@ A completed invocation returns `ENDPOINT_AND_REPORT_COMPLETE`, the `result_state
 ENDPOINT="$STEERDEC_RUN_ROOT/native/OPTIMIZER_RESULT_STATE.json"
 ```
 
-Check `REPORT_FINALIZATION.json` for `scientific_endpoint_complete`, `scientifically_closed`, and `report_complete` separately. A confirmed endpoint can exist with narrower audit closure; `ENDPOINT_AND_REPORT_COMPLETE` does not make delivery complete. See [outputs](outputs.md).
+Check `REPORT_FINALIZATION.v2.json` for `scientific_endpoint_complete`, `scientifically_closed`, `report_complete` and `delivery_complete` separately. A confirmed endpoint can exist with narrower audit closure. See [outputs](outputs.md).
 
 ### 6. Read observations and export the exact endpoint
 
@@ -103,7 +105,7 @@ python -B -m steerdec run partition -- export \
   --from-state "$ENDPOINT" --out "$STEERDEC_RUN_ROOT/final-partition.json"
 ```
 
-`observe` authenticates retained native evidence and writes `OBSERVATIONS.v1.json`; it starts no model or new optimizer episode. Publication success is distinct from measurement completeness. Translation usage or whole-invocation time may remain unavailable.
+`observe` authenticates retained native evidence and writes `OBSERVATIONS.v2.json` without starting a model or optimizer episode. Publication success is distinct from measurement completeness. Translation usage or whole-invocation time may remain unavailable.
 
 `export` authenticates the selected state, writes `steerdec-partition-v1`, and reloads its binding. It preserves owners, service catalog, constraints and the `native_state` reference. A standalone exported JSON is therefore not a self-contained ancestry bundle. Keep its referenced input, producers and run directories. No remote delivery is performed; copied delivery bytes need their own readback receipt.
 
@@ -116,7 +118,7 @@ python -B -m steerdec run pre-maker -- catalog \
   --descriptor "$STEERDEC_DESCRIPTOR" --out "$STEERDEC_RUN_ROOT/pre-catalog.json"
 ```
 
-The published catalog supplies the exact `catalog_id` and TYPE references. Fill [pre-maker-spec.example.json](../examples/pre-maker-spec.example.json) using that catalog, or write an explicit UTF-8 natural-language request. Submit **one** of text or structured input:
+The published catalog supplies the exact `catalog_id` and TYPE references. Fill [pre-maker-spec.example.json](../examples/pre-maker-spec.example.json) using that catalog, or write an explicit UTF-8 natural-language request. Every declared service needs a nonblank ID. Handles, IDs and display names must identify a single service even when no rule mentions it. Preview and generation apply the same checks. Submit **one** of text or structured input.
 
 ```sh
 python -B -m steerdec run report -- pre-maker \
@@ -125,11 +127,15 @@ python -B -m steerdec run report -- pre-maker \
   --provider-data "$STEERDEC_ROOT/components/standard_partition/release/code"
 ```
 
-For text, replace `--spec-file ...` with `--intent-file /content/my-requirements.txt`. Text can invoke one translation; structured input bypasses that translation, but effective constraints still run Maker's concern/K/construction path. Exact/singleton K can avoid a K model call. The legal constrained count domain and greedy feasibility limits are in [the method](architecture.md#constraints-and-explicit-cycles).
+For text, replace `--spec-file ...` with `--intent-file /content/my-requirements.txt`. Direct `pre-maker execute` and `report pre-maker` reject repeated or conflicting forms and require a JSON object for a supplied specification. JSON `null` is invalid. Direct `preview` requires the specification alone. Text can invoke one translation. A structured input skips translation. Effective constraints still use Maker's concern and construction path. An exact or singleton K can avoid a K call. See [the method](architecture.md#constraints-and-explicit-cycles).
 
-For an effective constrained request, inspect `PRODUCTION_RECEIPT.json` and `FINAL_PARTITION.json`; its native parent is `constrained-maker/standard/EXTERNAL_ROOT.json`. Pass that parent explicitly to `report run-state` with a fresh output directory. Data-only admission is not native optimization.
+For an effective constrained request, keep `maker/CONSTRAINED_SEAL.json`, `TIMING.json`, the provider attempts, `FINAL_PARTITION.json`, `TERMINAL_STATUS.json` and `PRODUCTION_RECEIPT.json`. The last receipt permits selection only when the earlier records agree. The native parent is `constrained-maker/standard/EXTERNAL_ROOT.json`. Pass it explicitly to `report run-state` with a fresh output directory. Data-only admission starts no native episode.
 
-Omitted/blank intent or a validated empty specification delegates to ordinary Maker. That branch produces `current_monolith`, not a constrained external root; use `maker-parent` as above. Nonblank text translated to empty has a separately authenticated delegation receipt. Check the returned branch/status before choosing the next input. Failed or uncertain translation never silently becomes unconstrained execution.
+If publication failed after a sound seal, repeat the same command with the original input, submission, output path and calibration bytes. Omit `--cache` to allow only offline completion. `COMPLETED_OFFLINE` preserves earlier failures and unknown or failed cleanup. `SUCCESS` describes a clean first attempt. `COMPLETED_AFTER_RETRY` retains the preceding attempts. A reserved call with missing or uncertain evidence blocks further dispatch. With a cache, a verified pending operation may still issue never-reserved calls.
+
+Omission, blank text or a validated empty specification delegates to ordinary Maker and records which form was submitted. Use `current_monolith` with `maker-parent`. For nonblank text translated to empty, keep the translation, `CALL_RESERVATIONS.json`, `DELEGATION.json`, `legacy/current_monolith`, `DELEGATED_COMPLETION.json` and `DELEGATED_MAKER_PARENT.json` together. Only the original complete delegated run can finish that reservation. A raw response alone never permits reuse.
+
+Keep `provider_attempts/`, `setup_attempts/` and `failures/` with the parent. The v2.2 delegated receipt binds the translation, child request, parent location and retained attempt history. `SUCCESS_DELEGATED` indicates a clean attempt. `COMPLETED_DELEGATED_WITH_HISTORY` preserves the child's sealed result alongside earlier failures or additional attempts. Check `parent_provider.cleanup_status` for `COMPLETE`, `FAILED` or `UNKNOWN`.
 
 ## Constraints after Maker and explicit continuation
 
@@ -141,9 +147,9 @@ python -B -m steerdec run report -- apply-intent \
   --out "$STEERDEC_RUN_ROOT/edit-cycle" --cache "$STEERDEC_PROVIDER_CACHE"
 ```
 
-This is one translation, deterministic edit, one native episode, and reporting. It returns rather than running an automatic loop. A successful cycle's next selectable state is `edit-cycle/OPTIMIZER_RESULT_STATE.json`; `edit-cycle/EDITED_START.json` is the pre-optimization edit and deliberately omits later optimizer moves. Blank text returns `NO_INTENT` and starts no provider or edit.
+A fresh cycle checks native eligibility before translation, edits the selected revision, invokes one native episode and reports. The next selectable state is `edit-cycle/OPTIMIZER_RESULT_STATE.json`. `edit-cycle/EDITED_START.json` contains the edit before native movements. Keep its references, the sibling reservation and the translation directory. Blank text returns `NO_INTENT` and starts no provider or edit. Reusing the same completed cycle reports zero new calls.
 
-Supported plans can add/remove services, reduce the count by an amount, place/pin TYPEs, enforce together/separate rules, forbid destinations, and restrict allowed destinations. There is no generic rename, unpin, or rule-deletion operation. A request can lower Q; the subsequent native episode compares against that actual edited start and preserves its rules.
+Plans can add or remove services, reduce the count, place or pin TYPEs, enforce together or separate rules, forbid destinations and restrict allowed destinations. Check temporary references, display names and service IDs across the entire batch. Each alias must identify a single service regardless of command order. Different aliases can refer to the same service. Existing IDs with the `new:` prefix remain valid. There is no generic rename, unpin or rule deletion. Native improvement is measured from the edited start.
 
 For a later continuation without a new edit:
 
@@ -169,11 +175,11 @@ python -B -m steerdec run partition -- admit \
 
 `validate` authenticates data and returns `VALID`; it does not prove a full native bind. `admit` performs the actual data-only bind and cold restore, without model work, and returns the selected parent path. For a plain partition this is `external-root/EXTERNAL_ROOT.json`. If the payload already references a valid known native state, admission returns that state instead; use the returned path rather than assuming a new root was created. Pass it to `report run-state` explicitly.
 
-`partition convert-fqn --project ... --mapping ... --out ...` converts a complete exact-unique-FQN service mapping; ambiguity rejects. Its input has only `services`; add canonical rules after conversion. External K obeys native occupancy/capacity/focus requirements, not Maker's square-root/30 preference.
+`partition convert-fqn --project ... --mapping ... --out ...` requires real, unique, exact FQNs for a complete service mapping. Use canonical IDs when a name is missing, null or ambiguous. The mapping has only `services`. Add canonical rules after conversion. External K follows native occupancy, mass and focus requirements. Fixed-endpoint evaluation accepts admitted maps with two or more than 30 services. This does not guarantee provider admission for a particular input.
 
 ## Raw Java input
 
-Raw intake executes parsing and build/source metadata preparation. It requires the separate pinned kit and toolchains described in [installation](installation.md), as well as the external files for the ordinary producer. Set the following to actual supplied paths/revision before the command:
+`raw-intake prepare` needs the separate pinned kit and the applicable toolchains in [installation](installation.md). `raw-intake baseline` and `raw-intake run` also need the ordinary Maker placements. The raw composite below binds its native adapter and ordinary Maker before Java preparation.
 
 ```sh
 RAW_ASSETS=/content/supplied-raw-kit
@@ -184,9 +190,11 @@ MAVEN_ARCHIVE=/content/supplied-maven.zip
 EXPECTED_COMMIT=REPLACE_WITH_EXACT_CHECKOUT_COMMIT
 REPOSITORY_KEY=my-project
 PRODUCTION_ROOT=src/main/java
+python -B -m steerdec check-assets raw-intake prepare --assets "$RAW_ASSETS"
+python -B -m steerdec check-assets ordinary run --assets "$RAW_ASSETS"
 python -B -m steerdec run ordinary -- run \
-  --assets "$RAW_ASSETS" --release "$STEERDEC_ROOT/components/ordinary/release" \
-  --intake "$STEERDEC_ROOT/components/intake/release/retained_intake_v1_3/intake.py" \
+  --assets "$RAW_ASSETS" --release "$STEERDEC_ROOT/components/workflow_v2/ordinary" \
+  --intake "$STEERDEC_ROOT/components/workflow_v2/intake.py" \
   --source-root "$JAVA_CHECKOUT" --expected-commit "$EXPECTED_COMMIT" \
   --repository-key "$REPOSITORY_KEY" --production-root "$PRODUCTION_ROOT" \
   --java-home "$JDK_HOME" --maven-home "$MAVEN_HOME" --maven-archive "$MAVEN_ARCHIVE" \
@@ -194,6 +202,12 @@ python -B -m steerdec run ordinary -- run \
   --cache "$STEERDEC_PROVIDER_CACHE" --run-id my-first-raw-run --out "$STEERDEC_RUN_ROOT/raw-composite"
 ```
 
-This is a fresh raw composite: intake → Maker → authenticated ordinary native binding → endpoint/report. Repeat `--production-root` only for actual declared production roots. `--exclude` and `--build-descriptor` scope intake; they are not filters to improve scores. Checkout drift, parser/kit mismatch, or unsealed Maker completion blocks the chain.
+This fresh composite runs intake, Maker, ordinary native binding and reporting in sequence. Repeat `--production-root` only for actual declared production roots. `--exclude` and `--build-descriptor` scope intake. Checkout, tree, parser package, descriptor and manifest must agree from preparation through readback. The report displays the verified commit.
 
-For a compatible completed ordinary composite, use `report ordinary-report --composite "$STEERDEC_RUN_ROOT/raw-composite" --producer production --out "$STEERDEC_RUN_ROOT/raw-presentation.json"`. The narrower `export-composite` accepts only completed rule-free production/previous-production endpoints, creates a new standard attribution root, and links earlier authority in a separate receipt. See [command reference](commands.md). A repackaged reader is not automatically compatible with old frozen results.
+Preserve the complete preparation directory, including `ADAPTER_PIN.json`, `scope.json`, `intake/source-inventory.json`, the Java path ledger, build records and retained source snapshot. `INPUT_PREPARATION.json` binds the effective roots, exclusions, Maven selection, file inventory and adapter members. The child, registration and composite reader check that evidence against the accepted input without consulting the live checkout. An independently supplied prepared bundle retains its own file-only admission path.
+
+For `small-n run` use the same arguments with `--release "$STEERDEC_ROOT/components/workflow_v2/small_n"` and `--maker-release "$STEERDEC_ROOT/components/workflow_v2/ordinary"`. The latter defaults to the current ordinary selector. A successful small-N native run needs its own reader.
+
+Both composites and standard native episodes need six distinct selectable components. If Maker completed but fewer than six are available, `NATIVE_NOT_APPLICABLE` preserves that baseline, starts no optimizer and exits unsuccessfully. The ordinary Maker prior has its own bounds. At N=3 the interval is empty (`MAKER_DOMAIN_CONFLICT`). At N=4 it permits K=3. Fixed-K CPU construction uses separate bounds. An imported assignment with two occupied services can still be measured when it meets the native mass and occupancy rules.
+
+Use `report ordinary-report --composite "$STEERDEC_RUN_ROOT/raw-composite" --producer production --out "$STEERDEC_RUN_ROOT/raw-presentation.json"` for the ordinary adapter. Use `--producer small_n` for its small-N counterpart. `export-composite` admits a verified rule-free endpoint as a new standard attribution root and links previous authority in a separate receipt. See the [command reference](commands.md) for historical readers.

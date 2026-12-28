@@ -57,3 +57,6 @@
 /components/targeted_repairs/release/standard/code/native/schema-converter-linux
 /components/targeted_repairs/release/standard/code/tokenizer/vocabulary-only.gguf
 /components/targeted_repairs/release/standard/code/transport_phase/ollama-transport-linux-amd64
+
+# Registered workflow release views (hard links to verified source bytes)
+/components/.workflow-*/

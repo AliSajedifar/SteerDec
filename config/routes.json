@@ -1,11 +1,11 @@
 {
-  "schema": "steerdec-components-v1",
-  "default_scientific_lineage": "ordinary-ed0f1c74",
-  "qualification": "All newly packaged execution boundaries are unexecuted. Preserved original producers remain the authority for frozen results.",
+  "schema": "steerdec-components-v2",
+  "default_scientific_lineage": "workflow-ordinary-880881f4",
+  "qualification": "Workflow v2 is a source-only successor. No run or qualification is claimed. Historical results retain their original producers.",
   "components": {
     "ordinary": {
       "root": "components/ordinary/release",
-      "purpose": "Default ordinary Maker/native source lineage; raw-source composite.",
+      "purpose": "Original ordinary Maker and native adapter, retained for earlier results and as a source parent.",
       "source_lineage": "_optimizer_request_contract_fix_20261102/release",
       "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
       "dependencies": [
@@ -18,7 +18,7 @@
     },
     "ordinary_small_n": {
       "root": "components/ordinary_small_n/release",
-      "purpose": "Explicit small-N ordinary alternative.",
+      "purpose": "Original small-N native adapter and source parent.",
       "source_lineage": "_ordinary_native_applicability_20261106/release",
       "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
       "dependencies": [
@@ -84,18 +84,13 @@
     },
     "reporting": {
       "root": "components/reporting/release",
-      "purpose": "Current completion, intent continuation and observation reporting facade.",
+      "purpose": "Previous observation and completion reader.",
       "source_lineage": "_report_observation_completeness_20261106/release",
       "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
       "dependencies": [
         "standard_partition",
-        "intent_v11",
         "intent_v12",
-        "ordinary",
-        "previous_production",
-        "pre_maker_v1",
-        "pre_maker_v11",
-        "intake"
+        "intent_v11"
       ],
       "compatible_reader": "reporting distribution producer only; original frozen reader for historical evidence",
       "manifest": "components/reporting/release/metadata/FEATURE_IDENTITIES.json",
@@ -109,19 +104,16 @@
       "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
       "dependencies": [
         "standard_partition",
-        "intent_v11",
         "intent_v12",
-        "ordinary",
-        "previous_production",
-        "pre_maker_v1",
-        "pre_maker_v11",
-        "intake"
+        "intent_v11"
       ],
-      "compatible_reader": "reporting_legacy distribution producer only; original frozen reader for historical evidence"
+      "compatible_reader": "reporting_legacy distribution producer only; original frozen reader for historical evidence",
+      "manifest": "config/manifests/reporting_legacy.json",
+      "manifest_sha256": "3218d0cedf410529270e3f315ba01dceb23f8dc416cd73da17282da6679c4251"
     },
     "standard_partition": {
       "root": "components/standard_partition/release",
-      "purpose": "Standard external partitions, import/export, admission and explicit native continuation.",
+      "purpose": "Original standard producer and historical reader.",
       "source_lineage": "_standard_partition_input_20261103/release",
       "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
       "dependencies": [
@@ -146,7 +138,7 @@
     },
     "intent_v12": {
       "root": "components/intent_v12/release",
-      "purpose": "Post-Maker intent V1.2 and explicit continuation.",
+      "purpose": "V1.2 historical intent producer and reader.",
       "source_lineage": "_user_intent_v1_2_20261103/release",
       "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
       "dependencies": [
@@ -173,7 +165,7 @@
     },
     "pre_maker_v11": {
       "root": "components/pre_maker_v11/release",
-      "purpose": "Corrected pre-Maker intent with ordinary empty-intent delegation.",
+      "purpose": "Earlier constrained Maker feature and verifier.",
       "source_lineage": "_pre_maker_intent_v1_1_20261103/release",
       "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
       "dependencies": [
@@ -255,7 +247,9 @@
       "source_lineage": "_current_model_closeout_20261102/release",
       "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
       "dependencies": [],
-      "compatible_reader": "intake distribution producer only; original frozen reader for historical evidence"
+      "compatible_reader": "intake distribution producer only; original frozen reader for historical evidence",
+      "manifest": "config/manifests/intake.json",
+      "manifest_sha256": "52566d58dde293a334e9e2f2946ffa9e9abcbd03607639685ff7173f16d38ab9"
     },
     "maker_bootstrap": {
       "root": "components/maker_bootstrap/deployment",
@@ -263,73 +257,295 @@
       "source_lineage": "_task65_local_20261030/deployment",
       "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
       "dependencies": [],
-      "compatible_reader": "maker_bootstrap distribution producer only; original frozen reader for historical evidence"
+      "compatible_reader": "maker_bootstrap distribution producer only; original frozen reader for historical evidence",
+      "manifest": "config/manifests/maker_bootstrap.json",
+      "manifest_sha256": "19ac6e5b4d9cef8ff86f2ff9892f1dec3382989b6015782216edd4e709fca325"
+    },
+    "workflow_intake": {
+      "root": "components/workflow_v2",
+      "purpose": "Raw Parser-B bridge using the independently pinned owner kit and selected ordinary Maker.",
+      "source_lineage": "workflow_v2",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "intake"
+      ],
+      "conditional_readers": [],
+      "compatible_reader": "Workflow v2 with explicit previous-reader pins for historical records.",
+      "workflow": true,
+      "layered": false,
+      "manifest": "config/manifests/workflow_intake.json",
+      "manifest_sha256": "0aa0a9c9f9789c875a4c1717584f4d177ac889215111e7cf946ada39889bacf1"
+    },
+    "workflow_ordinary": {
+      "root": "components/workflow_v2/ordinary",
+      "purpose": "Current ordinary Maker, fixed-K construction and six-component native workflow.",
+      "source_lineage": "ordinary",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [],
+      "conditional_readers": [],
+      "compatible_reader": "Workflow v2 with explicit previous-reader pins for historical records.",
+      "workflow": true,
+      "layered": true,
+      "manifest": "components/workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "880881f437d6337620e60df574a9f4ea6a69769e36390bf885d9e31987e5f214"
+    },
+    "workflow_small_n": {
+      "root": "components/workflow_v2/small_n",
+      "purpose": "Small-N applicability adapter paired with the current ordinary Maker.",
+      "source_lineage": "ordinary_small_n",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "workflow_ordinary"
+      ],
+      "conditional_readers": [],
+      "compatible_reader": "Workflow v2 with explicit previous-reader pins for historical records.",
+      "workflow": true,
+      "layered": true,
+      "manifest": "components/workflow_v2/small_n/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "2f4e9a33b47bcd3f118016c64b27a63a0fcb51a7ed3bd17d65a8c5367c90cd17"
+    },
+    "workflow_standard": {
+      "root": "components/workflow_v2/standard",
+      "purpose": "Standard partition, direct intent, parent authentication and fixed-state evaluation.",
+      "source_lineage": "standard_partition",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [],
+      "conditional_readers": [
+        "standard_partition",
+        "intent_v11",
+        "intent_v12"
+      ],
+      "compatible_reader": "Workflow v2 with explicit previous-reader pins for historical records.",
+      "workflow": true,
+      "layered": true,
+      "manifest": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
+      "manifest_sha256": "c08263e0921a65a9c87e233cbf414c67d284398f201de99b9a07453d75b24f2f"
+    },
+    "workflow_pre_maker": {
+      "root": "components/workflow_v2/pre_maker",
+      "purpose": "Current opt-in constrained Maker, including translated-empty delegation and verification.",
+      "source_lineage": "pre_maker_v11",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [
+        "workflow_standard",
+        "maker_bootstrap"
+      ],
+      "conditional_readers": [
+        "pre_maker_v1",
+        "pre_maker_v11"
+      ],
+      "compatible_reader": "Workflow v2 with explicit previous-reader pins for historical records.",
+      "workflow": true,
+      "layered": true,
+      "manifest": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
+      "manifest_sha256": "860c9f7394f617b8bac9ddeed11e03469bb29b9b5a05a282ebcc76ccaebbe508"
+    },
+    "workflow_reporting": {
+      "root": "components/workflow_v2/reporting",
+      "purpose": "Completion, prior-reader dispatch, offline evaluation and usage reporting.",
+      "source_lineage": "reporting",
+      "status": "DISTRIBUTION_SOURCE_UNEXECUTED",
+      "dependencies": [],
+      "conditional_readers": [],
+      "compatible_reader": "Workflow v2 with explicit previous-reader pins for historical records.",
+      "workflow": true,
+      "layered": true,
+      "manifest": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
+      "manifest_sha256": "6e73781e32d1a5c448171625f686602681f74901018b7ce09e593de1c1c07472"
     }
   },
   "routes": {
     "ordinary": {
-      "component": "ordinary",
-      "entry": "components/ordinary/release/implementation/single_input.py",
-      "purpose": "Default ordinary Maker/native source lineage; raw-source composite.",
+      "component": "workflow_ordinary",
+      "entry": "components/workflow_v2/implementation/single_input.py",
+      "purpose": "Ordinary Maker and native adapter from the current raw bridge.",
       "status": "DEFAULT_LINEAGE",
-      "arguments": []
+      "arguments": [],
+      "logical_entry": "implementation/single_input.py",
+      "actions": {
+        "run": [
+          "workflow_intake"
+        ]
+      },
+      "raw_kit": true
     },
     "maker": {
-      "component": "ordinary",
-      "entry": "components/ordinary/release/code/baseline_maker_v1/run.py",
-      "purpose": "Prepared-input Maker: one service-count decision and one sealed partition from an accepted unassigned full-TYPE descriptor.",
+      "component": "workflow_ordinary",
+      "entry": "components/workflow_v2/code/baseline_maker_v1/run.py",
+      "purpose": "Prepared-input Maker with one published partition and a reconciled completion record.",
       "status": "EXPLICIT",
       "arguments": [],
-      "module": "baseline_maker_v1.run"
+      "module": "baseline_maker_v1.run",
+      "logical_entry": "code/baseline_maker_v1/run.py"
     },
     "raw-intake": {
-      "component": "intake",
-      "entry": "components/intake/release/retained_intake_v1_3/intake.py",
-      "purpose": "Raw Parser-B intake and completion bridge; external pinned asset kit required.",
+      "component": "workflow_intake",
+      "entry": "components/workflow_v2/intake.py",
+      "purpose": "Prepare with the separate raw kit. Baseline and run also require the selected ordinary Maker.",
       "status": "EXPLICIT",
-      "arguments": []
+      "arguments": [],
+      "logical_entry": "intake.py",
+      "actions": {
+        "prepare": [],
+        "baseline": [
+          "workflow_ordinary"
+        ],
+        "run": [
+          "workflow_ordinary"
+        ]
+      },
+      "raw_kit": true
     },
     "small-n": {
-      "component": "ordinary_small_n",
-      "entry": "components/ordinary_small_n/release/implementation/single_input.py",
-      "purpose": "Explicit small-N ordinary alternative.",
+      "component": "workflow_small_n",
+      "entry": "components/workflow_v2/implementation/single_input.py",
+      "purpose": "Ordinary Maker with the small-N native applicability adapter.",
       "status": "EXPLICIT",
-      "arguments": []
+      "arguments": [],
+      "logical_entry": "implementation/single_input.py",
+      "actions": {
+        "run": [
+          "workflow_intake"
+        ]
+      },
+      "raw_kit": true
     },
     "partition": {
-      "component": "standard_partition",
-      "entry": "components/standard_partition/release/implementation/optimizer_partition.py",
+      "component": "workflow_standard",
+      "entry": "components/workflow_v2/implementation/optimizer_partition.py",
       "purpose": "Standard external partitions, import/export, admission and explicit native continuation.",
       "status": "EXPLICIT",
-      "arguments": []
+      "arguments": [],
+      "logical_entry": "implementation/optimizer_partition.py",
+      "actions": {
+        "catalog": [],
+        "convert-fqn": [],
+        "validate": [],
+        "admit": [],
+        "export": [],
+        "run": [],
+        "run-state": []
+      }
     },
     "pre-maker": {
-      "component": "pre_maker_v11",
-      "entry": "components/pre_maker_v11/release/implementation/pre_maker_intent.py",
-      "purpose": "Corrected pre-Maker intent with ordinary empty-intent delegation.",
+      "component": "workflow_pre_maker",
+      "entry": "components/workflow_v2/pre_maker/implementation/pre_maker_intent.py",
+      "purpose": "Opt-in pre-Maker intent and constrained production verification.",
       "status": "EXPLICIT",
-      "arguments": []
+      "arguments": [],
+      "logical_entry": "implementation/pre_maker_intent.py",
+      "actions": {
+        "catalog": [],
+        "preview": [],
+        "execute": [],
+        "verify": [
+          "pre_maker_v1",
+          "pre_maker_v11"
+        ]
+      }
     },
     "intent": {
-      "component": "intent_v12",
-      "entry": "components/intent_v12/release/implementation/user_intent_adapter.py",
-      "purpose": "Post-Maker intent V1.2 and explicit continuation.",
+      "component": "workflow_standard",
+      "entry": "components/workflow_v2/implementation/user_intent_adapter.py",
+      "purpose": "One edit and a native continuation using the same standard producer as report apply-intent.",
       "status": "EXPLICIT",
-      "arguments": []
+      "arguments": [],
+      "logical_entry": "implementation/user_intent_adapter.py",
+      "actions": {
+        "apply-intent": []
+      }
     },
     "report": {
-      "component": "reporting",
-      "entry": "components/reporting/release/steerdec_complete.py",
+      "component": "workflow_reporting",
+      "entry": "components/workflow_v2/reporting/steerdec_complete.py",
       "purpose": "Current completion, intent continuation and observation reporting facade.",
       "status": "EXPLICIT",
-      "arguments": []
+      "arguments": [],
+      "logical_entry": "steerdec_complete.py",
+      "actions": {
+        "finalize": [
+          "workflow_standard",
+          "intent_v12",
+          "intent_v11"
+        ],
+        "observe": [
+          "workflow_standard",
+          "intent_v12",
+          "intent_v11"
+        ],
+        "maker-parent": [
+          "workflow_standard",
+          "intent_v12",
+          "intent_v11"
+        ],
+        "apply-intent": [
+          "workflow_standard",
+          "intent_v12",
+          "intent_v11"
+        ],
+        "run-state": [
+          "workflow_standard",
+          "intent_v12",
+          "intent_v11"
+        ],
+        "export-composite": [
+          "workflow_standard",
+          "intent_v12",
+          "intent_v11"
+        ],
+        "pre-maker": [
+          "workflow_standard",
+          "intent_v12",
+          "intent_v11",
+          "workflow_pre_maker",
+          "intake"
+        ],
+        "ordinary-report": []
+      },
+      "producer_actions": [
+        "ordinary-report",
+        "export-composite"
+      ],
+      "producer_dependencies": {
+        "production": [
+          "workflow_ordinary",
+          "workflow_intake"
+        ],
+        "small_n": [
+          "workflow_small_n",
+          "workflow_intake"
+        ],
+        "production_v1": [
+          "ordinary"
+        ],
+        "previous_production": [
+          "previous_production",
+          "intake"
+        ]
+      }
     },
     "legacy-report": {
       "component": "reporting_legacy",
       "entry": "components/reporting_legacy/release/steerdec_complete.py",
       "purpose": "Prior completion facade for compatible producer reads.",
-      "status": "EXPLICIT",
-      "arguments": []
+      "status": "HISTORICAL_READER",
+      "arguments": [],
+      "actions": {
+        "finalize": [],
+        "ordinary-report": []
+      },
+      "producer_actions": [
+        "ordinary-report"
+      ],
+      "producer_dependencies": {
+        "production": [
+          "ordinary"
+        ],
+        "previous_production": [
+          "previous_production",
+          "intake"
+        ]
+      }
     },
     "packed": {
       "component": "packed",
@@ -434,6 +650,43 @@
         "optimizer_partition",
         "--"
       ]
+    },
+    "report-v1": {
+      "component": "reporting",
+      "entry": "components/reporting/release/steerdec_complete.py",
+      "purpose": "Previous reporting facade for preserved observation and report reads.",
+      "status": "HISTORICAL_READER",
+      "arguments": [],
+      "actions": {
+        "finalize": [],
+        "ordinary-report": [],
+        "observe": []
+      },
+      "producer_actions": [
+        "ordinary-report"
+      ],
+      "producer_dependencies": {
+        "production": [
+          "ordinary"
+        ],
+        "previous_production": [
+          "previous_production",
+          "intake"
+        ]
+      }
     }
-  }
+  },
+  "raw_contract": {
+    "path": "config/raw-intake-assets.json",
+    "sha256": "de762f6cfd4dd7b02b8fc09088530601883ed908dc8dbb376b8050ddd7b01b02"
+  },
+  "release_resolver": {
+    "path": "components/workflow_v2/release_view.py",
+    "sha256": "07d01f21a71687f2846abee069717c37f7c48ff94fd8aec61ce7fff9714ab66c"
+  },
+  "previous_selector": {
+    "path": "components/ordinary/CURRENT_RELEASE.json",
+    "sha256": "7837af8ccedcdb4eafd149415380b33160073b8f1255ec590dbeb65ace978fb0"
+  },
+  "selector_sha256": "9aff2935b87b8810d0744195d5056066a3fd8021b3bc261586564b232e294c5b"
 }
