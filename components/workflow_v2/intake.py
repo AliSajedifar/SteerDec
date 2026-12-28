@@ -270,7 +270,7 @@ def main():
         if accepted is None:
             accepted = dict(source=pair(bundle), scientific_binding=bundle['d']['scientific_binding'])
         if release is not None and args.source_root:
-            accepted['fresh_intake'] = dict(folder=str(args.out.resolve()),
+            accepted['fresh_intake'] = dict(folder=str(args.out.resolve()), baseline_out=str(args.baseline_out.resolve()),
                     preparation_sha256=sha(args.out/'INPUT_PREPARATION.json'))
         if plan is not None and args.stage == 'baseline':
             from release_view import calibration_data

@@ -64,6 +64,17 @@ def manifest_hash(domain, entries, fields):
     return framed_hash(domain, sequence(items))
 
 
+# SourceInventoryBuilder orders these exclusions. An explicit exclusion and
+# a file outside all roots can have the same terminal but different authority.
+EXCLUDED = (
+    ('EXCLUDED_TEST', {'test', 'tests'}),
+    ('EXCLUDED_GENERATED', {'generated', 'target', 'build'}),
+    ('EXCLUDED_OPERATIONAL', {'ops', 'operational', 'infrastructure'}),
+    ('EXCLUDED_DORMANT', {'dormant', 'inactive', 'archive'}),
+    ('EXCLUDED_SHARED_OR_AUXILIARY', {'example', 'examples', 'sample', 'samples', 'vendor', 'shared'}),
+)
+
+
 def inventory(cfg, snapshot):
     """Reconstruct admitted Java paths, longest-root ownership and the frozen IDs."""
     entries = snapshot['entries']
@@ -83,22 +94,29 @@ def inventory(cfg, snapshot):
         roots[path] = identifier('root', unit=unit, path='' if path == '.' else path,
                                  role='PRODUCTION', origin='DECLARED_BUILD')
     excluded = {relative(p) for p in cfg['exclusions']}
-    selected = []
+    selected, decisions = [], []
     for row in entries:
         path = row['path']
-        if not path.endswith('.java') or any(path == p or path.startswith(p + '/') for p in excluded):
+        if not path.endswith('.java'):
             continue
+        removed = any(path == p or path.startswith(p + '/') for p in excluded)
         owners = [p for p in roots if p == '.' or path == p or path.startswith(p + '/')]
-        if not owners:
+        if removed or not owners:
+            segments = set(path.lower().split('/'))
+            terminal = next((name for name, labels in EXCLUDED if labels & segments), 'UNSUPPORTED_SOURCE_ROLE')
+            reason = 'authority-excluded-path' if removed else 'git-discovery-outside-authority-roots'
+            decisions.append(dict(path=path, terminal=terminal, authorityBasis=reason))
             continue
         owner = max(owners, key=lambda p: len(java_key(p)))
+        decisions.append(dict(path=path, terminal='ADMITTED_PRODUCTION',
+                              authorityBasis='authority-root:' + owner + ':PRODUCTION'))
         selected.append(dict(sourceId=identifier('file', root=roots[owner], path=path), path=path,
                              sourceRootPath=owner, role='PRODUCTION', encoding='UTF-8',
                              byteLength=row['byteLength'], contentSha256=row['sha256']))
     require(selected, 'EMPTY_PRODUCTION_INVENTORY')
     checksum = manifest_hash('m2m-real-project-source-inventory-v1', selected,
         ('sourceId', 'path', 'sourceRootPath', 'role', 'encoding', 'byteLength', 'contentSha256'))
-    return unit, roots, dict(entries=selected, manifestHash=checksum)
+    return unit, roots, dict(entries=selected, manifestHash=checksum), decisions
 
 
 def verify_build(out, cfg, authority, unit, roots):
@@ -124,7 +142,27 @@ def verify_build(out, cfg, authority, unit, roots):
         uri = urlsplit(recorded[name])
         require(uri.scheme == 'file' and not (uri.netloc or uri.query or uri.fragment), 'RAW_MAVEN_URI')
         recorded[name] = unquote(uri.path)
-    require(recorded == direct, 'RAW_MAVEN_EXECUTION')
+    require(recorded == direct and direct['distributionSha256'] == classpath['distributionSha256'],
+            'RAW_MAVEN_EXECUTION')
+    environment = model[0]['environment']
+    cp, resolved = classpath['compileClasspath'], classpath['resolutionArtifacts']
+    artifacts = ('repositoryOrigin', 'repositoryRelativePath', 'byteLength', 'sha256')
+    require([r['classpathOrdinal'] for r in cp] == list(range(len(cp))) and
+            environment['classpath'] == [r['absolutePath'] for r in cp] and
+            environment['compilerOptions']['maven.compiler.release'] == str(classpath['languageLevel']) and
+            environment['jdkDescriptor'] == classpath['javaVendor'] + ':' + classpath['javaRuntimeVersion'] and
+            classpath['classpathManifestHash'] == manifest_hash('m2m-real-project-maven-classpath-v1', cp,
+                ('classpathOrdinal', 'coordinate', 'scope', *artifacts)) and
+            classpath['resolutionArtifactManifestHash'] == manifest_hash(
+                'm2m-real-project-maven-resolution-artifacts-v1', resolved, ('coordinate', 'usage', *artifacts)),
+            'RAW_MAVEN_CLASSPATH')
+    fields = dict(coordinates=classpath['projectCoordinates'], languageLevel=str(classpath['languageLevel']),
+                  mavenVersion=classpath['mavenVersion'], javaRuntimeVersion=classpath['javaRuntimeVersion'],
+                  javaVendor=classpath['javaVendor'], effectivePom=classpath['effectivePomSha256'],
+                  dependencyTree=classpath['dependencyTreeSha256'],
+                  resolutionArtifacts=classpath['resolutionArtifactManifestHash'])
+    body = '|'.join(segment(k, v) for k,v in fields.items())
+    require(classpath['mavenModelHash'] == framed_hash('m2m-real-project-maven-model-v1', body), 'RAW_MAVEN_MODEL')
     pom, tree = meta/'effective-pom.xml', meta/'dependency-tree.txt'
     require(sha(pom.read_bytes()) == classpath['effectivePomSha256'] and
             sha(tree.read_bytes()) == classpath['dependencyTreeSha256'] and
@@ -147,7 +185,7 @@ def verify_scope(out, cfg, authority):
             project['source_scope'] == dict(version=scope['version'], checksum=scope['checksum']) and
             project['source_roots'] == dict(included=included, excluded=cfg['exclusions']), 'RAW_EFFECTIVE_SCOPE')
     snapshot = read(meta/'subject-content-manifest.json')
-    unit, roots, expected = inventory(cfg, snapshot)
+    unit, roots, expected, decisions = inventory(cfg, snapshot)
     entries = expected['entries']
     require(authority['subject_repository']['content_manifest'] ==
             dict(file=str(meta/'subject-content-manifest.json'), semantic_hash=snapshot['contentManifestHash'],
@@ -159,23 +197,21 @@ def verify_scope(out, cfg, authority):
     rows = ledger['entries']
     body = '\n'.join('\t'.join((r['path'], r['terminal'], r['authorityBasis'])) for r in rows)
     counts = Counter(r['terminal'] for r in rows)
-    require(set(counts) <= ledger['terminalCounts'].keys() and
+    terminals = {name for name, _ in EXCLUDED} | {
+        'ADMITTED_PRODUCTION', 'UNSUPPORTED_SOURCE_ROLE', 'RESOLUTION_ONLY', 'SCOPE_UNRESOLVED'}
+    require(rows == decisions and terminals == ledger['terminalCounts'].keys() and
             all(type(n) is int and n == counts[k] for k,n in ledger['terminalCounts'].items()) and
             ledger['contractVersion'] == 'java-path-scope-v1' and ledger['conserved'] is True and
             ledger['ledgerSha256'] == framed_hash('java-path-scope-v1', body) and
-            ledger['discoveredJavaPaths'] == len(rows) and
-            [r['path'] for r in rows] == [r['path'] for r in snapshot['entries'] if r['path'].endswith('.java')] and
-            ledger['terminalCounts']['ADMITTED_PRODUCTION'] == len(entries) and
-            [(r['path'], r['authorityBasis']) for r in rows if r['terminal'] == 'ADMITTED_PRODUCTION'] ==
-            [(r['path'], 'authority-root:' + r['sourceRootPath'] + ':PRODUCTION') for r in entries],
-            'RAW_JAVA_SCOPE_LEDGER')
+            ledger['discoveredJavaPaths'] == len(rows), 'RAW_JAVA_SCOPE_LEDGER')
     verify_build(out, cfg, authority, unit, roots)
     return unit, roots, entries
 
 
 INTAKE_MEMBERS = ('source-inventory.json', 'subject-content-manifest.json', 'compile-classpath.json',
                   'effective-pom.xml', 'dependency-tree.txt', 'environment.json')
-RETAINED = ('scope.json', 'ADAPTER_PIN.json', 'intake/project-model.json', 'intake/java-path-scope-ledger.json',
+RETAINED = ('PREPARATION_FREEZE.json', 'intake-config.json', 'authority.yaml',
+            'scope.json', 'ADAPTER_PIN.json', 'intake/project-model.json', 'intake/java-path-scope-ledger.json',
             *('intake/' + name for name in INTAKE_MEMBERS))
 
 

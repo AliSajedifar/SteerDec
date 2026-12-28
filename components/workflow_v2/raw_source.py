@@ -52,7 +52,22 @@ def verify_package(out, cfg):
     return package, canonical
 
 
+def check_freeze(folder, cfg):
+    freeze = read(folder/'PREPARATION_FREEZE.json')
+    require(cfg == freeze['checkout'] == read(folder/'intake-config.json') and
+            freeze['version'] == 'STEERDEC_RAW_INTAKE_V2' and
+            freeze['intake_manifest_sha256'] == checksum(marker('workflow_intake')) and
+            freeze['retained_manifest_sha256'] == checksum(marker('intake')) and
+            freeze['kit_sha256'] == raw_contract()['asset_manifest_sha256'] and
+            freeze['classpath_members'] == classpath_names(raw_contract()),
+            'PREPARATION_FREEZE_MISMATCH')
+    contract = raw_contract()['members']
+    require(freeze['adapter_pin'] == contract['ADAPTER_PIN.json'] and
+            freeze['parser_pin'] == contract['PARSER_RUNTIME_LOCK.json'], 'PARSER_KIT_PIN_MISMATCH')
+
+
 def retained_scope(folder, cfg, bundle, canonical):
+    check_freeze(folder, cfg)
     root = bundle['descriptor'].parent
     verify_projection(folder, cfg, canonical, root)
     contract = raw_contract()['members']
@@ -81,19 +96,9 @@ def preparation(out, plan, descriptor, *, expected=_OMITTED):
     """Run after prepare, before baseline and again at native registration/readback."""
     folder = Path(out).resolve()/'preparation'
     status = read(folder/'INTEGRATION_STATUS.json')
-    freeze = read(folder/'PREPARATION_FREEZE.json')
     prepared = read(folder/'INPUT_PREPARATION.json')
     cfg = read(folder/'intake-config.json')
-    require(cfg == freeze['checkout'] == prepared['checkout'] and
-            freeze['version'] == 'STEERDEC_RAW_INTAKE_V2' and
-            freeze['intake_manifest_sha256'] == checksum(marker('workflow_intake')) and
-            freeze['retained_manifest_sha256'] == checksum(marker('intake')) and
-            freeze['kit_sha256'] == raw_contract()['asset_manifest_sha256'] and
-            freeze['classpath_members'] == classpath_names(raw_contract()),
-            'PREPARATION_FREEZE_MISMATCH')
-    contract = raw_contract()['members']
-    require(freeze['adapter_pin'] == contract['ADAPTER_PIN.json'] and
-            freeze['parser_pin'] == contract['PARSER_RUNTIME_LOCK.json'], 'PARSER_KIT_PIN_MISMATCH')
+    require(cfg == prepared['checkout'], 'PREPARED_CHECKOUT_CHANGED')
     source = verify_checkout(plan, cfg)
     package, canonical = verify_package(folder, cfg)
     descriptor = Path(descriptor).resolve()
@@ -115,8 +120,7 @@ def preparation(out, plan, descriptor, *, expected=_OMITTED):
             pair(prepared['source_admission_receipt']) == pair(bundle) and
             status['accepted_input'] == dict(source=pair(bundle), scientific_binding=binding) and
             prepared['source_admission_receipt']['scientific_binding'] == binding, 'PREPARED_SCIENTIFIC_IDENTITY')
-    files = ('PREPARATION_FREEZE.json', 'INPUT_PREPARATION.json', 'INTEGRATION_STATUS.json',
-             'intake-config.json', 'authority.yaml', 'native-analysis/analysis-package.json')
+    files = ('INPUT_PREPARATION.json', 'INTEGRATION_STATUS.json', 'native-analysis/analysis-package.json')
     value = dict(checkout=source, source=pair(bundle), scientific_binding=binding,
                  plan_sha256=digest(plan), preparation={**scope, **{name: checksum(folder/name) for name in files}})
     if expected is not _OMITTED:
@@ -139,7 +143,12 @@ def child_input(producer, bundle, accepted):
         cfg = read(folder/'intake-config.json')
         package, canonical = verify_package(folder, cfg)
         evidence = read(folder/'INPUT_PREPARATION.json')
-        require(accepted == read(folder/'BASELINE_INPUT.json') and
+        binding = bundle['d']['scientific_binding']
+        require(accepted['fresh_intake']['baseline_out'] == str(Path(producer).resolve()) and
+                accepted == read(folder/'BASELINE_INPUT.json') and
+                binding['subject'] == 'current_monolith' and binding['commit'] == cfg['commit'] and
+                binding['tree'] == cfg['tree'] and evidence['status'] == 'RAW_CHECKOUT_PREPARED' and
+                evidence['parser_executed'] is True and
                 accepted['fresh_intake']['preparation_sha256'] == checksum(folder/'INPUT_PREPARATION.json') and
                 evidence['checkout'] == cfg and evidence['native_package'] == package and
                 evidence['descriptor'] == str(bundle['descriptor']) and pair(evidence['source_admission_receipt']) == pair(bundle) and
