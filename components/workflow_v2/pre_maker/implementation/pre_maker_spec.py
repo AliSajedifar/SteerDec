@@ -240,23 +240,46 @@ def mass_support(units, domains, services, minimum, cap):
             and sum(min(cap, possible[s]) for s in services) >= n)
 
 
+def unit_capacity(n, k, limits):
+    # Even a single indivisible unit must leave enough for every other service.
+    return min(limits['maximum'], n - (k - 1) * limits['minimum'])
+
+
 def supports_count(units, spec, k, limits, n):
     services = [s['id'] for s in service_catalog(spec, k)]
     domains = [domain(u, services, spec['rules']) for u in units]
     minimum = limits['minimum']
-    # Even a single indivisible unit must leave enough for every other service.
-    cap = min(limits['maximum'], n - (k - 1) * minimum)
-    fixed = {e: d[0] for u, d in zip(units, domains) if len(d) == 1 for e in u}
-    excluded = {}
-    for a, b in spec['rules']['separate']:
-        if a in fixed:
-            excluded.setdefault(b, set()).add(fixed[a])
-        if b in fixed:
-            excluded.setdefault(a, set()).add(fixed[b])
-    for unit, destinations in zip(units, domains):
-        for e in unit:
-            if e in excluded:
-                destinations[:] = [s for s in destinations if s not in excluded[e]]
+    cap = unit_capacity(n, k, limits)
+    # Remove destinations already ruled out by mandatory mass or separation.
+    # Only a newly forced unit warrants another pass. Never choose a placement.
+    while True:
+        if not all(domains):
+            return False
+        fixed = {e: d[0] for u, d in zip(units, domains) if len(d) == 1 for e in u}
+        room = dict.fromkeys(services, cap)
+        for sid in fixed.values():
+            room[sid] -= 1
+        if min(room.values()) < 0:
+            return False
+        excluded = {}
+        for a, b in spec['rules']['separate']:
+            if a in fixed:
+                excluded.setdefault(b, set()).add(fixed[a])
+            if b in fixed:
+                excluded.setdefault(a, set()).add(fixed[b])
+        forced = False
+        for unit, destinations in zip(units, domains):
+            blocked = {sid for e in unit for sid in excluded.get(e, ())}
+            if len(destinations) == 1:
+                if destinations[0] in blocked:
+                    return False
+                continue
+            destinations[:] = [sid for sid in destinations if sid not in blocked and room[sid] >= len(unit)]
+            if not destinations:
+                return False
+            forced |= len(destinations) == 1
+        if not forced:
+            break
     if not mass_support(units, domains, services, minimum, cap):
         return False
     # Match distinct units to occupied services. Additional mass may be

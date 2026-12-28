@@ -572,7 +572,7 @@ def verify_sealed(auth,cat,out,cfg):
         seal['project']==partition.project_identity(auth) and seal['catalog_id']==cat['catalog_id'] and
         seal['canonical_source_order_sha256']==digest(auth['type_order']) and source['type_ids']==auth['type_order'] and
         source['source_binding']==auth['f']['source_binding'] and seal['config_sha256']==digest(cfg),'BINDING_ERROR','Sealed source/configuration changed')
-    require(spec==sm.compile_spec(spec,cat) and policy==sm.choose_policy(auth,spec) and
+    require(spec==sm.compile_spec(spec,cat) and digest(policy)==digest(sm.choose_policy(auth,spec)) and
         seal['specification_sha256']==digest(spec) and seal['policy_sha256']==digest(policy) and
         seal['K_decision_sha256']==digest(decision) and decision['chosen_K'] in policy['allowed_K'],
         'BINDING_ERROR','Sealed request/K binding')

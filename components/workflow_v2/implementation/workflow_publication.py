@@ -149,10 +149,21 @@ def check(parent, prospective=None):
     spec = read(refs['specification'])
     trace = read(refs['construction'])
     sizes = [len(row['entities']) for row in final['services']]
-    require(spec == sm.compile_spec(spec, sm.catalog(auth)) and
+    cat = sm.catalog(auth)
+    if submission['intent'] is None:
+        require(spec == sm.compile_spec(submission['structured'], cat),
+                'BINDING_ERROR', 'Constrained submission differs from the sealed specification')
+    else:
+        validation = refs['translation_VALIDATION.json']
+        require(submission['structured'] is None and validation == out/'translation/VALIDATION.json' and
+                read(validation)['specification_sha256'] == digest(spec),
+                'BINDING_ERROR', 'Translation differs from the sealed specification')
+    require(spec == sm.compile_spec(spec, cat) and
             seal['specification_sha256'] == decision['specification_sha256'] == digest(spec) and
             spec['rules'] == parent['rules'] and seal['rules_sha256'] == digest(spec['rules']) and
-            policy == sm.choose_policy(auth, spec) == decision['domain'] and decision['chosen_K'] in policy['allowed_K'] and
+            digest(policy) == digest(sm.choose_policy(auth, spec)) == digest(decision['domain']) and
+            decision['chosen_K'] in policy['allowed_K'] and
+            parent['catalog'] == sm.service_catalog(spec, decision['chosen_K']) and
             (policy['chosen_K'] is None or policy['chosen_K'] == decision['chosen_K']) and
             seal['construction_sha256'] == digest(trace) and trace['committed_K'] == decision['chosen_K'] and
             trace['minimum'] == policy['mass_limits']['minimum'] and trace['capacity'] == policy['mass_limits']['maximum'] and

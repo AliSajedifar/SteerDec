@@ -6,7 +6,7 @@ from global_k60.construct import mass,statistics,objective,reconcile
 from global_k62.construct import modularity
 from global_k54.common import sha,digest
 from steerdec.user_intent import require,check_constraints
-from pre_maker_spec import forced_units,service_catalog,domain,matching,fail,mass_support
+from pre_maker_spec import forced_units,service_catalog,domain,matching,fail,mass_support,unit_capacity
 
 VERSION='GLOBAL_K62_CONSTRAINED_ELIGIBILITY_V2_3'
 EPS=1e-12
@@ -21,8 +21,9 @@ def construct(a, k, l0, packages, axis, spec, policy):
     require(l0.shape==a.shape and np.isfinite(l0).all() and (l0>=0).all() and len(packages)==n,
             'UNSUPPORTED_REQUEST','Original source L0/package dimensions')
     require(type(k) is int and 3<=k<=min(30,n),'UNSUPPORTED_REQUEST','Committed occupied K outside support')
+    available = unit_capacity(n, k, policy['mass_limits'])
     before=(sha(a.tobytes()),sha(l0.tobytes()),digest(packages));ix={e:i for i,e in enumerate(axis)}
-    units=sorted(tuple(sorted(ix[e] for e in u)) for u in forced_units(axis, spec, cap=cap))
+    units=sorted(tuple(sorted(ix[e] for e in u)) for u in forced_units(axis, spec, cap=available))
     require(len(units)>=k and len(spec['services'])<=k,'CONSTRAINT_CONFLICT','Occupied count necessary bounds')
     catalog=service_catalog(spec,k);services=[s['id'] for s in catalog];rules=spec['rules']
     separates=[(ix[u],ix[v]) for u,v in rules['separate']];q=a.sum(axis=1);M=mass(a)
@@ -32,7 +33,7 @@ def construct(a, k, l0, packages, axis, spec, policy):
     def statistics_for(core):return statistics(a,q,core)
     @lru_cache(maxsize=4096)
     def local(core):
-        return len(core)<=cap and bool(core_domain(core)) and not any(u in core and v in core for u,v in separates)
+        return len(core)<=available and bool(core_domain(core)) and not any(u in core and v in core for u,v in separates)
     def feasible(cores,pending):
         """Sound necessary completion checks, plus exact final service matching."""
         blocks=sorted(cores)+list(pending)
@@ -40,7 +41,7 @@ def construct(a, k, l0, packages, axis, spec, policy):
         ds=[core_domain(c) for c in blocks]
         core_ds=[core_domain(c) for c in sorted(cores)]
         if matching([[i for i,d in enumerate(core_ds) if s in d] for s in services]) is None:return False
-        if not mass_support(blocks, ds, services, minimum, cap):
+        if not mass_support(blocks, ds, services, minimum, available):
             return False
         if len(cores) == k and minimum > 1:
             deficit = sum(max(0, minimum - len(c)) for c in cores)
