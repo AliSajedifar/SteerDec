@@ -8,19 +8,19 @@
 |---|---|---|
 | Accepted `veriarch-input.json` + `manifest.json` and all members | Source identity, full TYPE axis and source/capsule contracts | Maker or standard source authentication |
 | `maker/current_monolith/BASELINE.json` | Constructed initial ownership; requires its surrounding seals/records | Inspect ownership, then use the whole subject directory with `maker-parent` |
-| `FINAL_SEAL.json` + `ALL_OUTPUTS_SEALED.json` | Subject seal and enclosing Maker completion/barrier | Authenticate completion; neither is an arbitrary standard partition |
+| `FINAL_SEAL.json` + `ALL_OUTPUTS_SEALED.json` | A retained subject seal and the enclosing barrier | Check the terminal, timing, exports and counts together. A blocked subject cannot become a new parent. |
 | `MAKER_PARENT.json` | Selectable reference to an authenticated Maker subject | Standard native binding or explicit intent |
 | `standard/EXTERNAL_ROOT.json` | Authenticated complete external/constrained partition root | One explicit native episode |
 | `PARTITION_START.json` | Bound actual start of a standard continuation | Preserve as lineage; not the final result |
 | `EDITED_START.json` | Actual ownership/rules after a user edit, before native movements | Select only if that pre-optimization state is intended |
 | `OPTIMIZER_RESULT_STATE.json` | Authenticated selectable endpoint, catalog, rules, revision, ancestry and native evidence references | Later explicit cycle, compatible report or standard export |
 | `optimizer/ENDPOINT_SEAL.json`, `R2_RESULT.json`, journal/closure | Native confirmed endpoint and termination/closure evidence | Keep together; inspect through the producing reader |
-| `RESULTS.json`, `RESULTS.presentation-v1.json` | Original and separately derived presentation of fixed states | Interpret comparisons; do not use a report as state authority |
-| `REPORT_FINALIZATION.json` | Endpoint/report status and separate delivery status | Check each completeness field |
-| `OBSERVATIONS.v1.json` | Immutable native timing/usage supplement with component completeness | Read known subtotals and unknown fields explicitly |
+| `RESULTS.json`, `RESULTS.presentation-v2.json` | Original report and separately derived presentation of fixed states | Compare fixed endpoints. Keep earlier presentations unchanged. |
+| `REPORT_FINALIZATION.v2.json` | Endpoint, closure, report and delivery statuses plus offline work | Check each field independently. |
+| `OBSERVATIONS.v2.json` | Native and translation measurements, evidence references and timing coverage | Read subtotals and unknowns explicitly. |
 | Exported `steerdec-partition-v1` | Complete owners, optional names, active rules and known native reference | Compatible reimport; retain reference targets |
 
-These locations describe the prepared/standard workflow. The raw ordinary composite has its own `report/RUN_RESULTS.json` and registration/native evidence; use `ordinary-report` for its supported producer. Do not rename raw results into standard envelopes.
+These locations describe the prepared/standard workflow. A raw ordinary composite retains `COMPOSITE_STATUS.json`, `report/RUN_RESULTS.json`, `report/USAGE.json` and native evidence. `report ordinary-report` publishes a separate presentation with `original_status`. It can recover a closed endpoint after failure at `official_report`. It leaves the original failure in place.
 
 ## Completion has several meanings
 
@@ -58,8 +58,10 @@ Signed deltas are endpoint minus reference. ICP/NED percentage-point deltas are 
 
 ## Usage, time, and recovery
 
-Reservations, physical request starts, completed responses, token counters, and billed usage are different observations. Native usage totals can remain incomplete even when call counts are known. Provider counters are not billing receipts.
+`new_model_calls` on a live result covers physical generation starts in this invocation. The `invocation` record distinguishes reservations, physical starts and completed responses. A reused endpoint and offline `finalize` both have zero new calls. A recovered accepted translation may precede fresh optimizer starts. `original_usage` points to the observations of the producing operation. `finalization_work` describes offline work alone. These counts exclude provider setup loads.
 
-Unknown usage/time remains null. Known subtotals are not complete totals. Setup, native wall time, provider transport and nested segments overlap; do not add them as independent elapsed time. Preserve units: nanoseconds and seconds are not interchangeable. Newly measured finalization time does not recreate missing original evaluation time.
+A continuation from `PARTITION_START.json` has no translation. An edit credits a translation only through a matching submission, selected revision, request, accepted response and edited revision. An adjacent translation directory proves nothing. Legacy ownership can be `UNAVAILABLE`.
+
+Read each counter's `retained_subtotal`, `observations`, `expected_physical_starts`, `complete` and `total` together. Missing cache counts and durations stay unknown. A subtotal becomes a total only with complete coverage. Counters do not establish billing. Setup, native wall time, transport and nested segments overlap. Durations use labeled nanoseconds or seconds. Newly measured finalization time cannot recover missing original evaluation time.
 
 For a compatible completed result missing its derived report, `report finalize --from-state ...` is a supported saved-state operation. It may authenticate Q and compute official metrics, but starts no new provider/episode. Valid existing reports are preserved; corrupt/conflicting reports fail. Do not delete the conflicting file to force success. An uncertain or incomplete scientific episode needs its own authenticated reconciliation, not finalization or a casual rerun.

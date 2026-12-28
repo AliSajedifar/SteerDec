@@ -12,7 +12,9 @@
 | Maker, native optimization, intent, scientific data admission/readers | The project's pinned Linux x86-64 Colab environment with NVIDIA L4 for live work; direct host dependencies below; exact component assets |
 | Raw Java preparation/composite | Additionally a clean declared Java/Maven checkout, the exact Parser-B kit, JDK 21.0.12+8 and Maven 3.9.16 matching that kit |
 
-For scientific runs, the provider checks the device and model placement. The recorded L4 qualification covers a prepared PetClinic Maker run and a separate paper Optimizer run using owner-supplied inputs. The [research notes](research-results.md#evaluation-and-limits) describe those runs and their scope.
+Use a writable checkout on a volume that supports hard links. The [release resolver](../components/workflow_v2/README.md) assembles checked sibling paths in `components/.workflow-…/release`. Keep those directories intact while referenced by results. Do not edit linked files. The CPU constructor uses its own small source subset.
+
+Provider checks cover device and model placement. The recorded L4 qualification covers a prepared PetClinic Maker run and a separate paper Optimizer run with owner-supplied inputs. It does not extend to the new workflow release. See [research notes](research-results.md#evaluation-and-limits).
 
 ## Host Python dependencies
 
@@ -57,7 +59,7 @@ Copy [asset-map.example.json](../examples/asset-map.example.json) outside the so
 ```sh
 python -B tools/install_assets.py --mapping /content/local-asset-map.json --require-complete
 python -B -m steerdec check-assets maker
-python -B -m steerdec check-assets report
+python -B -m steerdec check-assets report run-state
 ```
 
 The installer performs no downloads or execution. It verifies source sizes/hashes, refuses conflicting destinations, and reports `installed_placements`, `verified_placements`, `missing_placements`, and `complete`. A second successful installation may copy zero files because all declared placements already verify. Without `--require-complete`, a partial or empty mapping can exit 0; **`complete: true` and no missing placements** is the all-placement success condition. With that flag, missing placements produce exit 2. This still does not establish provider/input readiness.
@@ -93,7 +95,9 @@ Use the selected component's supplied `code` directory as `--provider-data` for 
 
 Prepared input must retain the exact directory member set, `manifest.json`, unassigned `veriarch-input.json`, descriptor roles, source capsules, and data-only consumer. Obtain it from an authorized source preparation or the maintainer with its own identity receipt. An authenticated project sample must be supplied separately. [Input anatomy](../examples/input-format.md) is illustrative documentation only.
 
-Raw intake additionally requires the **853-member** kit in [raw-intake-assets.json](../config/raw-intake-assets.json), with original `ASSET_MANIFEST.json` SHA-256 `e7aa1560c739965f0e24820a93605588495ccde903544aed0774587821d641c5`. It includes parser/adapter/contracts/renderer/provider metadata and the `p5` release view. The ordinary launcher authenticates that manifest, and intake verifies its members and selected release. The adapter reads the authenticated kit in place. The separately verified SteerDec release supplies the current Maker code. Never regenerate the old manifest to excuse a mismatch.
+Raw intake additionally requires the **853-member** kit in [raw-intake-assets.json](../config/raw-intake-assets.json), with original `ASSET_MANIFEST.json` SHA-256 `e7aa1560c739965f0e24820a93605588495ccde903544aed0774587821d641c5`. The adapter reads the kit in place. Never regenerate the manifest to excuse a mismatch.
+
+Use `python -B -m steerdec check-assets raw-intake prepare --assets /path/to/kit` to verify the kit and intake sources. Replace `prepare` with `baseline` or `run` to require the 26 ordinary placements too. `check-assets small-n run --assets /path/to/kit` includes both ordinary and small-N placements. Without `--assets`, `inspect` can describe the required kit but cannot establish its presence.
 
 The exact assembled kit is owner-supplied. The published Parser and Adapter have component licenses. An equivalent public delivery of all 853 authenticated kit members has not been established. Supply the complete kit in its documented layout. It also pins JDK 21.0.12+8 and Maven 3.9.16, including the Maven distribution archive. A generic JDK/Maven installation or arbitrary parser JAR does not satisfy that contract. Supply paths through the explicit raw command in [workflows](workflows.md#raw-java-input).
 

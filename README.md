@@ -95,7 +95,9 @@ The CPU quickstart groups six shop classes into three services using a supplied 
 python -m steerdec construct --input examples/shop-affinities.json --output grouping.json
 ```
 
-To try plain-English steering, the worked scientific workflow takes you from an initial requirement to a saved map and a second request against that map. It uses the documented model assets and runtime. [CPU quickstart](docs/quickstart.md) · [Steering walkthrough](docs/steering.md) · [Import a service map](docs/workflows.md#standard-external-partitions) · [CLI reference](docs/commands.md)
+For plain-English steering, the scientific workflow takes you from an initial requirement to a saved map and a second request against that map. It requires the documented assets and runtime. [Workflow v2](components/workflow_v2/README.md) describes the current source revision and historical readers. Recorded experiments apply to their original producers.
+
+[CPU quickstart](docs/quickstart.md) · [Steering walkthrough](docs/steering.md) · [Import a service map](docs/workflows.md#standard-external-partitions) · [CLI reference](docs/commands.md)
 
 ## Project status
 
