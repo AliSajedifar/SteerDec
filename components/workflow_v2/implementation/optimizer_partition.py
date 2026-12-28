@@ -67,9 +67,10 @@ def normalize(payload,auth):
     rules=normalize_rules(payload.get('constraints',empty_rules()),axis,services)
     require(not check_constraints(owners,rules),'CONFLICT',{'ownership_violations':check_constraints(owners,rules)})
     # This is the retained native mass guard, not Maker's K-selection prior.
-    sizes=Counter(owners.values());profile=auth['d']['future_profile']
-    require(min(sizes.values())>=profile['minimum_service_mass'] and
-            max(sizes.values())<=len(axis)//profile['maximum_mass_denominator'],
+    from prepared_input import native_limits
+    minimum, maximum = native_limits(auth['d']['future_profile'], len(axis))
+    sizes = Counter(owners.values())
+    require(all(minimum <= sizes[sid] <= maximum for sid in services),
             'NATIVE_GUARD','Supplied service masses violate the retained native guard')
     return dict(assignment={e:owners[e] for e in axis},catalog=sorted(catalog,key=lambda x:x['id']),rules=rules)
 

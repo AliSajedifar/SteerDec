@@ -37,6 +37,32 @@ def empty(spec):
     validate_shape(spec)
     return not spec['k_clauses'] and not spec['services'] and not any(spec['rules'].values())
 
+def delegates(intent, specification, cat=None):
+    """One form decision for preview, direct execution and the report facade."""
+    require(intent is None or specification is None, 'UNSUPPORTED_REQUEST', 'Choose text or structured input')
+    if specification is None:
+        return intent is None or not intent.strip()
+    delegated = empty(specification)
+    if not delegated or 'catalog_id' in specification:
+        require(specification.get('catalog_id') == cat['catalog_id'], 'AMBIGUOUS_REFERENCE',
+                'Specification must bind this exact catalog_id')
+    return delegated
+
+
+def ordinary_policy(auth, *, preview=False):
+    """Ordinary Maker requests one K even when the prior admits just one."""
+    from global_k54.protocol import bounds
+    n = len(auth['type_order'])
+    try:
+        return dict(bounds(n), origin='ONE_K_CALL', chosen_K=None)
+    except ValueError as exc:
+        if str(exc) != 'INPUT_DOMAIN_CONFLICT':
+            raise
+        if not preview:
+            fail('MAKER_DOMAIN_CONFLICT', 'Ordinary Maker has no admissible K')
+        return dict(N=n, allowed_K=[], chosen_K=None, origin='MAKER_DOMAIN_CONFLICT')
+
+
 def catalog(auth):
     from optimizer_partition import project_identity
     data=dict(schema_version=VERSION,project=project_identity(auth),entities=auth['entities'])
@@ -100,11 +126,12 @@ def compile_spec(spec, cat):
     forced_units([e['id'] for e in cat['entities']],out)
     return out
 
-def forced_units(axis,spec):
+def forced_units(axis, spec, *, cap=None):
     r=spec['rules'];same={}
     for e,s in r['pins'].items():same.setdefault(s,[]).append(e)
     units=groups(axis,r['together']+[v for v in same.values() if len(v)>1])
-    cap=len(axis)//2
+    if cap is None:
+        cap = len(axis) // 2
     for u in units:
         us=set(u);pins={r['pins'][e] for e in u if e in r['pins']}
         require(len(u)<=cap,'CONSTRAINT_CONFLICT',dict(reason='Forced unit exceeds original TYPE cap',unit=u,cap=cap))
@@ -157,7 +184,7 @@ def matching(domains, targets=None):
         if not assign(i,set()):return None
     return {i:s for s,i in owner.items()}
 
-def policy(n,clauses,required=0,units=None,allowed_support=None):
+def policy(n, clauses, required, units, allowed_support, limits):
     require(type(n) is int and n>=3,'UNSUPPORTED_REQUEST','Maker requires at least three TYPEs')
     lo,hi=-math.inf,None;exact=[]
     for c in clauses:
@@ -169,24 +196,94 @@ def policy(n,clauses,required=0,units=None,allowed_support=None):
     require(hi is None or lo<=hi,'CONSTRAINT_CONFLICT','Contradictory numeric K clauses')
     d0=list(range(3,min(30,n)+1));numeric=[k for k in d0 if k>=lo and (hi is None or k<=hi)]
     require(bool(numeric),'UNSUPPORTED_REQUEST',dict(reason='K restriction outside supported occupied count',D0=d0,clauses=clauses))
-    s=[k for k in numeric if k>=required and k<=(n if units is None else units) and (allowed_support is None or k in allowed_support)]
-    require(bool(s),'CONSTRAINT_CONFLICT',dict(reason='Necessary ownership bounds exclude all K',numeric=numeric,required=required,units=units))
+    s = [k for k in numeric if k in allowed_support]
+    require(bool(s),'CONSTRAINT_CONFLICT',dict(reason='Necessary mass or ownership bounds exclude all K', numeric=numeric,
+        required=required, units=units, mass_limits=limits))
     interval=[.5*math.sqrt(n),1.5*math.sqrt(n)];c=[k for k in s if interval[0]<=k<=interval[1]]
     if exact:allowed=[exact[0]];origin='USER_EXACT'
     elif len(c)==1:allowed=c;origin='SINGLETON'
     elif c:allowed=c;origin='ONE_K_CALL'
     else:allowed=[min(s,key=lambda k:(max(0,interval[0]-k,k-interval[1]),k))];origin='NEAREST_PRIOR'
-    return dict(N=n,technical_D0=d0,numeric_domain=numeric,necessary_domain=s,raw_prior=interval,
+    return dict(N=n,mass_limits=limits,technical_D0=d0,numeric_domain=numeric,necessary_domain=s,raw_prior=interval,
         allowed_K=allowed,lo=min(allowed),hi=max(allowed),origin=origin,
         chosen_K=allowed[0] if len(allowed)==1 else None,fallback_k=min(allowed,key=lambda k:(abs(k-math.sqrt(n)),k)),
         necessary_checks_are_complete_feasibility_proof=False)
 
-def choose_policy(axis,spec):
-    units=forced_units(axis,spec);r=spec['rules'];support=[]
-    for k in range(max(3,len(spec['services'])),min(30,len(axis),len(units))+1):
-        services=[s['id'] for s in service_catalog(spec,k)];domains=[domain(u,services,r) for u in units]
-        # Each service needs a different occupied unit; a singleton domain's forced mass fits.
-        coverage=matching([[i for i,d in enumerate(domains) if s in d] for s in services])
-        forced={s:sum(len(u) for u,d in zip(units,domains) if d==[s]) for s in services}
-        if all(domains) and coverage is not None and max(forced.values(),default=0)<=len(axis)//2:support.append(k)
-    return policy(len(axis),spec['k_clauses'],len(spec['services']),len(units),support)
+def constrained_domain(auth):
+    """Check all input-only bounds even when the text still needs translation."""
+    from prepared_input import native_limits
+    n = len(auth['type_order'])
+    require(n >= 3, 'UNSUPPORTED_REQUEST', 'Constrained Maker requires at least three TYPEs')
+    minimum, native_max = native_limits(auth['d']['future_profile'], n)
+    cap = min(n // 2, native_max)
+    limits = dict(minimum=minimum, maximum=cap, native_maximum=native_max)
+    counts = [k for k in range(3, min(30, n) + 1) if k * minimum <= n <= k * cap]
+    require(counts, 'CONSTRAINT_CONFLICT',
+            dict(reason='No occupied count fits the native and constructor limits', N=n, mass_limits=limits))
+    return counts, limits
+
+
+def mass_support(units, domains, services, minimum, cap):
+    """Necessary lower and upper bounds. Each singleton domain is mandatory."""
+    forced = dict.fromkeys(services, 0)
+    possible = dict.fromkeys(services, 0)
+    for unit, destinations in zip(units, domains):
+        if not destinations or len(unit) > cap:
+            return False
+        if len(destinations) == 1:
+            forced[destinations[0]] += len(unit)
+        for sid in destinations:
+            possible[sid] += len(unit)
+    n = sum(map(len, units))
+    return (all(forced[s] <= cap and possible[s] >= minimum for s in services)
+            and sum(max(minimum, forced[s]) for s in services) <= n
+            and sum(min(cap, possible[s]) for s in services) >= n)
+
+
+def supports_count(units, spec, k, limits, n):
+    services = [s['id'] for s in service_catalog(spec, k)]
+    domains = [domain(u, services, spec['rules']) for u in units]
+    minimum = limits['minimum']
+    # Even a single indivisible unit must leave enough for every other service.
+    cap = min(limits['maximum'], n - (k - 1) * minimum)
+    fixed = {e: d[0] for u, d in zip(units, domains) if len(d) == 1 for e in u}
+    excluded = {}
+    for a, b in spec['rules']['separate']:
+        if a in fixed:
+            excluded.setdefault(b, set()).add(fixed[a])
+        if b in fixed:
+            excluded.setdefault(a, set()).add(fixed[b])
+    for unit, destinations in zip(units, domains):
+        for e in unit:
+            if e in excluded:
+                destinations[:] = [s for s in destinations if s not in excluded[e]]
+    if not mass_support(units, domains, services, minimum, cap):
+        return False
+    # Match distinct units to occupied services. Additional mass may be
+    # needed even when each service has a candidate of its own.
+    candidates = [[i for i, d in enumerate(domains) if s in d] for s in services]
+    if matching(candidates) is None:
+        return False
+    if minimum > 1:
+        needed = 0
+        for indices in candidates:
+            remaining = minimum
+            for size in sorted((len(units[i]) for i in indices), reverse=True):
+                needed += 1
+                remaining -= size
+                if remaining <= 0:
+                    break
+        if needed > len(units):
+            return False
+    return True
+
+
+def choose_policy(auth, spec):
+    require(not empty(spec), 'BINDING_ERROR', 'Empty requests use ordinary Maker')
+    axis = auth['type_order']
+    counts, limits = constrained_domain(auth)
+    units = forced_units(axis, spec, cap=limits['maximum'])
+    required = len(spec['services'])
+    support = [k for k in counts if required <= k <= len(units)
+               and supports_count(units, spec, k, limits, len(axis))]
+    return policy(len(axis), spec['k_clauses'], required, len(units), support, limits)

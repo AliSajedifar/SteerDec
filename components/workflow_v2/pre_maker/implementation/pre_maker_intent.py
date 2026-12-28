@@ -14,10 +14,12 @@ import workflow_publication as publication
 
 VERSION = publication.VERSION
 
-def ordinary(a, request):
+def ordinary(a, request, descriptor_sha256=None):
     from baseline_maker_v1.run import execute
     require(a.cache is not None, 'UNSUPPORTED_REQUEST', 'Explicit provider cache required for new Maker work')
     row = dict(run_id='current_monolith', descriptor=str(a.descriptor), **{'pass': 'primary'})
+    if descriptor_sha256 is not None:
+        row['descriptor_sha256'] = descriptor_sha256
     return execute(a, [row], submission=request)
 
 
@@ -112,7 +114,7 @@ def build_and_seal(auth, cat, spec, policy, items, resources, guard, accounting,
     recovery.retain_array(work/'L0.npy', l0)
     invocation=recovery.begin_construction(out,dict(source=digest(source),specification=digest(spec),
         decision=digest(decision),A=sha(a.tobytes()),L0=sha(l0.tobytes()),constructor=sha((runtime.RELEASE/'implementation/pre_maker_construct.py').read_bytes())))
-    try:owners,services,trace=construct(a,decision['chosen_K'],l0,packages,source['type_ids'],spec)
+    try:owners,services,trace=construct(a,decision['chosen_K'],l0,packages,source['type_ids'],spec,policy)
     except BaseException:
         save(invocation,dict(read(invocation),status='FAILED'));raise
     save(invocation,dict(read(invocation),status='RETURNED',construction_sha256=digest(trace)))
@@ -169,28 +171,47 @@ def finish_admission(auth,cat,out,cfg,*,offline):
     exact(marker, receipt)
     return receipt
 
-def execute(a, *, intent=None, specification=None, accept_translation=None):
+def preview(auth, cat, specification):
+    delegated = specmod.delegates(None, specification, cat)
+    if delegated:
+        policy = specmod.ordinary_policy(auth, preview=True)
+    else:
+        specification = specmod.compile_spec(specification, cat)
+        policy = specmod.choose_policy(auth, specification)
+    blocked = not policy['allowed_K']
+    return dict(status='MAKER_DOMAIN_CONFLICT' if blocked else 'PLANNED',
+                delegated=delegated, producer='baseline_maker_v1.run' if delegated else VERSION,
+                standard_producer_sha256=runtime.PINS['standard_manifest_sha256'],
+                specification=specification, K_policy=policy,
+                planned_calls=dict(translation=0, K=int(not blocked and policy['chosen_K'] is None),
+                                   concern=0 if blocked else 'ONE_PER_PLANNED_PAGE'))
+
+
+def execute(a, *, intent=None, specification=None, accept_translation=None, delegate=ordinary):
     cfg, _ = runtime.verify()
     from release_view import method_config
     config_bytes = method_config(runtime.STANDARD, a.config)
     require(sha(config_bytes) == runtime.PINS['method_config_sha256'], 'BINDING_ERROR', 'Exact Maker config')
     a.config = runtime.STANDARD/'metadata/METHOD_CONFIG.json'
-    require(intent is None or specification is None, 'UNSUPPORTED_REQUEST', 'Choose text or structured input')
-    request = dict(form='omitted' if intent is None else 'text',
-                   intent_sha256=None if intent is None else sha(intent.encode()))
-    if specification is not None:
-        request = dict(form='specification', specification_sha256=digest(specification))
-        if specmod.empty(specification):
-            if 'catalog_id' in specification:
-                import optimizer_partition as partition
-                specmod.compile_spec(specification, specmod.catalog(partition.authenticate_source(a.descriptor)))
-            return ordinary(a, request)
-    elif intent is None or not intent.strip():
-        return ordinary(a, request)
-
     from prepared_input import admit
     from workflow_calibration import load
-    bundle = admit(a.descriptor)
+    bundle = cat = None
+    if specification is not None:
+        import optimizer_partition as partition
+        bundle = partition.authenticate_source(a.descriptor)
+        cat = specmod.catalog(bundle)
+        request = dict(form='specification', specification_sha256=digest(specification))
+    else:
+        request = dict(form='omitted' if intent is None else 'text',
+                       intent_sha256=None if intent is None else sha(intent.encode()))
+    if specmod.delegates(intent, specification, cat):
+        return delegate(a, request, bundle['descriptor_sha256'] if bundle is not None else None)
+
+    if bundle is None:
+        bundle = admit(a.descriptor)
+        specmod.constrained_domain(bundle)
+    else:
+        specmod.choose_policy(bundle, specmod.compile_spec(specification, cat))
     a.calibration = load(a.provider_data, runtime.STANDARD)
     if a.source_root:
         from global_k54.source import source_root_adapter
@@ -239,19 +260,19 @@ def constrained(a, intent, specification, accept_translation, bundle, cfg):
             require(not any((out/name).exists() for name in
                     ('standard', 'standard.staging', 'FINAL_PARTITION.json', 'TIMING.json', 'TERMINAL_STATUS.json')),
                     'UNKNOWN_NOT_REISSUED', 'Missing scientific seal after admission')
-            spec, offline = recovery.check_pending(out, auth, cat, ledger)
+            spec, policy, offline = recovery.check_pending(out, auth, cat, ledger)
             if (out/'DELEGATION.json').exists() or (out/'legacy').exists():
                 require((out/'legacy/ALL_OUTPUTS_SEALED.json').exists(), 'INCOMPLETE_DELEGATED_RUN',
                         'Delegation reserved and child missing or incomplete. No automatic redispatch.')
                 return recovery.finish_delegated(auth, cat, out)
-            spec = build_submission(a, auth, cat, spec, intent, accept_translation,
-                                    cfg, out, ledger, offline)
-            if specmod.empty(spec):
+            spec, delegate_empty = build_submission(a, auth, cat, spec, policy, intent, accept_translation,
+                                               cfg, out, ledger, offline)
+            if delegate_empty:
                 # Spend the child allowance outside the child tree before entering it.
                 from copy import copy
                 from workflow_operations import sync_directory
                 require(a.cache is not None, 'UNSUPPORTED_REQUEST', 'Provider cache required for new Maker work')
-                exact(out/'DELEGATION.json', recovery.delegation(out, spec))
+                exact(out/'DELEGATION.json', recovery.delegation(auth, out, spec))
                 sync_directory(out)
                 delegated = copy(a)
                 delegated.out = out/'legacy'
@@ -280,17 +301,16 @@ def constrained(a, intent, specification, accept_translation, bundle, cfg):
         raise
 
 
-def build_submission(a, auth, cat, spec, intent, accept_translation, cfg, out, ledger, offline):
+def build_submission(a, auth, cat, spec, policy, intent, accept_translation, cfg, out, ledger, offline):
     """Validate retained work before acquiring a provider. Close before publication."""
     from global_k54.provider import provider
     from pre_maker_translate import translate
     resources = guard = accounting = attempt = None
-    if spec is not None and specmod.empty(spec):
+    if spec is not None and policy is None:
+        # A previously accepted empty translation has no constrained calls.
         if accept_translation is not None:
             accept_translation(cat, spec)
-        return spec
-    if spec is not None:
-        policy = specmod.choose_policy(auth['type_order'], spec)
+        return spec, True
     try:
         if not offline:
             require(a.cache is not None, 'UNSUPPORTED_REQUEST', 'Explicit provider cache required for live work')
@@ -326,18 +346,22 @@ def build_submission(a, auth, cat, spec, intent, accept_translation, cfg, out, l
                 exact(out/'MODEL_IDENTITY.json', model)
         if spec is None:
             spec = translate(intent, cat, out/'translation', resources, guard, accounting, ledger)
+            if specmod.delegates(None, spec, cat):
+                specmod.ordinary_policy(auth)
+                policy = None
+            else:
+                policy = specmod.choose_policy(auth, spec)
         if intent is not None and accept_translation is not None:
             accept_translation(cat, spec)
-        if specmod.empty(spec):
-            return spec
-        policy = specmod.choose_policy(auth['type_order'], spec)
+        if policy is None:
+            return spec, True
         exact(out/'SPECIFICATION.json', spec)
         exact(out/'K_POLICY.json', policy)
         items = runtime.prepare(Path(a.descriptor), out/'maker', policy, a.source_root)
         require(digest(items[0]) == digest(auth['f']) and items[0]['type_ids'] == auth['type_order'],
                 'BINDING_ERROR', 'Replayed source features or TYPE order changed')
         build_and_seal(auth, cat, spec, policy, items, resources, guard, accounting, out, cfg, ledger)
-        return spec
+        return spec, False
     finally:
         if resources is not None:
             try:
@@ -376,9 +400,11 @@ def main():
     if a.mode in ('catalog','preview'):
         import optimizer_partition as partition
         auth=partition.authenticate_source(a.descriptor);cat=specmod.catalog(auth)
-        value=cat if a.mode=='catalog' else specmod.compile_spec(request['specification'],cat)
-        if a.mode=='preview':value=dict(specification=value,K_policy=specmod.choose_policy(auth['type_order'],value))
-        exact(a.out,value);return
+        value = cat if a.mode == 'catalog' else preview(auth, cat, request['specification'])
+        exact(a.out, value)
+        if value.get('status') == 'MAKER_DOMAIN_CONFLICT':
+            raise SystemExit('MAKER_DOMAIN_CONFLICT')
+        return
     answer=execute(a,**request)
     print(json.dumps(answer,sort_keys=True,default=str),flush=True)
 

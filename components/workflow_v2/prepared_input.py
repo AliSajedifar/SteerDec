@@ -79,13 +79,46 @@ def check_maker_request(bundle, request, producer):
         child_input(producer, bundle, accepted)
 
 
-def mass_profile(profile):
-    """Mirror va.evidence.constraints without imposing Maker's K or occupancy policy."""
+# This producer restores the final six-component R2 campaign. The consumer
+# reads these fields unconditionally. Only the two mass parameters vary.
+NATIVE_PROFILE = dict(movements=15, rounds=15, domain_floor=220, domain_per_destination=41,
+                      native_fresh_campaign='veriarch-six-uniform-fqn-p0-seed1730-r2-final-v1')
+PROFILE_METADATA = dict(focus_components=6, generation_starts=45, domain_rule='max(220,41*(k-1))')
+
+
+def native_profile(profile):
     require(isinstance(profile, dict), 'Missing future_profile object')
     for key in ('maximum_mass_denominator', 'minimum_service_mass'):
         value = profile.get(key)
         require(type(value) is int and value > 0, 'Expected a positive integer for future_profile.' + key)
+    for key, expected in {**NATIVE_PROFILE, **PROFILE_METADATA}.items():
+        if key in PROFILE_METADATA and key not in profile:
+            continue
+        value = profile.get(key)
+        require(type(value) is type(expected) and value == expected,
+                f'Unsupported or missing future_profile.{key}, expected {expected!r}')
     return profile
+
+
+def native_limits(profile, n):
+    """The admitted TYPE axis consists of singleton components of unit mass."""
+    return profile['minimum_service_mass'], n // profile['maximum_mass_denominator']
+
+
+def check_consumed_profile(snapshot, profile):
+    """Compare the original consumer's contract with its admitted source."""
+    original = snapshot['input']['original']
+    cfg = original['context']['configuration']
+    minimum, maximum = native_limits(profile, len(cfg['entity_ids']))
+    scan = max(profile['domain_floor'], profile['domain_per_destination'] * (len(cfg['service_ids']) - 1))
+    limits = dict(edit_budget=profile['movements'], commit_limit=profile['rounds'], scan_limit=scan,
+                  guard_min_service_size=minimum, guard_max_service_size=maximum)
+    for key, expected in limits.items():
+        value = original['contract'][key]
+        require(type(value) is int and value == expected, 'Original configured limit changed: ' + key)
+    require(snapshot['start']['fresh_campaign'] == profile['native_fresh_campaign'] and
+            snapshot['start']['remaining_movement_allowance'] == profile['movements'],
+            'Original native campaign or allowance changed')
 
 
 def scientific_identity(root, descriptor, members):
@@ -105,9 +138,9 @@ def scientific_identity(root, descriptor, members):
 
     scientific = descriptor["scientific_binding"]
     profile = data("profile")
-    future = mass_profile(descriptor.get("future_profile"))
+    future = native_profile(descriptor.get("future_profile"))
     require(isinstance(profile, dict), "Missing profile object")
-    mass_profile(profile.get("future_profile"))
+    native_profile(profile.get("future_profile"))
     require(scientific["subject"] == descriptor["subject_id"] and
             scientific["treatment"] == descriptor["treatment"] and
             scientific["profile_sha256"] == parser_digest(profile) and
