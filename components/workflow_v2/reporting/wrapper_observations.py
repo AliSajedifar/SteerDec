@@ -82,6 +82,28 @@ def historical_usage(reader, out, files):
     return scoped(out)
 
 
+def fits_elapsed(observed, total):
+    """Allow only numerical noise in nested and summed monotonic durations."""
+    return observed <= total or math.isclose(observed, total, rel_tol=1e-12, abs_tol=1e-9)
+
+
+def check_elapsed(spans, command_seconds, statuses):
+    """Both pinned wrapper generations use one perf_counter around these phases.
+
+    Known child durations are lower bounds if a parent clock was lost. They
+    never fill its missing observation or contribute twice to the total.
+    """
+    durations = {i: row['wall_seconds'] for i, row in spans.items() if row['wall_seconds'] is not None}
+    nested = math.fsum(durations[i] for i in (4, 5) if i in durations)
+    if 3 in durations:
+        need(fits_elapsed(nested, durations[3]), 'WRAPPER_PROVIDER_SUM_EXCEEDS_ARM')
+    children = {**command_seconds, 3: nested}
+    lower = math.fsum(max(durations.get(i, 0), children.get(i, 0)) for i in (0, 1, 2, 3, 6))
+    for status in statuses:
+        if status.get('wall_seconds') is not None:
+            need(fits_elapsed(lower, status['wall_seconds']), 'WRAPPER_PHASE_SUM_EXCEEDS_COMPOSITE')
+
+
 def reconcile_phases(files, statuses, created, sealed, commands):
     """Match the pinned wrapper's snapshot without synthesizing absent ENDs."""
     from wrapper_phases import saved_phases
@@ -140,9 +162,10 @@ def reconcile_phases(files, statuses, created, sealed, commands):
                 need(utc(row['ended_at'] or row['started_at']) <= utc(status['completed_UTC']),
                      'WRAPPER_AFTER_COMPOSITE')
             if status.get('wall_seconds') is not None and row['wall_seconds'] is not None:
-                need(row['wall_seconds'] <= status['wall_seconds'], 'WRAPPER_EXCEEDS_COMPOSITE')
+                need(fits_elapsed(row['wall_seconds'], status['wall_seconds']), 'WRAPPER_EXCEEDS_COMPOSITE')
             if i == 6 and (status['status'] == 'COMPLETE' or status.get('report_complete') is True):
                 need(row['status'] != 'FAILED', 'FAILED_PHASE_FOR_COMPLETE_REPORT')
+    command_seconds = {}
     for i, (stage, key) in enumerate((('parser', 'parser_command'), ('Maker', 'maker_command'))):
         path = files[key]
         command = read(path) if path.is_file() else commands.get(stage)
@@ -152,11 +175,12 @@ def reconcile_phases(files, statuses, created, sealed, commands):
         left, right = interval(command, 'started_UTC', 'ended_UTC', 'seconds')
         need(type(command['returncode']) is int and command['returncode'] == 0 and
              created <= left <= right <= sealed, 'INVALID_COMPOSITE_COMMAND')
+        command_seconds[i] = command['seconds']
         if i in spans:
             parent = spans[i]
             need(utc(parent['started_at']) <= left and
                  (parent['ended_at'] is None or right <= utc(parent['ended_at'])) and
-                 (parent['wall_seconds'] is None or command['seconds'] <= parent['wall_seconds']),
+                 (parent['wall_seconds'] is None or fits_elapsed(command['seconds'], parent['wall_seconds'])),
                  'COMMAND_OUTSIDE_WRAPPER_PHASE')
     for sequence in ((0, 1, 2, 3, 6), (4, 5)):
         previous = None
@@ -169,9 +193,10 @@ def reconcile_phases(files, statuses, created, sealed, commands):
         if inner in spans and 3 in spans:
             parent, child = spans[3], spans[inner]
             need(utc(parent['started_at']) <= utc(child['started_at']), 'WRAPPER_PROVIDER_ORDER')
-            if parent['ended_at'] and child['ended_at']:
-                need(utc(child['ended_at']) <= utc(parent['ended_at']) and
-                     child['wall_seconds'] <= parent['wall_seconds'], 'WRAPPER_PROVIDER_OUTSIDE_ARM')
+            if parent['ended_at']:
+                need(utc(child['ended_at'] or child['started_at']) <= utc(parent['ended_at']),
+                     'WRAPPER_PROVIDER_OUTSIDE_ARM')
+    check_elapsed(spans, command_seconds, statuses)
     missing = [dict(scope=scope, stage=stage) for i, (scope, stage) in enumerate(PHASES) if i not in starts or i not in ends]
     complete = not missing and files['composite_status'].is_file() and all(
         s.get('wall_seconds') is not None and s.get('completed_UTC') is not None for s in statuses)
