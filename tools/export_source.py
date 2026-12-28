@@ -36,7 +36,7 @@ def public_registry(source, names):
         for group in ("actions", "producer_dependencies"):
             for dependencies in route.get(group, {}).values():
                 pending.extend(dependencies)
-    for binding in ("release_resolver", "previous_selector"):
+    for binding in ("release_resolver", "previous_selector", "raw_contract"):
         if binding in registry and registry[binding]["path"] not in names:
             raise ValueError("Selected registry lacks " + binding)
     while pending:

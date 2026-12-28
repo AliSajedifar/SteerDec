@@ -2,13 +2,15 @@
 
 The native journal, P3 freeze and consumer read sibling files relative to
 __file__. Each producer therefore needs one real package tree. A content-
-addressed directory of hard links preserves those paths and bytes, including
+addressed directory of checked copies preserves those paths and bytes, including
 the locations used by native evidence symlinks after the command returns.
 """
+from contextlib import contextmanager
 from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
+import shutil
 import tempfile
 
 HERE = Path(__file__).resolve().parent
@@ -65,7 +67,7 @@ def classpath_names(contract):
     return [main, *libs]
 
 
-def sources(key):
+def sources(key, *, cpu=False):
     """Logical member -> (one explicit, checked source locator, expected digest)."""
     manifest = read(marker(key))
     layer = manifest["layer"]
@@ -77,7 +79,9 @@ def sources(key):
     overrides = layer["overrides"]
     need(overrides.keys() <= manifest["files"].keys(), "Unbound overrides")
     result = {}
-    for name, digest in manifest["files"].items():
+    selected = manifest['cpu_members'] if cpu else manifest['files']
+    for name in selected:
+        digest = manifest['files'][name]
         if name in overrides:
             source = local(HERE, overrides[name])
         else:
@@ -88,34 +92,7 @@ def sources(key):
     return result
 
 
-def view(key, *, cpu=False):
-    """Link only registered bytes, publish atomically and recheck even on reuse."""
-    path = marker(key)
-    spec = entry(key)
-    members = sources(key)
-    if cpu:
-        members = {n: members[n] for n in read(path)["cpu_members"]}
-    for name, (source, expected) in members.items():
-        need(sha(source) == expected, "Source drift: " + name)
-    members["metadata/" + path.name] = (path, spec["manifest_sha256"])
-    token = spec["manifest_sha256"] + ("-cpu" if cpu else "")
-    cache = COMPONENTS / (".workflow-" + token)
-    root = cache / "release"
-    need(root.resolve() == root, "Unexpected release link")
-    if not root.exists():
-        cache.mkdir(exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=cache) as work:
-            stage = Path(work) / "release"
-            stage.mkdir()
-            for name, (source, _) in members.items():
-                target = local(stage, name)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                os.link(source, target)
-            try:
-                stage.rename(root)
-            except OSError:
-                if not root.is_dir():
-                    raise
+def _verify(root, members):
     need(root.resolve() == root and root.is_dir(), "Invalid release view")
     actual = set()
     for child in root.rglob("*"):
@@ -124,7 +101,55 @@ def view(key, *, cpu=False):
             actual.add(child.relative_to(root).as_posix())
     need(actual == set(members), "Unexpected or missing release members")
     for name, (_, expected) in members.items():
-        need(sha(local(root, name)) == expected, "Linked release changed: " + name)
+        need(sha(local(root, name)) == expected, "Copied release changed: " + name)
+
+
+def _copy(root, members):
+    root.mkdir()
+    for name, (source, _) in members.items():
+        target = local(root, name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        # Keep executable slots runnable without making read-only sources
+        # impossible to clean up on Windows.
+        if os.name == 'posix':
+            target.chmod(target.stat().st_mode | (source.stat().st_mode & 0o111))
+    _verify(root, members)
+
+
+@contextmanager
+def cpu_view(key):
+    """No checkout writes, dependency installation or persistent evidence tree."""
+    need(key == 'workflow_ordinary', 'The CPU route uses the registered Maker')
+    members = sources(key, cpu=True)
+    with tempfile.TemporaryDirectory(prefix='steerdec-constructor-') as work:
+        root = Path(work).resolve()/'release'
+        _copy(root, members)
+        yield root
+
+
+def view(key):
+    """Keep the original sibling layout and stable evidence paths across processes."""
+    path = marker(key)
+    spec = entry(key)
+    members = sources(key)
+    for name, (source, expected) in members.items():
+        need(sha(source) == expected, "Source drift: " + name)
+    members["metadata/" + path.name] = (path, spec["manifest_sha256"])
+    cache = COMPONENTS / (".workflow-" + spec["manifest_sha256"])
+    root = cache / "release"
+    need(root.resolve() == root, "Unexpected release link")
+    if not root.exists():
+        cache.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=cache) as work:
+            stage = Path(work).resolve() / "release"
+            _copy(stage, members)
+            try:
+                stage.rename(root)
+            except OSError:
+                if not root.is_dir():
+                    raise
+    _verify(root, members)
     return root
 
 

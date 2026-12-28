@@ -138,14 +138,14 @@ def inspect_route(name, registry, *, action=None, assets=None, producer=None, cp
             raise ValueError("Distribution manifest changed: " + key)
         manifest = json.loads(marker.read_bytes())
         if component.get("layered"):
-            members = runtime.sources(key)
+            members = runtime.sources(key, cpu=cpu)
         else:
             members = {n: (local_path(component["root"] + "/" + n), h) for n, h in manifest["files"].items()}
         if cpu:
             if key != "workflow_ordinary":
                 raise ValueError("The fixed-K constructor requires the registered Maker")
             selected = {n: members[n] for n in manifest["cpu_members"]}
-            row["skipped"] = len(members) - len(selected)
+            row["skipped"] = len(manifest["files"]) - len(selected)
             row["scope"] = "FIXED_K_CONSTRUCTOR_ONLY"
             members = selected
         for logical, (member, expected) in members.items():
@@ -247,7 +247,12 @@ def dispatch(name, route, rest, registry):
         # Child paths are relative to the distribution root.
         assets = ROOT / Path(assets)
     selected = submission_id(name, action, rest, registry)
-    result = inspect_route(name, registry, action=action, producer=producer, assets=assets)
+    supplied = None
+    if (name in ('maker', 'ordinary', 'small-n') or (name == 'raw-intake' and action != 'prepare')
+            or (name == 'pre-maker' and action == 'execute') or (name == 'report' and action == 'pre-maker')):
+        supplied = option(rest, '--provider-data')
+    result = inspect_route(name, registry, action=action, producer=producer, assets=assets,
+                           provider_data=ROOT / supplied if supplied else None)
     if not result["declared_asset_check_passed"]:
         raise ValueError("Incomplete source or pinned assets. Use inspect for the exact requirements")
     key = route["component"]
@@ -305,8 +310,9 @@ def main():
             if not check["declared_asset_check_passed"]:
                 raise ValueError("Incomplete fixed-K constructor source")
             key = registry["routes"]["maker"]["component"]
-            code = resolver(registry).view(key, cpu=True) / "code"
-            result = group_from_affinities(args.input, code, registry["components"][key]["manifest_sha256"])
+            with resolver(registry).cpu_view(key) as temporary:
+                result = group_from_affinities(args.input, temporary / "code",
+                                               registry["components"][key]["manifest_sha256"])
             write_grouping(result, args.output)
             print(f"Wrote {result['type_count']} TYPEs in {result['service_count']} services to {args.output}")
             return
