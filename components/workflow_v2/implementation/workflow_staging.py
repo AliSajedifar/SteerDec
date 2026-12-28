@@ -76,17 +76,40 @@ def unissued(out):
             'UNKNOWN_NOT_REISSUED', 'Reserved or incomplete native episode. Keep the seal for report finalize.')
 
 
+def initial_directory(destination, member, value, write=exact):
+    """Expose the directory and its complete ownership record in a single rename.
+
+    A private interrupted prefix is never evidence of authority or a dispatch.
+    A retry leaves it untouched and starts a fresh private initialization.
+    """
+    from tempfile import mkdtemp
+    require(not destination.is_symlink() and not destination.exists(),
+            'UNKNOWN_NOT_REISSUED', 'Initial publication already exists')
+    temporary = Path(mkdtemp(prefix='.' + destination.name + '.init-', dir=destination.parent))
+    marker = temporary/member
+    write(marker, value)
+    require(read(marker) == value, 'BINDING_ERROR', 'Initial registration changed')
+    directory = marker.parent
+    while directory != temporary:
+        sync_directory(directory)
+        directory = directory.parent
+    promote(temporary, destination)
+
+
 def prepare_binding(study, registration):
     """Set aside only an original, data-only bind interrupted before reservation."""
+    from r2_pair.common import exact as native_exact
     unissued(study.parent)
-    if not study.exists():
-        return
-    marker = study/'input/pair_data/USER_INTENT_REGISTRATION.json'
-    require(not study.is_symlink() and marker.is_file() and read(marker) == registration and
-            all(p.name in ('input', 'BINDING_CHECK.json') for p in study.iterdir()),
-            'UNKNOWN_NOT_REISSUED', 'Native work cannot be identified as the unissued binding')
-    study.rename(study.with_name('interrupted-binding-' + uuid4().hex))
-    sync_directory(study.parent)
+    member = 'input/pair_data/USER_INTENT_REGISTRATION.json'
+    require(not study.is_symlink(), 'UNKNOWN_NOT_REISSUED', 'Linked native work')
+    if study.exists():
+        marker = study/member
+        require(marker.is_file() and marker.resolve() == marker and read(marker) == registration and
+                all(p.name in ('input', 'BINDING_CHECK.json') for p in study.iterdir()),
+                'UNKNOWN_NOT_REISSUED', 'Native work cannot be identified as the unissued binding')
+        study.rename(study.with_name('interrupted-binding-' + uuid4().hex))
+        sync_directory(study.parent)
+    initial_directory(study, member, registration, native_exact)
 
 
 def reserve_episode(out, episode):

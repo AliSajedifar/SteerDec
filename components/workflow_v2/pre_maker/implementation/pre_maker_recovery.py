@@ -59,13 +59,33 @@ def acceptances(out):
 
 
 def operation(out, submission):
-    from workflow_operations import CallLedger
+    from global_k54.common import raw
+    from workflow_operations import CallLedger, sync_directory
     prior = out/'SUBMISSION.json'
+    marker = out/CallLedger.filename
+    require(not prior.is_symlink(), 'UNKNOWN_NOT_REISSUED', 'Linked submission')
     if not prior.is_file():
-        require(not any(p.name not in ('execution.lock', CallLedger.filename) for p in out.iterdir()),
-                'UNKNOWN_NOT_REISSUED', 'Unbound prior work')
+        # save() writes an fsynced sibling before rename. No request may be
+        # issued until both final records exist. Accept only the ordered
+        # initialization prefix for this exact submission and empty ledger.
+        initial = raw(CallLedger.initial(out, submission))
+        names = {p.name for p in out.iterdir()}
+        allowed = {'execution.lock'}
+        if marker.is_file():
+            require(not marker.is_symlink() and marker.read_bytes() == initial,
+                    'UNKNOWN_NOT_REISSUED', 'Unbound or spent reservations')
+            allowed.add(marker.name)
+            part, expected = out/'SUBMISSION.json.part', raw(submission)
+        else:
+            part, expected = out/(marker.name + '.part'), initial
+        if part.name in names:
+            require(not part.is_symlink() and part.is_file() and expected.startswith(part.read_bytes()),
+                    'UNKNOWN_NOT_REISSUED', 'Unidentified initialization fragment')
+            allowed.add(part.name)
+        require(names <= allowed, 'UNKNOWN_NOT_REISSUED', 'Unbound prior work')
     ledger = CallLedger(out, submission, create=not prior.is_file())
     exact(prior, submission)
+    sync_directory(out)
     return ledger
 
 

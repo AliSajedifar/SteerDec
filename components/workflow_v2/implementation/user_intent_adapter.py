@@ -235,7 +235,6 @@ def prepare_native(parent, study):
                calibration=load(RELEASE/'code').binding, edited_start=reference(parent['path'], data/'USER_INTENT_REGISTRATION.json'),
                release_manifest_sha256=sha((RELEASE/'metadata/RELEASE_IDENTITIES.json').read_bytes()), snapshot_sha256=fingerprint(snapshot))
     staging.prepare_binding(study, reg)
-    native_exact(data/'USER_INTENT_REGISTRATION.json', reg)
     envelope = dict(origin=origin, project=subject, k=k, validated_state=state, validated_configuration=cfg,
                     lineage=parent['lineage'], edited_snapshot_id=parent['base_snapshot_id'])
     envelope['record_hash'] = file_digest(envelope); native_exact(data/'P0.jsonl', envelope)
@@ -705,11 +704,13 @@ def _run_one_cycle(from_state, text, out, cache, *, plan_check=None):
     require(not outer.exists() or (directory/'ACCEPTED.json').is_file(), 'UNKNOWN_NOT_REISSUED',
             'Reserved translation lacks the original acceptance')
     acceptance = directory/'ACCEPTED.json'
+    require(not directory.is_symlink(), 'UNKNOWN_NOT_REISSUED', 'Linked translation output')
     if directory.exists():
         require((directory/'SUBMISSION.json').is_file() and read(directory/'SUBMISSION.json') == submitted,
                 'DUPLICATE_MISMATCH', 'Unowned or different translation submission')
     else:
-        exact(directory/'SUBMISSION.json', submitted)
+        from workflow_staging import initial_directory
+        initial_directory(directory, 'SUBMISSION.json', submitted)
     recovered = acceptance.exists()
     if recovered:
         plan, _ = accepted(directory, selected, submitted)

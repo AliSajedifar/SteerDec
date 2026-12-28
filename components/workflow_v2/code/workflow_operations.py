@@ -40,13 +40,18 @@ class CallLedger:
     """
     filename = 'CALL_RESERVATIONS.json'
 
+    @classmethod
+    def initial(cls, root, submission):
+        return dict(schema='steerdec-call-reservations-v1', root=str(Path(root).resolve()),
+                    operation_sha256=digest(submission), slots={})
+
     def __init__(self, root, submission, *, create=False):
         self.root = Path(root).resolve()
         self.path = self.root/self.filename
-        header = dict(schema='steerdec-call-reservations-v1', root=str(self.root),
-                      operation_sha256=digest(submission))
+        header = self.initial(self.root, submission)
+        require(not self.path.is_symlink(), 'RESERVATION_NAMESPACE_CHANGED')
         if create:
-            exact(self.path, dict(header, slots={}))
+            exact(self.path, header)
             sync_directory(self.root)
         require(self.path.is_file(), 'UNKNOWN_NOT_REISSUED: missing operation reservations')
         self.value = read(self.path)
