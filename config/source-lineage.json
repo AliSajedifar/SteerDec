@@ -64109,37 +64109,37 @@
     },
     {
       "path": "config/manifests/workflow_intake.json",
-      "sha256": "0aa0a9c9f9789c875a4c1717584f4d177ac889215111e7cf946ada39889bacf1",
-      "members": 6
+      "sha256": "8701cf9d1103e4d39a0be7565517241cb23273610454d914030aa90d643a7e22",
+      "members": 7
     },
     {
       "path": "components/workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "880881f437d6337620e60df574a9f4ea6a69769e36390bf885d9e31987e5f214",
-      "members": 749,
+      "sha256": "86ba7b0d3b9407b360370591d16da8e4a05c7d15c803c01093dd5754db202812",
+      "members": 750,
       "parent_sha256": "ed0f1c741a206acf902634c5dc95645798f01028c8ca46f94d56d7c02a076cc9"
     },
     {
       "path": "components/workflow_v2/small_n/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "2f4e9a33b47bcd3f118016c64b27a63a0fcb51a7ed3bd17d65a8c5367c90cd17",
-      "members": 749,
+      "sha256": "197539c0a0c3c7b3a1321c2e7f3adc75be093ae44efafacd233c437cd5283940",
+      "members": 750,
       "parent_sha256": "f0c2ef3206789c65cc380746c134ad5fa8df414864ef32a82e64dbc6279b3126"
     },
     {
       "path": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "c08263e0921a65a9c87e233cbf414c67d284398f201de99b9a07453d75b24f2f",
-      "members": 774,
+      "sha256": "5dd8ce1bf15fb9058031104d0b67041bc446cd69309e4a0a46deb757be81015f",
+      "members": 776,
       "parent_sha256": "4c102112a7cc93e9645856ff768a74be80d27d062a526c492ec290f2a45f873f"
     },
     {
       "path": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "860c9f7394f617b8bac9ddeed11e03469bb29b9b5a05a282ebcc76ccaebbe508",
+      "sha256": "2c774f3f386ab273459d1aeb807e4e64a877ac7b56a1336db0253f4f6d450141",
       "members": 8,
       "parent_sha256": "c8168cd3483521fa57c672406259f9f160b8fbf48db3f2e3e15a2a8632066731"
     },
     {
       "path": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "6e73781e32d1a5c448171625f686602681f74901018b7ce09e593de1c1c07472",
-      "members": 16,
+      "sha256": "b933d83af0e9a7bdbda304d3f3f611553821d531313a3256e7d193df0dc8f054",
+      "members": 17,
       "parent_sha256": "7ff846f71b1d8c1070fbeb25477aa8ae15fc04a210962e7f98444652e6057375"
     }
   ],
@@ -64170,12 +64170,12 @@
     },
     "current_selector": {
       "path": "components/CURRENT_RELEASE.json",
-      "sha256": "9aff2935b87b8810d0744195d5056066a3fd8021b3bc261586564b232e294c5b"
+      "sha256": "e89a45d20f44f8eb0394b6a81a6655ad09aac09846eaa3c0d3c02bfdbc561dda"
     },
-    "default_lineage": "workflow-ordinary-880881f4",
-    "registry_sha256": "276429237084b5b4c2b9c5195d3a96900c0bbf4cef775f46af0a924cd3297b66",
+    "default_lineage": "workflow-ordinary-86ba7b0d",
+    "registry_sha256": "3a4ff0c7d8287ce73fc8e991f20790ace7188176e3e915d477ae5dc9a748fe03",
     "member_resolution": "Layer overrides are relative to components/workflow_v2. Other logical members use the named parent root, including its unchanged external placements.",
-    "changes": "Acceptance, recovery, provenance, fixed endpoint validation, usage and public dispatch. Original constructor, exact Q, budgets and focus policy retained.",
+    "changes": "Profile-bound constrained planning, ordinary delegation preview, resumable endpoint export, Maven distribution and Java root evidence, composite timing and CPU input validation. The default scientific method, exact Q, budgets and focus policy remain unchanged.",
     "restoration": "Parent restoration receipts apply only to their original versions. Effective code hashes come from the corresponding successor files map.",
     "qualified": false,
     "second_reviewed_head": {
@@ -64190,6 +64190,20 @@
         "workflow_reporting": "561d83ed9a338b1604a7550c571e38db15fd99ea9ce8d3f3fca5e1f1c3c16a8b"
       },
       "compatibility": "Use this exact revision, original generated views and evidence paths. Its episode ownership, delegated history and retained scope differ from the current contracts."
+    },
+    "third_reviewed_head": {
+      "commit": "5f795e053e97409d08ee200da3bf5024f7029f74",
+      "merged_commit": "8b45cdc68ee2115634e6e00057a9f0f883bf3fe6",
+      "selector_sha256": "9aff2935b87b8810d0744195d5056066a3fd8021b3bc261586564b232e294c5b",
+      "manifests": {
+        "workflow_intake": "0aa0a9c9f9789c875a4c1717584f4d177ac889215111e7cf946ada39889bacf1",
+        "workflow_ordinary": "880881f437d6337620e60df574a9f4ea6a69769e36390bf885d9e31987e5f214",
+        "workflow_small_n": "2f4e9a33b47bcd3f118016c64b27a63a0fcb51a7ed3bd17d65a8c5367c90cd17",
+        "workflow_standard": "c08263e0921a65a9c87e233cbf414c67d284398f201de99b9a07453d75b24f2f",
+        "workflow_pre_maker": "860c9f7394f617b8bac9ddeed11e03469bb29b9b5a05a282ebcc76ccaebbe508",
+        "workflow_reporting": "6e73781e32d1a5c448171625f686602681f74901018b7ce09e593de1c1c07472"
+      },
+      "compatibility": "Read earlier v2.2 Maker receipts, raw preparations and exports at either of these identical trees with original generated views and evidence paths."
     }
   }
 }
