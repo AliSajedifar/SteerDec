@@ -772,6 +772,9 @@ def main():
     a=p.parse_args()
     answer=run_feature(a.from_state,a.intent_file,a.out,a.cache)
     print(canonical(answer),flush=True)
+    from workflow_applicability import native_exit_code
+    return native_exit_code(answer)
 
 
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    raise SystemExit(main())

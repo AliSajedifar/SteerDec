@@ -113,7 +113,8 @@ def _execute_locked(a):
                           new_model_calls=work['physical_starts'])
             exact(out/'COMPOSITE_STATUS.json', status)
             print(json.dumps(status), flush=True)
-            return 2
+            from workflow_applicability import native_exit_code
+            return native_exit_code(status)
         stage='optimizer';resources=None
         from r2_pair.cli import provider
         from r2_pair.runner import run_pair

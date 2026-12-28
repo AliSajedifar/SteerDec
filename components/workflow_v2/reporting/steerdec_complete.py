@@ -47,10 +47,15 @@ def main():
     elif args.command=='export-composite':answer=handoff.export_composite(args.composite,args.producer,args.out,args.receipt,args.admission)
     else:answer=handoff.ordinary_report(args.composite,args.producer,args.out)
     print(json.dumps(answer,sort_keys=True,default=str),flush=True)
+    if args.command in ('run-state', 'apply-intent'):
+        from workflow_applicability import native_exit_code
+        return native_exit_code(answer)
+    return 0
 
 
 if __name__=='__main__':
-    try:main()
+    try:
+        raise SystemExit(main())
     except Exception as exc:
         print(json.dumps(dict(status=getattr(exc,'status','FAILED'),detail=str(exc),evidence=getattr(exc,'evidence',None))),file=sys.stderr,flush=True)
         raise SystemExit(1)

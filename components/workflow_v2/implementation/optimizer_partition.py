@@ -402,6 +402,9 @@ def main():
     elif args.mode=='run-state':answer=run_state(args.from_state,args.out,args.cache)
     else:answer=run(args.project,args.partition,args.out,args.cache)
     print(json.dumps(answer,ensure_ascii=False,sort_keys=True),flush=True)
+    from workflow_applicability import native_exit_code
+    return native_exit_code(answer)
 
 
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    raise SystemExit(main())
