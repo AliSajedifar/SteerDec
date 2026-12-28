@@ -2,10 +2,11 @@
   "schema": "steerdec-distribution-source-v1",
   "component": "workflow_intake",
   "files": {
-    "intake.py": "820e24d97d38d3f3ee73a9185eaf2d29357abec3f8566f44a6517792cc31cd4b",
+    "intake.py": "9af4092c56519ef25b265f0db47176c935b9575a98a65fe0dc67208e6991f47b",
     "maven_posix.py": "ca8f72bf4d69639342f2c374cc0422338bb04176a8dd485ebd968d255838d525",
-    "prepared_input.py": "1cfef1179b6621997cc8dd033e06d5574ffc9d675ffa36211d85c9aa853da34d",
-    "raw_source.py": "0edd6947d9247db0f16e51039b763030c4090746b1c1dab990d32bace68242a5",
+    "prepared_input.py": "c81f93bcc2a8d86e0d868b876e318237ab3b3cb2a498b81b51d59967b0cae436",
+    "raw_scope.py": "8f2de87ae59eaab40f79aacbefebf4de826102ab7559a3f75fb5dea4af0fab6f",
+    "raw_source.py": "e5bc3acc068b6b1f8beded3515ae2a1a8997dc924b468df36c81c024f009fd0e",
     "release_view.py": "07d01f21a71687f2846abee069717c37f7c48ff94fd8aec61ce7fff9714ab66c"
   }
 }

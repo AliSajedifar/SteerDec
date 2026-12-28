@@ -1,6 +1,6 @@
 {
   "schema": "steerdec-components-v2",
-  "default_scientific_lineage": "workflow-ordinary-8167e415",
+  "default_scientific_lineage": "workflow-ordinary-27343a5e",
   "qualification": "Workflow v2 is a source-only successor. No run or qualification is claimed. Historical results retain their original producers.",
   "components": {
     "ordinary": {
@@ -274,7 +274,7 @@
       "workflow": true,
       "layered": false,
       "manifest": "config/manifests/workflow_intake.json",
-      "manifest_sha256": "168fe9cce1aeb90260a9e9b7cfd180d73a12839c1e8a516d4d0de8cbd70bb8c7"
+      "manifest_sha256": "0aa0a9c9f9789c875a4c1717584f4d177ac889215111e7cf946ada39889bacf1"
     },
     "workflow_ordinary": {
       "root": "components/workflow_v2/ordinary",
@@ -287,7 +287,7 @@
       "workflow": true,
       "layered": true,
       "manifest": "components/workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
-      "manifest_sha256": "8167e41518372c030c01a520b4e8f7806b4a0aa415738259d7956b8894455899"
+      "manifest_sha256": "27343a5e8147c126266d2e9d1aabeceda4df2a7ca3e01f8bc939f6acc3990754"
     },
     "workflow_small_n": {
       "root": "components/workflow_v2/small_n",
@@ -302,7 +302,7 @@
       "workflow": true,
       "layered": true,
       "manifest": "components/workflow_v2/small_n/metadata/RELEASE_IDENTITIES.json",
-      "manifest_sha256": "81359734c5548bde40a9bed4d6c4675fab10a8a7b4fc830096a4220e17a4b514"
+      "manifest_sha256": "a16195c11fa9ece646ff91cfb9243a515fd5615a3aeef3fbd356d7c7e1a0b9ff"
     },
     "workflow_standard": {
       "root": "components/workflow_v2/standard",
@@ -319,7 +319,7 @@
       "workflow": true,
       "layered": true,
       "manifest": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
-      "manifest_sha256": "b501765adfe8c926e30279d009a312e8cd1cef3569cc6cf911aa79fb0ffceeb4"
+      "manifest_sha256": "17e707a42c1cf426846af12a74e913bc051737ca3c0fddccc03f6946cf330899"
     },
     "workflow_pre_maker": {
       "root": "components/workflow_v2/pre_maker",
@@ -338,7 +338,7 @@
       "workflow": true,
       "layered": true,
       "manifest": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
-      "manifest_sha256": "678fea4be7b4efb9d21576b9ecba06e448d44226a13dacaa9175265192da50c9"
+      "manifest_sha256": "4b6c1cdc38aff7459b9a80094b74d627b4b563ee75b63ebef2236d7865fe4f70"
     },
     "workflow_reporting": {
       "root": "components/workflow_v2/reporting",
@@ -351,7 +351,7 @@
       "workflow": true,
       "layered": true,
       "manifest": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
-      "manifest_sha256": "561d83ed9a338b1604a7550c571e38db15fd99ea9ce8d3f3fca5e1f1c3c16a8b"
+      "manifest_sha256": "16b03c05edc2a98c221f3e20f4c90efc8adc0cf51047f92c66f1bd3633e2152b"
     }
   },
   "routes": {
@@ -688,5 +688,5 @@
     "path": "components/ordinary/CURRENT_RELEASE.json",
     "sha256": "7837af8ccedcdb4eafd149415380b33160073b8f1255ec590dbeb65ace978fb0"
   },
-  "selector_sha256": "4ec7fcf67f59eff1d256aa18969553d7bae1f32808bbab01b70ffa2379d72f1d"
+  "selector_sha256": "6d1c6024b68d7ec5496b5fdfda0f944aa2fd6717924e3f1cddc491d7b7a903b0"
 }

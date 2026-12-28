@@ -64109,37 +64109,37 @@
     },
     {
       "path": "config/manifests/workflow_intake.json",
-      "sha256": "168fe9cce1aeb90260a9e9b7cfd180d73a12839c1e8a516d4d0de8cbd70bb8c7",
-      "members": 5
+      "sha256": "0aa0a9c9f9789c875a4c1717584f4d177ac889215111e7cf946ada39889bacf1",
+      "members": 6
     },
     {
       "path": "components/workflow_v2/ordinary/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "8167e41518372c030c01a520b4e8f7806b4a0aa415738259d7956b8894455899",
-      "members": 748,
+      "sha256": "27343a5e8147c126266d2e9d1aabeceda4df2a7ca3e01f8bc939f6acc3990754",
+      "members": 749,
       "parent_sha256": "ed0f1c741a206acf902634c5dc95645798f01028c8ca46f94d56d7c02a076cc9"
     },
     {
       "path": "components/workflow_v2/small_n/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "81359734c5548bde40a9bed4d6c4675fab10a8a7b4fc830096a4220e17a4b514",
-      "members": 748,
+      "sha256": "a16195c11fa9ece646ff91cfb9243a515fd5615a3aeef3fbd356d7c7e1a0b9ff",
+      "members": 749,
       "parent_sha256": "f0c2ef3206789c65cc380746c134ad5fa8df414864ef32a82e64dbc6279b3126"
     },
     {
       "path": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "b501765adfe8c926e30279d009a312e8cd1cef3569cc6cf911aa79fb0ffceeb4",
-      "members": 772,
+      "sha256": "17e707a42c1cf426846af12a74e913bc051737ca3c0fddccc03f6946cf330899",
+      "members": 774,
       "parent_sha256": "4c102112a7cc93e9645856ff768a74be80d27d062a526c492ec290f2a45f873f"
     },
     {
       "path": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "678fea4be7b4efb9d21576b9ecba06e448d44226a13dacaa9175265192da50c9",
+      "sha256": "4b6c1cdc38aff7459b9a80094b74d627b4b563ee75b63ebef2236d7865fe4f70",
       "members": 8,
       "parent_sha256": "c8168cd3483521fa57c672406259f9f160b8fbf48db3f2e3e15a2a8632066731"
     },
     {
       "path": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "561d83ed9a338b1604a7550c571e38db15fd99ea9ce8d3f3fca5e1f1c3c16a8b",
-      "members": 15,
+      "sha256": "16b03c05edc2a98c221f3e20f4c90efc8adc0cf51047f92c66f1bd3633e2152b",
+      "members": 16,
       "parent_sha256": "7ff846f71b1d8c1070fbeb25477aa8ae15fc04a210962e7f98444652e6057375"
     }
   ],
@@ -64170,13 +64170,26 @@
     },
     "current_selector": {
       "path": "components/CURRENT_RELEASE.json",
-      "sha256": "4ec7fcf67f59eff1d256aa18969553d7bae1f32808bbab01b70ffa2379d72f1d"
+      "sha256": "6d1c6024b68d7ec5496b5fdfda0f944aa2fd6717924e3f1cddc491d7b7a903b0"
     },
-    "default_lineage": "workflow-ordinary-8167e415",
-    "registry_sha256": "4d6a05a5a06a93f97548ed177a94b7ced4fb6b5594c4217352eaa1bb79b596f6",
+    "default_lineage": "workflow-ordinary-27343a5e",
+    "registry_sha256": "0555945563fad52ff53f3677c83b4fa126298b90aa6a1acdb43a97fe60860bb7",
     "member_resolution": "Layer overrides are relative to components/workflow_v2. Other logical members use the named parent root, including its unchanged external placements.",
     "changes": "Acceptance, recovery, provenance, fixed endpoint validation, usage and public dispatch. Original constructor, exact Q, budgets and focus policy retained.",
     "restoration": "Parent restoration receipts apply only to their original versions. Effective code hashes come from the corresponding successor files map.",
-    "qualified": false
+    "qualified": false,
+    "second_reviewed_head": {
+      "commit": "4e0a6c58ac0a53198e64c8918c0a5102d4878466",
+      "selector_sha256": "4ec7fcf67f59eff1d256aa18969553d7bae1f32808bbab01b70ffa2379d72f1d",
+      "manifests": {
+        "workflow_intake": "168fe9cce1aeb90260a9e9b7cfd180d73a12839c1e8a516d4d0de8cbd70bb8c7",
+        "workflow_ordinary": "8167e41518372c030c01a520b4e8f7806b4a0aa415738259d7956b8894455899",
+        "workflow_small_n": "81359734c5548bde40a9bed4d6c4675fab10a8a7b4fc830096a4220e17a4b514",
+        "workflow_standard": "b501765adfe8c926e30279d009a312e8cd1cef3569cc6cf911aa79fb0ffceeb4",
+        "workflow_pre_maker": "678fea4be7b4efb9d21576b9ecba06e448d44226a13dacaa9175265192da50c9",
+        "workflow_reporting": "561d83ed9a338b1604a7550c571e38db15fd99ea9ce8d3f3fca5e1f1c3c16a8b"
+      },
+      "compatibility": "Use this exact revision, original generated views and evidence paths. Its episode ownership, delegated history and retained scope differ from the current contracts."
+    }
   }
 }

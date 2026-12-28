@@ -11,21 +11,22 @@
       "implementation/pre_maker_intent.py": "pre_maker/implementation/pre_maker_intent.py",
       "implementation/pre_maker_recovery.py": "pre_maker/implementation/pre_maker_recovery.py",
       "implementation/pre_maker_runtime.py": "pre_maker/implementation/pre_maker_runtime.py",
+      "implementation/pre_maker_spec.py": "pre_maker/implementation/pre_maker_spec.py",
       "implementation/pre_maker_translate.py": "pre_maker/implementation/pre_maker_translate.py",
       "implementation/submission.py": "submission.py",
       "metadata/PINS.json": "pre_maker/metadata/PINS.json"
     }
   },
-  "version": "STEERDEC_PRE_MAKER_INTENT_V2_1",
+  "version": "STEERDEC_PRE_MAKER_INTENT_V2_2",
   "default_enabled": false,
   "files": {
     "implementation/pre_maker_construct.py": "be3f2ce97e62cb69c791fb8c6237762de8eaaa18b9fe72310f66766823ed663a",
-    "implementation/pre_maker_intent.py": "c9939af061c52abc0f227a82a2c5cebcc7a61e17655b564ffe7c93c3dca099b9",
-    "implementation/pre_maker_recovery.py": "b5ddae6ecef83484f51eb5f155d9bb58af27093ab2716fdb4817ae4e3cd6b320",
+    "implementation/pre_maker_intent.py": "bd380a5f9ec995058733824fcc842453cec000939b15f7e00abc33848cbc02e7",
+    "implementation/pre_maker_recovery.py": "24c9bc30cb1837ffcb059cf859945981fbdb22618dcfd8497e9149d6459bad2c",
     "implementation/pre_maker_runtime.py": "a8988d650c117e00cc848654ea71bb57a60b0c8d3a543890946086876f0b4054",
-    "implementation/pre_maker_spec.py": "787255d70d5a5a1f16eecff5b749ccc86c291c78d1e5608ce3bcbbe78907eae3",
+    "implementation/pre_maker_spec.py": "a154cdc6893293232560ae147893cd896c3cfd97fec8f0645fa7a9efd29c3ee2",
     "implementation/pre_maker_translate.py": "e2ca6d7d5d2c8880c5637c6bfe8869316f00d5dc86550a7465bf7310a65e632c",
     "implementation/submission.py": "173ad42399bb66287bab09ee8d549698c819dfc4e69862abab28f6a0608fd30b",
-    "metadata/PINS.json": "bfcbe4474aad4f4bdfd8b1081ef8c56f9f8508d0027957187d6ef59fe4468aa9"
+    "metadata/PINS.json": "d5562f16f00785e77b38b6331c1a134c7a2b8552c6749d580431a9c366df6d8e"
   }
 }
