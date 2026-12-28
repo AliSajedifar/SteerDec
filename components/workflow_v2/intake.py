@@ -33,7 +33,7 @@ def project(kit, assets, out, cfg):
     from adapter_finish import finish
     from global_k54.source import prepare, source_root_adapter
 
-    from raw_source import verify_package
+    from raw_source import retained_scope, verify_package
     package, canonical = verify_package(out, cfg)
     bundle = kit.read(canonical)
     contracts = kit.read(assets/'SCHEMA_CONTRACTS.json')
@@ -60,12 +60,13 @@ def project(kit, assets, out, cfg):
     need(scientific['subject'] == subject['subject_id'] and scientific['commit'] == cfg['commit'] and
          scientific['tree'] == cfg['tree'] and scientific['canonical_sha256'] == canonical_identity['sha256'],
          'CHECKOUT_DESCRIPTOR_CHANGED')
+    evidence = retained_scope(out, cfg, accepted, bundle)
     source, _, receipt = prepare(accepted['descriptor'])
     check_features(accepted, source, receipt)
     _, slice_receipt = source_root_adapter(root/'source', descriptor)
     events = Counter((r['kind'], r['declared_target']['status']) for r in bundle['invocation_sites'])
     result = dict(
-        status='RAW_CHECKOUT_PREPARED', parser_executed=True, old_parser_facts_reused=False,
+        status='RAW_CHECKOUT_PREPARED', retained_scope=evidence, parser_executed=True, old_parser_facts_reused=False,
         descriptor=str(descriptor), descriptor_identity=kit.identity(descriptor), selected_slice=str(root/'source'),
         checkout=kit.read(out/'PREPARATION_FREEZE.json')['checkout'], producer=subject['producer'],
         schema=subject['source_schema'], complete_TYPE_count=source['N'], source_files=len(bundle['source_files']),
@@ -135,6 +136,8 @@ def prepare_raw(kit, args, plan):
                   parser_pin=kit.identity(assets/'PARSER_RUNTIME_LOCK.json'),
                   integration={p.name: kit.identity(p) for p in sorted(kit.HERE.iterdir()) if p.is_file()},
                   no_old_scientific_inputs=True, baseline_count_limit=1, experimental_repair='OFF')
+    shutil.copyfile(assets/'ADAPTER_PIN.json', out/'ADAPTER_PIN.json')
+    need(kit.identity(out/'ADAPTER_PIN.json') == contract['members']['ADAPTER_PIN.json'], 'RAW_ADAPTER_PIN_CHANGED')
     kit.write(out/'PREPARATION_FREEZE.json', freeze)
     kit.write(out/'intake-config.json', cfg)
     parser = jars[0]
@@ -148,6 +151,8 @@ def prepare_raw(kit, args, plan):
                  'org.mono2micro.parser.intake.PrepareCheckout', out/'intake-config.json'],
                 out/'commands/02-fresh-metadata.json')
     authority = kit.authority(cfg, assets, out)
+    from raw_scope import verify_scope
+    verify_scope(out, cfg, kit.read(authority))
     kit.command([java/'bin/java', '-Xmx512m', '-jar', parser, authority, 'VALIDATED_ANALYSIS_PACKAGE'],
                 out/'commands/03-fresh-parser.json')
     need(kit.git(root, 'status', '--porcelain') == '', 'CHECKOUT_MUTATED')
@@ -264,6 +269,9 @@ def main():
                  receipt["manifest_sha256"] == bundle["manifest_sha256"], "Fresh preparation binding changed")
         if accepted is None:
             accepted = dict(source=pair(bundle), scientific_binding=bundle['d']['scientific_binding'])
+        if release is not None and args.source_root:
+            accepted['fresh_intake'] = dict(folder=str(args.out.resolve()),
+                    preparation_sha256=sha(args.out/'INPUT_PREPARATION.json'))
         if plan is not None and args.stage == 'baseline':
             from release_view import calibration_data
             files = kit.read(release/'metadata/RELEASE_IDENTITIES.json')['files']

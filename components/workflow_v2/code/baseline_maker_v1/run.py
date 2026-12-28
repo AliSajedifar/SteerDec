@@ -87,7 +87,7 @@ def execute(a, runs, *, submission=None):
         key = row['run_id']
         try:
             bundle = admit(row['descriptor'])
-            check_maker_request(bundle, submission)
+            check_maker_request(bundle, submission, out)
             if 'prepared_input' in row:
                 require('prepared_input' in submission and
                         digest(row['prepared_input']) == digest(submission['prepared_input']),

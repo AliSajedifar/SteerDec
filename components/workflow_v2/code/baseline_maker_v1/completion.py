@@ -149,7 +149,7 @@ def subject(descriptor, base, run_id):
         provenance = method['source_inputs'][run_id]
         require(provenance['source'] == pair(bundle) and model['calibration'] == method['calibration'],
                 'MAKER_INPUT_OR_CALIBRATION_CHANGED')
-        check_maker_request(bundle, method['request'])
+        check_maker_request(bundle, method['request'], producer)
         require(provenance['capsules_sha256'] == digest(read(base/'CAPSULES.json')) and
                 provenance['calibration_sha256'] == b['calibration_sha256'] and
                 provenance['vocabulary_sha256'] == b['vocabulary_sha256'] and

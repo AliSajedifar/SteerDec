@@ -61,7 +61,7 @@ def check_pair(bundle, expected=_OMITTED):
     return actual
 
 
-def check_maker_request(bundle, request):
+def check_maker_request(bundle, request, producer):
     """Use one expectation at first admission and at completion, preserving extra provenance."""
     require(isinstance(request, dict) and
             (request.get('form') in ('prepared', 'translated_empty')) == ('prepared_input' in request),
@@ -74,6 +74,9 @@ def check_maker_request(bundle, request):
     check_pair(bundle, accepted['source'])
     require(parser_digest(accepted['scientific_binding']) == bundle['d']['input_id'],
             'ACCEPTED_SCIENTIFIC_INPUT_CHANGED')
+    if 'plan_sha256' in accepted or 'fresh_intake' in accepted:
+        from raw_source import child_input
+        child_input(producer, bundle, accepted)
 
 
 def mass_profile(profile):
