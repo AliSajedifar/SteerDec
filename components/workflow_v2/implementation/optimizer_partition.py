@@ -232,20 +232,24 @@ def admit_constrained(auth, public, operation):
         return _admit(data, out, ctx, publication)
 
 
-def _admit(data, out, ctx, publication):
+def stage_admission(data, out, ctx, publication, *, export=None):
+    """Build and authenticate the private root under the caller's operation lock."""
     import workflow_staging as staging
     auth = attach_partition(data['auth'], data['normalized'])
     source = s.producer(ctx)[1]
     lineage, content, revision = root_identity(data['normalized'], auth, str(out), source, publication)
-    stage, stamp = staging.begin(out, 'admission', auth, revision, source,
-                                 payload_sha256=digest(data['payload']), publication=publication)
-    exact(stage/'PARTITION.json', data['payload'])
+    inputs = dict(payload_sha256=digest(data['payload']), publication=publication)
+    if export is not None:
+        inputs['export'] = export
+    stage, stamp = staging.begin(out, 'admission', auth, revision, source, strict=export is not None, **inputs)
+    write = staging.export_member if export is not None else exact
+    write(stage/'PARTITION.json', data['payload'])
     cfg, owners = original_partition(auth)
     bound = staging.original(auth, stage, cfg, owners)
     check_pair(auth)
     a.validate_original(bound, auth)
     derived = a.derive_binding(bound, data['normalized'], revision, lineage, origin=EXTERNAL)
-    exact(stage/'DERIVED_BINDING.json', derived)
+    write(stage/'DERIVED_BINDING.json', derived)
     marker = stage/'EXTERNAL_ROOT.json'
     value = dict(schema=EXTERNAL_SCHEMA, origin=EXTERNAL, producer_sha256=source,
                  submission_namespace=str(out), publication=publication,
@@ -255,8 +259,14 @@ def _admit(data, out, ctx, publication):
                  original_consumer_receipt=a.reference(stage/'original-consumer/bind-receipt.json', marker),
                  derived_binding=a.reference(stage/'DERIVED_BINDING.json', marker), published_UTC=stamp)
     value['record_hash'] = digest(value)
-    exact(marker, value)
+    write(marker, value)
     validate_external(marker, read(marker), ctx, pending=publication)
+    return stage
+
+
+def _admit(data, out, ctx, publication):
+    import workflow_staging as staging
+    stage = stage_admission(data, out, ctx, publication)
     staging.promote(stage, out)
     marker = out/'EXTERNAL_ROOT.json'
     if publication is None:
