@@ -48,14 +48,41 @@ def pair(bundle):
     return {name: bundle[name] for name in ("descriptor_sha256", "manifest_sha256")}
 
 
-def check_pair(bundle, expected=None):
+_OMITTED = object()
+
+
+def check_pair(bundle, expected=_OMITTED):
     actual = pair(bundle)
-    if expected is not None:
+    if expected is not _OMITTED:
         require(actual == expected, "Prepared descriptor or manifest differs from the accepted pair")
     root = bundle["descriptor"].parent
     for name, key in (("veriarch-input.json", "descriptor_sha256"), ("manifest.json", "manifest_sha256")):
         require(identity(root / name)["sha256"] == actual[key], "Prepared source changed: " + name)
     return actual
+
+
+def check_maker_request(bundle, request):
+    """Use one expectation at first admission and at completion, preserving extra provenance."""
+    require(isinstance(request, dict) and
+            (request.get('form') == 'prepared') == ('prepared_input' in request),
+            'INVALID_MAKER_INPUT_FORM')
+    if 'prepared_input' not in request:
+        return
+    accepted = request['prepared_input']
+    require(isinstance(accepted, dict) and isinstance(accepted.get('source'), dict) and
+            isinstance(accepted.get('scientific_binding'), dict), 'EXPECTED_BASELINE_INPUT')
+    check_pair(bundle, accepted['source'])
+    require(parser_digest(accepted['scientific_binding']) == bundle['d']['input_id'],
+            'ACCEPTED_SCIENTIFIC_INPUT_CHANGED')
+
+
+def mass_profile(profile):
+    """Mirror va.evidence.constraints without imposing Maker's K or occupancy policy."""
+    require(isinstance(profile, dict), 'Missing future_profile object')
+    for key in ('maximum_mass_denominator', 'minimum_service_mass'):
+        value = profile.get(key)
+        require(type(value) is int and value > 0, 'Expected a positive integer for future_profile.' + key)
+    return profile
 
 
 def scientific_identity(root, descriptor, members):
@@ -75,11 +102,14 @@ def scientific_identity(root, descriptor, members):
 
     scientific = descriptor["scientific_binding"]
     profile = data("profile")
+    future = mass_profile(descriptor.get("future_profile"))
+    require(isinstance(profile, dict), "Missing profile object")
+    mass_profile(profile.get("future_profile"))
     require(scientific["subject"] == descriptor["subject_id"] and
             scientific["treatment"] == descriptor["treatment"] and
             scientific["profile_sha256"] == parser_digest(profile) and
             scientific["projection_sha256"] == parser_digest(data("projection")) and
-            descriptor["future_profile"] == profile["future_profile"], "Scientific profile or subject mismatch")
+            parser_digest(future) == parser_digest(profile["future_profile"]), "Scientific profile or subject mismatch")
     for role, key in (("facts", "facts"), ("source_index", "source_index"),
                       ("model_evidence", "model_evidence"), ("implementation_binding", "implementation")):
         require(members[roles[role]]["sha256"] == scientific[key + "_sha256"],
@@ -116,12 +146,13 @@ def scientific_identity(root, descriptor, members):
     atoms = sorted(data("components"), key=lambda item: item["component_id"])
     require(axis and len(axis) == len(set(axis)) and config["constraints"] == [] and
             [r["component_id"] for r in atoms] == axis and
-            all(r["entity_mass"] == 1 and r["entity_ids"] == [r["component_id"]] for r in atoms),
+            all(type(r["entity_mass"]) in (int, float) and r["entity_mass"] == 1 and
+                r["entity_ids"] == [r["component_id"]] for r in atoms),
             "Supported source TYPE axis and base constraints required")
     return axis
 
 
-def admit(path, *, expected=None):
+def admit(path, *, expected=_OMITTED):
     """Check all roles and bytes before anyone opens a feature store or a cache."""
     path = canonical_descriptor(path)
     root = path.parent

@@ -3,7 +3,7 @@ from collections import Counter
 from pathlib import Path
 
 from global_k54.common import read, digest, sha, require
-from prepared_input import admit, check_features, pair
+from prepared_input import admit, check_features, check_maker_request, pair
 from release_view import maker_identity
 
 SEALED = {
@@ -149,10 +149,7 @@ def subject(descriptor, base, run_id):
         provenance = method['source_inputs'][run_id]
         require(provenance['source'] == pair(bundle) and model['calibration'] == method['calibration'],
                 'MAKER_INPUT_OR_CALIBRATION_CHANGED')
-        if 'prepared_input' in method['request']:
-            request = method['request']['prepared_input']
-            require(request['source'] == pair(bundle) and request['scientific_binding'] == d['scientific_binding'],
-                    'ACCEPTED_MAKER_INPUT_CHANGED')
+        check_maker_request(bundle, method['request'])
         require(provenance['capsules_sha256'] == digest(read(base/'CAPSULES.json')) and
                 provenance['calibration_sha256'] == b['calibration_sha256'] and
                 provenance['vocabulary_sha256'] == b['vocabulary_sha256'] and

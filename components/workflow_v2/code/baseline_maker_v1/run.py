@@ -12,7 +12,7 @@ from global_k58.protocol import k_payload,capacity,dispatch,k_result,terms_resul
 from .common import *
 from .build import build
 
-from prepared_input import admit, check_features
+from prepared_input import admit, check_features, check_maker_request, pair
 from .completion import authenticate, subject, dispatch_counts
 
 
@@ -67,6 +67,9 @@ def execute(a, runs, *, submission=None):
     marker = Path(__file__).resolve().parents[2]/'metadata/RELEASE_IDENTITIES.json'
     producer = sha(marker.read_bytes())
     out = Path(a.out).resolve()
+    if submission is None:
+        submission = (dict(form='prepared', prepared_input=runs[0]['prepared_input'])
+                      if len(runs) == 1 and 'prepared_input' in runs[0] else dict(form='ordinary'))
     keys = [row['run_id'] for row in runs]
     require(keys and len(keys) == len(set(keys)) and
             all(Path(k).name == k and k not in ('', '.', '..') for k in keys), 'DISTINCT_RUN_IDS_REQUIRED')
@@ -83,12 +86,13 @@ def execute(a, runs, *, submission=None):
     for row in runs:
         key = row['run_id']
         try:
-            expected = row.get('prepared_input')
-            bundle = admit(row['descriptor'], expected=expected['source'] if expected else None)
-            if expected:
-                require(bundle['d']['scientific_binding'] == expected['scientific_binding'],
-                        'ACCEPTED_SCIENTIFIC_INPUT_CHANGED')
-            if row.get('descriptor_sha256'):
+            bundle = admit(row['descriptor'])
+            check_maker_request(bundle, submission)
+            if 'prepared_input' in row:
+                require('prepared_input' in submission and
+                        digest(row['prepared_input']) == digest(submission['prepared_input']),
+                        'EXPECTED_BASELINE_INPUT')
+            if 'descriptor_sha256' in row:
                 require(bundle['descriptor_sha256'] == row['descriptor_sha256'], 'DESCRIPTOR_HASH')
             # Maker owns this prior. It never gates imported partitions or CPU construction.
             bounds(len(bundle['type_order']))
@@ -102,9 +106,8 @@ def execute(a, runs, *, submission=None):
             else:
                 block(key, 'source', 'BLOCKED_SOURCE', exc)
 
-    from prepared_input import pair
     freeze = dict(version=VERSION, created_UTC=now(), config_sha256=digest(cfg),
-                  request=submission or dict(form='ordinary'),
+                  request=submission,
                   release_sha256=digest(release), producer_sha256=producer,
                   code_hashes={n[5:]: h for n,h in release['files'].items() if n.startswith('code/')},
                   parent_restoration_sha256=release['files']['metadata/RESTORATION_RECEIPT.json'],

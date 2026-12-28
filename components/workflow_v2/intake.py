@@ -248,7 +248,8 @@ def main():
                 need(sha(marker_path) == args.accepted_sha256, 'ACCEPTED_INPUT_CHANGED')
                 accepted = preparation(marker_path.parent, plan, args.prepared_descriptor,
                                        expected=kit.read(marker_path))
-            bundle = admit(args.prepared_descriptor, expected=accepted['source'] if accepted else None)
+            bundle = (admit(args.prepared_descriptor) if accepted is None else
+                      admit(args.prepared_descriptor, expected=accepted['source']))
             descriptor = bundle["descriptor"]
             features, _, receipt = prepare(descriptor)
             check_features(bundle, features, receipt)
@@ -261,7 +262,8 @@ def main():
             receipt = kit.read(args.out / "INPUT_PREPARATION.json")["source_admission_receipt"]
             need(receipt["descriptor_sha256"] == bundle["descriptor_sha256"] and
                  receipt["manifest_sha256"] == bundle["manifest_sha256"], "Fresh preparation binding changed")
-        accepted = accepted or dict(source=pair(bundle), scientific_binding=bundle['d']['scientific_binding'])
+        if accepted is None:
+            accepted = dict(source=pair(bundle), scientific_binding=bundle['d']['scientific_binding'])
         if plan is not None and args.stage == 'baseline':
             from release_view import calibration_data
             files = kit.read(release/'metadata/RELEASE_IDENTITIES.json')['files']
