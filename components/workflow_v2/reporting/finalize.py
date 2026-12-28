@@ -6,7 +6,7 @@ import hashlib
 import math
 import time
 
-from bundle_runtime import atomic_create, need, read, ref, raw
+from bundle_runtime import atomic_create, atomic_create_bytes, need, read, ref, raw
 import presentation
 
 
@@ -104,6 +104,16 @@ def _finalize_locked(from_state, live=None):
             raise
 
 
+def original_bytes(path, producer_bytes, presentation_report, references):
+    """Only live producer bytes or the offline JSON-normalized format are supported."""
+    candidates = [raw(presentation_report), producer_bytes]
+    for data in candidates:
+        identity = dict(path=path.name, sha256=hashlib.sha256(data).hexdigest())
+        if all(reference == identity for reference in references):
+            return data, identity
+    raise ValueError('CONFLICTING_REPORT:' + str(path))
+
+
 def _publish(final):
     import user_intent_adapter as a
     import user_intent_state as s
@@ -117,38 +127,51 @@ def _publish(final):
         selected = a.load_parent(a.checked_reference(record['selected_parent'], path))
         result = read(a.checked_reference(record['native_result'], path))
         endpoint = read(a.checked_reference(record['endpoint_seal'], path))['endpoint']
-        # Normalize numeric support-map keys to the on-disk JSON contract.
-        safe = json.loads(raw(a.report(out, selected, edited, result, endpoint, final, write=False)))
+        # Keep the evaluator's integer IFN keys through the live encoding. The
+        # presentation deliberately uses the string keys produced by JSON.
+        producer = a.report(out, selected, edited, result, endpoint, final, write=False)
         report_path = out/'RESULTS.json'
         derived_path = out/'RESULTS.presentation-v2.json'
         receipt_path = out/'REPORT_FINALIZATION.v2.json'
-        previous = read(receipt_path) if receipt_path.exists() else None
+        for target in (report_path, derived_path, receipt_path):
+            need(not target.is_symlink(), 'CONFLICTING_REPORT:' + str(target))
+        references = []
+        previous = None
         if receipt_path.exists():
+            previous = read(receipt_path)
             need(isinstance(previous, dict) and type(previous.get('finalization_seconds')) in (int, float)
                  and math.isfinite(previous['finalization_seconds']) and previous['finalization_seconds'] >= 0,
                  'INVALID_FINALIZATION_RECEIPT')
-        existing = read(report_path) if report_path.exists() else None
-        observations = existing
+            references.append(previous['original_report'])
+        existing = observations = None
         if report_path.exists():
-            need(isinstance(existing, dict) and isinstance(existing.get('states'), dict) and
-                 existing['states'].keys() == safe['states'].keys(), 'UNSUPPORTED_RESULTS_STATE_FORMAT')
-        elif derived_path.is_file():
-            # A prior presentation can preserve actual observations. Recreate
-            # the original only if its exact referenced bytes can be recovered.
-            observations = read(derived_path)['report']
-        for label, state in safe['states'].items():
+            original_ref = ref(report_path, receipt_path)
+            existing = observations = read(report_path)
+            need(isinstance(existing, dict), 'UNSUPPORTED_RESULTS_FORMAT')
+        if derived_path.exists():
+            saved = read(derived_path)
+            references.append(saved['original_report'])
+            if existing is None:
+                observations = saved['report']
+                need(isinstance(observations, dict), 'UNSUPPORTED_PRESENTATION_FORMAT')
+        if observations is not None:
+            need(isinstance(observations.get('states'), dict) and
+                 observations['states'].keys() == producer['states'].keys(), 'UNSUPPORTED_RESULTS_STATE_FORMAT')
+        for label, state in producer['states'].items():
             observed = observations['states'][label]['official']['evaluation_seconds'] if observations else None
             need(observed is None or (type(observed) in (float, int) and math.isfinite(observed) and observed >= 0),
                  'CORRUPT_REPORT:evaluation_seconds')
             state['official']['evaluation_seconds'] = observed
+        encoded = raw(producer)
+        safe = json.loads(encoded)
         if existing is not None:
             original_format = agree(existing, safe, final, edited)
             report_status = 'PRESERVED_EXISTING'
+            need(all(reference == original_ref for reference in references), 'CONFLICTING_REPORT:' + str(report_path))
         else:
             original_format = safe['schema']
             report_status = 'CREATED_MISSING'
-        original_ref = ref(report_path, receipt_path) if existing is not None else dict(
-            path=report_path.name, sha256=hashlib.sha256(raw(safe)).hexdigest())
+            original, original_ref = original_bytes(report_path, encoded, safe, references)
         derived = dict(schema=presentation.VERSION, original_report=original_ref,
                        result_state=ref(path, derived_path), report=safe)
         if derived_path.exists():
@@ -191,7 +214,7 @@ def _publish(final):
                  'FINALIZATION_EVIDENCE_CHANGED')
         # Validate all surviving evidence before filling any gaps.
         if existing is None:
-            atomic_create(report_path, safe)
+            atomic_create_bytes(report_path, original)
         atomic_create(derived_path, derived)
         need(ref(report_path, receipt_path) == original_ref and ref(derived_path, receipt_path) == derived_ref,
              'FINALIZATION_REPORT_CHANGED')

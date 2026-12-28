@@ -38,7 +38,13 @@ def ref(path, base):
 
 def atomic_create(path, value):
     """Create only; an existing report is never overwritten, even in a race."""
-    path = Path(path); data = raw(value); path.parent.mkdir(parents=True, exist_ok=True)
+    atomic_create_bytes(path, raw(value))
+
+
+def atomic_create_bytes(path, data):
+    """Preserve the producer's precise serialization, including numeric key order."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         need(path.read_bytes() == data, 'CONFLICTING_REPORT:' + str(path)); return
     fd, temporary = tempfile.mkstemp(prefix=path.name + '.', dir=path.parent)
