@@ -93,7 +93,7 @@ For `--provider-data` supply the selected component's `code` directory or a relo
 
 ## Accepted input and the separate raw kit
 
-Prepared input must retain the exact directory member set, `manifest.json`, unassigned `veriarch-input.json`, descriptor roles, source capsules and data-only consumer. Admission checks the scientific binding, both derived IDs, subject, profile, projection, implementation, consumer and pinned compatibility runtime. Earlier bundles may omit renderer evidence as a unit. File checks use distributed declarations and require neither a live checkout nor an installed parser kit for a prepared Maker run. [Input anatomy](../examples/input-format.md) illustrates the format.
+Prepared input must retain the exact directory member set, `manifest.json`, unassigned `veriarch-input.json`, descriptor roles, source capsules and data-only consumer. Admission checks the scientific binding, both derived IDs, subject, profile, projection, implementation, consumer and pinned compatibility runtime. In both copies of `future_profile`, `maximum_mass_denominator` and `minimum_service_mass` must be positive integers. Boolean values are invalid. Earlier bundles may omit renderer evidence as a unit. File checks use distributed declarations and require neither a live checkout nor an installed parser kit for a prepared Maker run. [Input anatomy](../examples/input-format.md) illustrates the format.
 
 Raw intake additionally requires the **853-member** kit in [raw-intake-assets.json](../config/raw-intake-assets.json), with original `ASSET_MANIFEST.json` SHA-256 `e7aa1560c739965f0e24820a93605588495ccde903544aed0774587821d641c5`. The adapter reads the kit in place. Never regenerate the manifest to excuse a mismatch.
 

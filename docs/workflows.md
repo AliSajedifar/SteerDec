@@ -118,7 +118,7 @@ python -B -m steerdec run pre-maker -- catalog \
   --descriptor "$STEERDEC_DESCRIPTOR" --out "$STEERDEC_RUN_ROOT/pre-catalog.json"
 ```
 
-The published catalog supplies the exact `catalog_id` and TYPE references. Fill [pre-maker-spec.example.json](../examples/pre-maker-spec.example.json) using that catalog, or write an explicit UTF-8 natural-language request. Submit **one** of text or structured input:
+The published catalog supplies the exact `catalog_id` and TYPE references. Fill [pre-maker-spec.example.json](../examples/pre-maker-spec.example.json) using that catalog, or write an explicit UTF-8 natural-language request. Every declared service needs a nonblank ID. Handles, IDs and display names must identify a single service even when no rule mentions it. Preview and generation apply the same checks. Submit **one** of text or structured input.
 
 ```sh
 python -B -m steerdec run report -- pre-maker \
@@ -134,6 +134,8 @@ For an effective constrained request, keep `maker/CONSTRAINED_SEAL.json`, `TIMIN
 If publication failed after a sound seal, repeat the same command with the original input, submission, output path and calibration bytes. Omit `--cache` to allow only offline completion. `COMPLETED_OFFLINE` preserves earlier failures and unknown or failed cleanup. `SUCCESS` describes a clean first attempt. `COMPLETED_AFTER_RETRY` retains the preceding attempts. A reserved call with missing or uncertain evidence blocks further dispatch. With a cache, a verified pending operation may still issue never-reserved calls.
 
 Omission, blank text or a validated empty specification delegates to ordinary Maker and records which form was submitted. Use `current_monolith` with `maker-parent`. For nonblank text translated to empty, keep the translation, `CALL_RESERVATIONS.json`, `DELEGATION.json`, `legacy/current_monolith`, `DELEGATED_COMPLETION.json` and `DELEGATED_MAKER_PARENT.json` together. Only the original complete delegated run can finish that reservation. A raw response alone never permits reuse.
+
+Keep `provider_attempts/`, `setup_attempts/` and `failures/` with the parent. The v2.2 delegated receipt binds the translation, child request, parent location and retained attempt history. `SUCCESS_DELEGATED` indicates a clean attempt. `COMPLETED_DELEGATED_WITH_HISTORY` preserves the child's sealed result alongside earlier failures or additional attempts. Check `parent_provider.cleanup_status` for `COMPLETE`, `FAILED` or `UNKNOWN`.
 
 ## Constraints after Maker and explicit continuation
 
@@ -200,7 +202,9 @@ python -B -m steerdec run ordinary -- run \
   --cache "$STEERDEC_PROVIDER_CACHE" --run-id my-first-raw-run --out "$STEERDEC_RUN_ROOT/raw-composite"
 ```
 
-This fresh composite runs intake, Maker, ordinary native binding and reporting in sequence. Repeat `--production-root` only for actual declared production roots. `--exclude` and `--build-descriptor` scope intake. Checkout, tree, parser package, descriptor and manifest must agree from preparation through readback. The report displays the verified commit. Keep the accepted bundle. A standalone prepared input needs no live checkout.
+This fresh composite runs intake, Maker, ordinary native binding and reporting in sequence. Repeat `--production-root` only for actual declared production roots. `--exclude` and `--build-descriptor` scope intake. Checkout, tree, parser package, descriptor and manifest must agree from preparation through readback. The report displays the verified commit.
+
+Preserve the complete preparation directory, including `ADAPTER_PIN.json`, `scope.json`, `intake/source-inventory.json`, the Java path ledger, build records and retained source snapshot. `INPUT_PREPARATION.json` binds the effective roots, exclusions, Maven selection, file inventory and adapter members. The child, registration and composite reader check that evidence against the accepted input without consulting the live checkout. An independently supplied prepared bundle retains its own file-only admission path.
 
 For `small-n run` use the same arguments with `--release "$STEERDEC_ROOT/components/workflow_v2/small_n"` and `--maker-release "$STEERDEC_ROOT/components/workflow_v2/ordinary"`. The latter defaults to the current ordinary selector. A successful small-N native run needs its own reader.
 

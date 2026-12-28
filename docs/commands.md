@@ -75,7 +75,11 @@ All rows below follow `python -B -m steerdec run ROUTE --`. Paths are supplied v
 | `pre-maker verify` | `--out EXISTING_DIR` | Feature receipt verification; not a provider/readiness test. |
 | `intent apply-intent` | `--from-state STATE --intent-file TEXT --out NEW_DIR --cache K` | Direct standard cycle. The reporting facade also finalizes the result. |
 
+For a direct Maker request, omit both `--accepted-input` and `--accepted-sha256` or supply both. The file must contain an object with `source` holding the exact `descriptor_sha256` and `manifest_sha256`, plus the matching `scientific_binding`. The flag digest covers the complete file bytes. A null, empty or partial envelope is invalid.
+
 The `ordinary run` command and toolchain arguments are shown in [workflows](workflows.md#raw-java-input). `raw-intake prepare|baseline|run` requires `--assets`, `--out` and exactly one of `--source-root` or `--prepared-descriptor`. Baseline and run also require `--baseline-out`, `--provider-data` and `--cache`. The composite carries its expected commit, checkout, repository key and tree into preparation and carries the accepted descriptor and manifest hashes through baseline generation and registration. Standalone prepared-descriptor mode reports `parser_executed=false`.
+
+For current native commands, `NATIVE_NOT_APPLICABLE` prints the eligibility counts and exits with code 2. A blank intent returns `NO_INTENT` successfully. A completed Maker baseline remains valid independently of native eligibility.
 
 ## Optional and historical routes
 

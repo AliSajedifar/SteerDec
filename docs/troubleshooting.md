@@ -26,7 +26,8 @@ Use the original error, selected route, exact input/state, and output namespace 
 | `OPERATION_IN_PROGRESS` | A live writer holds the operation lock | Wait for that writer to finish. Recheck the endpoint and its receipt before attempting recovery. |
 | `STAGING_CONFLICT` or `STAGING_UNBOUND` | A staged destination cannot be tied to the same operation | Keep the stage, input, reservation and original revision. Only verified matching work may be promoted. |
 | `PUBLICATION_PENDING` | A constrained root lacks a final production receipt | Preserve the seal and all attempts. Repeat the original pre-Maker command without `--cache` for offline completion. |
-| `NATIVE_NOT_APPLICABLE` | A native request has fewer than six selectable components | Preserve any completed baseline. This invocation has no optimized endpoint. |
+| `NATIVE_NOT_APPLICABLE` | A native request has fewer than six selectable components | Expect exit code 2 and no optimized endpoint. Preserve any completed baseline. |
+| `RAW_EFFECTIVE_SCOPE`, `RAW_EFFECTIVE_INVENTORY` or `RAW_ADAPTER_BINDING` | The effective parser inputs disagree with the approved scope or pinned implementation | Restore the complete original preparation and bundle. Keep the original checkout identity, exclusions, Maven choice and adapter pin. |
 | `MAKER_DOMAIN_CONFLICT` | The ordinary prior has no supported service count | Preserve the failure. There is no sealed baseline from this request. |
 | Colab cannot allocate an L4 | Resource/provisioning availability, not a scientific result | Save local preparation, wait for actual task-owned L4 confirmation, and reconcile any prior dispatch before launch. Do not take over another task's runtime or fall back locally. |
 | Maker failed after producing a seal | Subject timing, terminal, export, counts or barrier may be missing or inconsistent | Keep the entire output. Only a coherent complete invocation with the literal run ID `current_monolith` can produce a new prepared Maker parent. |
@@ -35,7 +36,9 @@ Use the original error, selected route, exact input/state, and output namespace 
 
 ## Recovery, continuation, and a fresh run are different
 
-**Recovery** reconciles the same operation with its existing reservations, state and immutable receipts. An uncertain physical request is not automatically dispatched again.
+**Recovery** reconciles the same operation with its existing reservations, state and immutable receipts. An uncertain physical request is never automatically dispatched again.
+
+Repeat the original request unchanged after an interrupted initialization. Native registration and edit submission appear only after a complete private write. Pre-Maker can recover a matching initial `.part` prefix only before dispatch, with no unrelated output. Preserve private directories and fragments. An existing reservation or an unidentified attempt requires its original evidence.
 
 **Continuation** explicitly selects an authenticated completed endpoint and starts one new episode with its unchanged rules and the appropriate fresh namespace/counters. It does not pretend the earlier episode never happened.
 

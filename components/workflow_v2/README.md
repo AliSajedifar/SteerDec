@@ -29,6 +29,11 @@ Constrained drafts are private records. The standard [selection check](implement
 
 ## Compatibility with earlier work
 
-For states from [the reviewed revision](https://github.com/AliSajedifar/SteerDec/tree/c6ffc2be7680dce13d6a1c9ce174a00b3539d8cf), use that exact Git revision with its original asset layout, generated views and evidence paths. Its unqualified workflow IDs are recorded in [source lineage](../../config/source-lineage.json). Those states lack the new operation records. The current reader cannot certify or resume them. Do not copy new receipts into earlier runs.
+Workflow v2 evidence is revision-specific. Use the original checkout, assets, generated views and evidence paths for each run. [Source lineage](../../config/source-lineage.json) records the selectors and six workflow manifests for each earlier revision.
+
+- [c6ffc2b](https://github.com/AliSajedifar/SteerDec/tree/c6ffc2be7680dce13d6a1c9ce174a00b3539d8cf) reads its original records. They predate the current operation reservations and receipt bindings.
+- [4e0a6c5](https://github.com/AliSajedifar/SteerDec/tree/4e0a6c58ac0a53198e64c8918c0a5102d4878466) reads its own reservations and reports. Its native episodes, delegated receipts and fresh Parser-B preparations predate the current attempt history and scope records.
+
+Keep those environments separate. Current commands cannot certify or resume these earlier workflow runs. Never backfill a missing reservation, observation or producer receipt.
 
 The standard reader routes previous standard and intent states by their pinned producer identities. It keeps historical replay in a separate interpreter. A current selection also checks the prepared input and any Maker completion. The previous ordinary adapters use `production_v1` or `previous_production`. The `report-v1` and `legacy-report` commands are reserved for historical reading. Use the current `report` to derive corrected presentations and usage. See [outputs](../../docs/outputs.md) for what the records establish.
