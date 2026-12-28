@@ -8,7 +8,7 @@
       "component": "workflow_pre_maker",
       "root": "workflow_v2/pre_maker",
       "manifest": "metadata/FEATURE_IDENTITIES.json",
-      "sha256": "2c774f3f386ab273459d1aeb807e4e64a877ac7b56a1336db0253f4f6d450141",
+      "sha256": "14eed4300bf2d0ccf19936df74ddc631bde6ecfc54435954b846f72d031f591b",
       "members": 8
     },
     "previous_production": {
@@ -34,7 +34,7 @@
       "component": "workflow_standard",
       "root": "workflow_v2/standard",
       "manifest": "metadata/RELEASE_IDENTITIES.json",
-      "sha256": "5dd8ce1bf15fb9058031104d0b67041bc446cd69309e4a0a46deb757be81015f",
+      "sha256": "e6184332835e574259d1cc0cc885b3db2954164f0fdf3735584b044b40f7c377",
       "members": 776
     },
     "v11": {

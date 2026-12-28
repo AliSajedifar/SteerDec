@@ -64126,19 +64126,19 @@
     },
     {
       "path": "components/workflow_v2/standard/metadata/RELEASE_IDENTITIES.json",
-      "sha256": "5dd8ce1bf15fb9058031104d0b67041bc446cd69309e4a0a46deb757be81015f",
+      "sha256": "e6184332835e574259d1cc0cc885b3db2954164f0fdf3735584b044b40f7c377",
       "members": 776,
       "parent_sha256": "4c102112a7cc93e9645856ff768a74be80d27d062a526c492ec290f2a45f873f"
     },
     {
       "path": "components/workflow_v2/pre_maker/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "2c774f3f386ab273459d1aeb807e4e64a877ac7b56a1336db0253f4f6d450141",
+      "sha256": "14eed4300bf2d0ccf19936df74ddc631bde6ecfc54435954b846f72d031f591b",
       "members": 8,
       "parent_sha256": "c8168cd3483521fa57c672406259f9f160b8fbf48db3f2e3e15a2a8632066731"
     },
     {
       "path": "components/workflow_v2/reporting/metadata/FEATURE_IDENTITIES.json",
-      "sha256": "b933d83af0e9a7bdbda304d3f3f611553821d531313a3256e7d193df0dc8f054",
+      "sha256": "e232b81ea760cfb478dbd240577a1f57d510934bc6ac81e9d2c6dd364c63e795",
       "members": 17,
       "parent_sha256": "7ff846f71b1d8c1070fbeb25477aa8ae15fc04a210962e7f98444652e6057375"
     }
@@ -64173,7 +64173,7 @@
       "sha256": "e89a45d20f44f8eb0394b6a81a6655ad09aac09846eaa3c0d3c02bfdbc561dda"
     },
     "default_lineage": "workflow-ordinary-86ba7b0d",
-    "registry_sha256": "3a4ff0c7d8287ce73fc8e991f20790ace7188176e3e915d477ae5dc9a748fe03",
+    "registry_sha256": "4e9a04956b3b60efd7591eaf067f8091cc9ffbbd9390eb25a07b1626769aca99",
     "member_resolution": "Layer overrides are relative to components/workflow_v2. Other logical members use the named parent root, including its unchanged external placements.",
     "changes": "Profile-bound constrained planning, ordinary delegation preview, resumable endpoint export, Maven distribution and Java root evidence, composite timing and CPU input validation. The default scientific method, exact Q, budgets and focus policy remain unchanged.",
     "restoration": "Parent restoration receipts apply only to their original versions. Effective code hashes come from the corresponding successor files map.",

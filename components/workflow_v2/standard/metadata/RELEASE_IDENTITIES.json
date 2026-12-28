@@ -810,7 +810,7 @@
     "implementation/intent_receipt.py": "96be959f160a0d25e801d8685d76462bbc1bdb38fba1eef4d7cee3f4c9708772",
     "implementation/optimizer_partition.py": "9f35e0f9a0ec03ccce8894bca0e3dddbb85485a6a7213210939492923c434853",
     "implementation/partition_roots.py": "999e25df5e88dc889cd04f322b8499eb28ef3da8933f51be6aa9b138e3b3f49e",
-    "implementation/pre_maker_spec.py": "5ebf6f07ffd2e8b5dfc4a3b0677e52437dce27b22b3c758e6691d45168548643",
+    "implementation/pre_maker_spec.py": "1b862ec50b3d54485bd3b8e68842a31d2ab730192eae92b5afcd2a996d183ce0",
     "implementation/qualify_partition.py": "853b21b8cbccfc6c95f656d4fc4b5a5496043413c9ceca1a39ff4ae7a4570d3a",
     "implementation/qualify_request.py": "858afb29bd5e15413d1b008e5659bd2d033029427a31ed87ab380b632d60bb30",
     "implementation/qualify_user_intent.py": "1a5b8a44ffaec6d4d829726c0a4b37e774f0f851c7941a6a3354263862108026",
