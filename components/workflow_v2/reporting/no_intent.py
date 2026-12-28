@@ -1,4 +1,4 @@
-"""Outer completion contract for the unchanged pre-Maker delegation."""
+"""Bind the current invocation to the shared pre-Maker completion rule."""
 from pathlib import Path
 import datetime
 from bundle_runtime import verify, completion_reader, need, sha, read
@@ -29,7 +29,10 @@ def execute(args, *, intent=None, specification=None):
     auth = authenticate(args.descriptor, out / 'current_monolith', 'current_monolith')
     from global_k54.common import digest
     method = read(out / 'METHOD_FREEZE.json')
-    need(method['config_sha256'] == digest(read(args.config)) and
+    need(answer['status'] == result['status'] == 'BASELINE_SEALED_SUCCESS' and
+         method['request'] == answer['request'] and method['producer_sha256'] == answer['producer_sha256'] and
+         method['config_sha256'] == digest(read(args.config)) and
          method['runs'] == [dict(run_id='current_monolith', pass_name='primary')], 'CURRENT_INVOCATION_METHOD_MISMATCH')
     return dict(status='BASELINE_SEALED_SUCCESS', completion=result, invocation=invocation,
-                scientific_behavior='UNCHANGED_FROZEN_DELEGATION', delegated_return=answer)
+                request=answer['request'], producer_sha256=answer['producer_sha256'],
+                new_model_calls=answer['new_model_calls'], delegated_return=answer)

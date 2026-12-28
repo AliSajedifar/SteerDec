@@ -4,7 +4,8 @@ import hashlib,json,sys,types
 
 RELEASE=Path(__file__).resolve().parents[1]
 PINS=json.loads((RELEASE/'metadata/PINS.json').read_bytes())
-STANDARD=(RELEASE/'../../standard_partition/release').resolve()
+from release_view import view, COMPONENTS
+STANDARD = view(PINS['standard_component'])
 sys.path[:0]=[str(STANDARD/'implementation'),str(STANDARD/'code')]
 
 def verify():
@@ -12,6 +13,14 @@ def verify():
     sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
     for name,key in [('RELEASE_IDENTITIES.json','standard_manifest_sha256'),('METHOD_CONFIG.json','method_config_sha256'),('RESTORATION_RECEIPT.json','restoration_receipt_sha256')]:
         if sha(STANDARD/'metadata'/name)!=PINS[key]:raise ValueError('PINNED_RELEASE_DRIFT:'+name)
+    if sha(COMPONENTS/'CURRENT_RELEASE.json') != PINS['production_pointer_sha256']:
+        raise ValueError('PINNED_SELECTOR_DRIFT')
+    if len(json.loads((STANDARD/'metadata/RELEASE_IDENTITIES.json').read_bytes())['files']) != PINS['frozen_member_count']:
+        raise ValueError('PINNED_MEMBER_COUNT')
+    for row in PINS['maker_sources']:
+        root = STANDARD if row['root'] == 'standard' else COMPONENTS
+        if sha(root / row['path']) != row['sha256']:
+            raise ValueError('PINNED_MAKER_DRIFT:' + row['path'])
     return verify_frozen(STANDARD/'metadata/METHOD_CONFIG.json')
 
 def isolated(fn,**bindings):
@@ -24,12 +33,15 @@ def domain_view(policy):
     return {k:policy[k] for k in ('N','lo','hi','allowed_K')}
 
 def prepare(descriptor,directory,policy,source_root=None):
+    from prepared_input import admit, check_features
+    bundle = admit(descriptor)
     from global_k55.projection import project
     from global_k58.run import prepare_run
     from global_k54.common import read
     from steerdec.user_intent import require
     project_with_domain=isolated(project,bounds=lambda n:dict(domain_view(policy),fallback_k=policy['fallback_k']))
     result=isolated(prepare_run,project=project_with_domain)(descriptor,directory,source_root)
+    check_features(bundle, result[0], read(directory/'SOURCE_RECEIPT.json'))
     require(result[1]['domain']==domain_view(policy),'BINDING_ERROR','Persisted early K domain mismatch')
     return result
 

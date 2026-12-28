@@ -2,26 +2,32 @@
 import os
 for _n in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','BLIS_NUM_THREADS','NUMEXPR_NUM_THREADS'):os.environ[_n]='1'
 from pathlib import Path
-import argparse,time,traceback
+import argparse,json,time,traceback
+from submission import add_inputs, submission as parse_submission
 import pre_maker_runtime as runtime
 from global_k54.common import read,save,exact,digest,sha,now
 from steerdec.user_intent import require,empty_rules,check_constraints
 import pre_maker_spec as specmod
 import pre_maker_recovery as recovery
 
-VERSION='STEERDEC_PRE_MAKER_INTENT_V1_1'
+VERSION='STEERDEC_PRE_MAKER_INTENT_V2'
 
-def legacy(a):
+def ordinary(a, request):
     from baseline_maker_v1.run import execute
-    return execute(a,[dict(run_id='current_monolith',descriptor=str(a.descriptor),**{'pass':'primary'})])
+    row = dict(run_id='current_monolith', descriptor=str(a.descriptor), **{'pass': 'primary'})
+    return execute(a, [row], submission=request)
+
 
 def verify_receipt(path):
     """Exact production receipt is separate from the standard producer label."""
     import user_intent_adapter as bridge
     import optimizer_partition as partition
     runtime.verify();path=Path(path);receipt=read(path)
-    if receipt.get('version')=='STEERDEC_PRE_MAKER_INTENT_V1':return recovery.old_receipt(path)
-    require(receipt['schema']=='steerdec-constrained-maker-receipt-v1.1' and receipt['record_hash']==digest({k:v for k,v in receipt.items() if k!='record_hash'}),
+    if receipt.get('version') in ('STEERDEC_PRE_MAKER_INTENT_V1', 'STEERDEC_PRE_MAKER_INTENT_V1_1'):
+        return recovery.old_receipt(path)
+    require(receipt.get('version') == VERSION and receipt.get('frozen_pins') == runtime.PINS and
+            receipt.get('feature_code') == recovery.code_hashes(), 'BINDING_ERROR', 'Feature producer mismatch')
+    require(receipt['schema']=='steerdec-constrained-maker-receipt-v2' and receipt['record_hash']==digest({k:v for k,v in receipt.items() if k!='record_hash'}),
             'BINDING_ERROR','Constrained Maker receipt identity')
     require(receipt['standard_producer_sha256']==runtime.PINS['standard_manifest_sha256'],'BINDING_ERROR','Pinned bridge producer')
     for name,ref in receipt['artifacts'].items():bridge.checked_reference(ref,path)
@@ -34,7 +40,9 @@ def verify_receipt(path):
             digest(parent['assignment'])==receipt['ownership_sha256'] and digest(parent['rules'])==receipt['rules_sha256'] and
             digest(parent['catalog'])==receipt['catalog_sha256'],'BINDING_ERROR','Production output/bridge mismatch')
     require(not check_constraints(parent['assignment'],parent['rules']),'BINDING_ERROR','Receipt rules failed')
-    recovery.verify_sealed(parent['auth'],read(path.parent/'CATALOG.json'),path.parent,read(runtime.STANDARD/'metadata/METHOD_CONFIG.json'))
+    cat = specmod.catalog(parent['auth'])
+    require(cat == read(path.parent/'CATALOG.json'), 'BINDING_ERROR', 'Sealed catalog changed')
+    recovery.verify_sealed(parent['auth'],cat,path.parent,read(runtime.STANDARD/'metadata/METHOD_CONFIG.json'))
     return parent
 
 def build_and_admit(auth,cat,spec,policy,items,resources,guard,accounting,out,cfg):
@@ -115,11 +123,11 @@ def finish_admission(auth,cat,out,cfg):
         K_profile=work/'K_PROFILE.json',K_profile_receipt=work/'K_PROFILE_RECEIPT.json',
         seal=work/'CONSTRAINED_SEAL.json',constructed_partition=out/'CONSTRUCTED_PARTITION.json',
         final_partition=final,standard_root=parent['path'],model_identity=out/'MODEL_IDENTITY.json')
-    for name in ('REQUEST.json','RESPONSE.json','TRANSPORTED_REQUEST.json','VALIDATION.json'):
+    for name in ('INTENT.json','REQUEST.json','CAPACITY.json','RESPONSE.json','ACCEPTED.json','TRANSPORTED_REQUEST.json','VALIDATION.json'):
         p=out/'translation'/name
         if p.exists():paths['translation_'+name]=p
     for p in sorted((out/'constructor_attempts').glob('*.json')):paths['constructor_invocation_'+p.stem]=p
-    receipt=dict(schema='steerdec-constrained-maker-receipt-v1.1',version=VERSION,status='SUCCESS',
+    receipt=dict(schema='steerdec-constrained-maker-receipt-v2',version=VERSION,status='SUCCESS',
         standard_producer_sha256=runtime.PINS['standard_manifest_sha256'],frozen_pins=runtime.PINS,
         feature_code={p.relative_to(runtime.RELEASE).as_posix():sha(p.read_bytes()) for p in sorted((runtime.RELEASE/'implementation').glob('*.py'))},
         artifacts={name:bridge.reference(p,marker) for name,p in paths.items()},native_revision_id=parent['revision_id'],
@@ -130,87 +138,129 @@ def finish_admission(auth,cat,out,cfg):
     receipt['record_hash']=digest(receipt);exact(marker,receipt);verify_receipt(marker)
     return receipt
 
-def execute(a,*,intent=None,specification=None,accept_translation=None):
-    cfg,_=runtime.verify()
-    require(Path(a.config).resolve()==runtime.STANDARD/'metadata/METHOD_CONFIG.json','BINDING_ERROR','Exact pinned Maker configuration required')
-    require(intent is None or specification is None,'UNSUPPORTED_REQUEST','Choose text or structured input')
-    # Do not authenticate a new catalog, translate, prepare, profile, or construct here.
-    if specification is None and (intent is None or not intent.strip()):return legacy(a)
-    if specification is not None and specmod.empty(specification):return legacy(a)
+def execute(a, *, intent=None, specification=None, accept_translation=None):
+    cfg, _ = runtime.verify()
+    require(Path(a.config).samefile(runtime.STANDARD/'metadata/METHOD_CONFIG.json'),
+            'BINDING_ERROR', 'Exact pinned Maker configuration required')
+    require(intent is None or specification is None, 'UNSUPPORTED_REQUEST', 'Choose text or structured input')
+    request = dict(form='omitted' if intent is None else 'text',
+                   intent_sha256=None if intent is None else sha(intent.encode()))
+    if specification is not None:
+        request = dict(form='specification', specification_sha256=digest(specification))
+        if specmod.empty(specification):
+            if 'catalog_id' in specification:
+                import optimizer_partition as partition
+                specmod.compile_spec(specification, specmod.catalog(partition.authenticate_source(a.descriptor)))
+            return ordinary(a, request)
+    elif intent is None or not intent.strip():
+        return ordinary(a, request)
+
+    from prepared_input import admit
+    bundle = admit(a.descriptor)
+    if a.source_root:
+        from global_k54.source import source_root_adapter
+        source_root_adapter(a.source_root, bundle['descriptor'])
+    out = Path(a.out).resolve()
+    from steerdec.v3_journal import writer_lock
+    out.mkdir(parents=True, exist_ok=True)
+    with writer_lock(out/'execution'):
+        before = recovery.acceptances(out)
+        result = constrained(a, intent, specification, accept_translation, bundle, cfg)
+        after = recovery.acceptances(out)
+        require(before <= after, 'BINDING_ERROR', 'Accepted calls were replaced or removed')
+        return dict(result, request=request, reused=bool(before) or bool(result.get('reused')),
+                    new_model_calls=len(after - before), reused_model_responses=len(before))
+
+
+def constrained(a, intent, specification, accept_translation, bundle, cfg):
     import optimizer_partition as partition
     from global_k54.provider import provider
     from pre_maker_translate import translate
-    from steerdec.v3_journal import writer_lock
-    out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True);started=time.perf_counter();resources=None
-    submission=dict(version=VERSION,descriptor_sha256=sha(Path(a.descriptor).read_bytes()),intent=intent,structured=specification,
+    out = Path(a.out).resolve()
+    started = time.perf_counter()
+    resources = None
+    submission=dict(version=VERSION,descriptor_sha256=bundle['descriptor_sha256'],manifest_sha256=bundle['manifest_sha256'],
+        standard_producer_sha256=runtime.PINS['standard_manifest_sha256'],feature_code=recovery.code_hashes(),
+        intent=intent,structured=specification,
         config_sha256=sha(Path(a.config).read_bytes()),max_translation_calls=1,max_K_calls=1,max_baselines=1)
-    exact(out/'SUBMISSION.json',submission)
-    if (out/'PRODUCTION_RECEIPT.json').exists():verify_receipt(out/'PRODUCTION_RECEIPT.json');return read(out/'PRODUCTION_RECEIPT.json')
-    with writer_lock(out/'execution'):
-        try:
-            auth=partition.authenticate_source(a.descriptor);cat=specmod.catalog(auth);exact(out/'CATALOG.json',cat)
-            if (out/'DELEGATED_COMPLETION.json').exists():return recovery.verify_delegated(auth,cat,out)
-            if (out/'legacy').exists():
-                require((out/'legacy/ALL_OUTPUTS_SEALED.json').exists(),'INCOMPLETE_DELEGATED_RUN','Incomplete legacy child is retained; no automatic redispatch')
+    try:
+        require((out/'SUBMISSION.json').is_file() or not any(p.name != 'execution.lock' for p in out.iterdir()),
+                'UNKNOWN_NOT_REISSUED', 'Unbound prior work')
+        exact(out/'SUBMISSION.json',submission)
+        if (out/'PRODUCTION_RECEIPT.json').exists():
+            verify_receipt(out/'PRODUCTION_RECEIPT.json')
+            return dict(read(out/'PRODUCTION_RECEIPT.json'), reused=True)
+        auth=partition.authenticate_source(a.descriptor);cat=specmod.catalog(auth);exact(out/'CATALOG.json',cat)
+        if (out/'DELEGATED_COMPLETION.json').exists():return recovery.verify_delegated(auth,cat,out)
+        if (out/'legacy').exists():
+            require((out/'legacy/ALL_OUTPUTS_SEALED.json').exists(),'INCOMPLETE_DELEGATED_RUN','Incomplete legacy child is retained; no automatic redispatch')
+            return recovery.finish_delegated(auth,cat,out)
+        if (out/'maker/CONSTRAINED_SEAL.json').exists():
+            result=finish_admission(auth,cat,out,cfg)
+            save(out/'RESUME.json',dict(status='SEALED_REUSED',provider_setups=0,new_model_calls=0,
+                new_constructor_invocations=0,completed_UTC=now()))
+            return result
+        recovery.check_pending(out)
+        os.environ['STEERDEC_PROVIDER_DATA']=str(Path(a.provider_data).resolve())
+        if specification is not None:
+            spec=specmod.compile_spec(specification,cat);policy=specmod.choose_policy(auth['type_order'],spec)
+        else:spec=None
+        # Match the frozen numerical/runtime requirements before any new generation.
+        import numpy,scipy,sklearn,subprocess
+        require((numpy.__version__,scipy.__version__,sklearn.__version__)==('2.1.3','1.16.3','1.6.1'),
+                'UNSUPPORTED_REQUEST','Pinned numerical versions required')
+        gpu=subprocess.check_output(['nvidia-smi','--query-gpu=name','--format=csv,noheader'],text=True).strip()
+        require(gpu=='NVIDIA L4','UNSUPPORTED_REQUEST','One NVIDIA L4 required for live dispatch')
+        setup=time.perf_counter();resources,guard,accounting,identity=provider(a.cache,out/'provider')
+        model_record=dict(identity=identity,tokenizer=accounting.identity,runtime=resources.runtime)
+        setup_records=out/'setup_attempts';setup_records.mkdir(exist_ok=True)
+        save(setup_records/f'{len(list(setup_records.glob("*.json")))+1:03d}.json',
+             dict(model=model_record,seconds=time.perf_counter()-setup))
+        if (out/'MODEL_IDENTITY.json').exists():
+            prior=read(out/'MODEL_IDENTITY.json')
+            require(prior['identity']['identity']==identity['identity'] and prior['tokenizer']==accounting.identity,
+                    'BINDING_ERROR','Resumed provider identity changed')
+        else:exact(out/'MODEL_IDENTITY.json',model_record)
+        if spec is None:
+            spec=translate(intent,cat,out/'translation',resources,guard,accounting)
+            if accept_translation is not None:accept_translation(cat,spec)
+            if specmod.empty(spec):
+                resources.close();resources=None
+                save(out/'DELEGATION.json',dict(reason='Validated text has no effective requirements',translation_calls=1))
+                from copy import copy
+                delegated=copy(a);delegated.out=out/'legacy'
+                ordinary(delegated, dict(form='translated_empty', submission_sha256=digest(submission),
+                                         specification_sha256=digest(spec)))
                 return recovery.finish_delegated(auth,cat,out)
-            if (out/'maker/CONSTRAINED_SEAL.json').exists():
-                result=finish_admission(auth,cat,out,cfg)
-                save(out/'RESUME.json',dict(status='SEALED_REUSED',provider_setups=0,new_model_calls=0,
-                    new_constructor_invocations=0,completed_UTC=now()))
-                return result
-            os.environ['STEERDEC_PROVIDER_DATA']=str(Path(a.provider_data).resolve())
-            if specification is not None:
-                spec=specmod.compile_spec(specification,cat);policy=specmod.choose_policy(auth['type_order'],spec)
-            else:spec=None
-            # Match the frozen numerical/runtime requirements before any new generation.
-            import numpy,scipy,sklearn,subprocess
-            require((numpy.__version__,scipy.__version__,sklearn.__version__)==('2.1.3','1.16.3','1.6.1'),
-                    'UNSUPPORTED_REQUEST','Pinned numerical versions required')
-            gpu=subprocess.check_output(['nvidia-smi','--query-gpu=name','--format=csv,noheader'],text=True).strip()
-            require(gpu=='NVIDIA L4','UNSUPPORTED_REQUEST','One NVIDIA L4 required for live dispatch')
-            setup=time.perf_counter();resources,guard,accounting,identity=provider(a.cache,out/'provider')
-            model_record=dict(identity=identity,tokenizer=accounting.identity,runtime=resources.runtime)
-            setup_records=out/'setup_attempts';setup_records.mkdir(exist_ok=True)
-            save(setup_records/f'{len(list(setup_records.glob("*.json")))+1:03d}.json',
-                 dict(model=model_record,seconds=time.perf_counter()-setup))
-            if (out/'MODEL_IDENTITY.json').exists():
-                prior=read(out/'MODEL_IDENTITY.json')
-                require(prior['identity']['identity']==identity['identity'] and prior['tokenizer']==accounting.identity,
-                        'BINDING_ERROR','Resumed provider identity changed')
-            else:exact(out/'MODEL_IDENTITY.json',model_record)
-            if spec is None:
-                spec=translate(intent,cat,out/'translation',resources,guard,accounting)
-                if accept_translation is not None:accept_translation(cat,spec)
-                if specmod.empty(spec):
-                    resources.close();resources=None
-                    save(out/'DELEGATION.json',dict(reason='Validated text has no effective requirements',translation_calls=1))
-                    from copy import copy
-                    delegated=copy(a);delegated.out=out/'legacy';legacy(delegated)
-                    return recovery.finish_delegated(auth,cat,out)
-                policy=specmod.choose_policy(auth['type_order'],spec)
-            exact(out/'SPECIFICATION.json',spec);exact(out/'K_POLICY.json',policy)
-            items=runtime.prepare(Path(a.descriptor),out/'maker',policy,a.source_root)
-            require(items[0]['type_ids']==auth['type_order'],'BINDING_ERROR','Canonical source TYPE axis changed')
-            result=build_and_admit(auth,cat,spec,policy,items,resources,guard,accounting,out,cfg)
-            save(out/'TIMING.json',dict(total_seconds=time.perf_counter()-started,completed_UTC=now()))
-            print('PRE_MAKER_SUCCESS',result['K'],result['K_origin'],flush=True);return result
-        except BaseException as exc:
-            failures=out/'failures';failures.mkdir(exist_ok=True)
-            save(failures/f'{len(list(failures.glob("*.json")))+1:03d}.json',dict(status=getattr(exc,'status','FAILED'),
-                detail=str(exc),traceback=traceback.format_exc(),elapsed_seconds=time.perf_counter()-started,new_generation_retry=False))
-            raise
-        finally:
-            if resources is not None:resources.close()
+            policy=specmod.choose_policy(auth['type_order'],spec)
+        exact(out/'SPECIFICATION.json',spec);exact(out/'K_POLICY.json',policy)
+        items=runtime.prepare(Path(a.descriptor),out/'maker',policy,a.source_root)
+        require(digest(items[0]) == digest(auth['f']), 'BINDING_ERROR', 'Replayed source features changed')
+        require(items[0]['type_ids']==auth['type_order'],'BINDING_ERROR','Canonical source TYPE axis changed')
+        result=build_and_admit(auth,cat,spec,policy,items,resources,guard,accounting,out,cfg)
+        save(out/'TIMING.json',dict(total_seconds=time.perf_counter()-started,completed_UTC=now()))
+        print('PRE_MAKER_SUCCESS',result['K'],result['K_origin'],flush=True);return result
+    except BaseException as exc:
+        failures=out/'failures';failures.mkdir(exist_ok=True)
+        save(failures/f'{len(list(failures.glob("*.json")))+1:03d}.json',dict(status=getattr(exc,'status','FAILED'),
+            detail=str(exc),traceback=traceback.format_exc(),elapsed_seconds=time.perf_counter()-started,new_generation_retry=False))
+        raise
+    finally:
+        if resources is not None:resources.close()
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('mode',choices=['catalog','preview','execute','verify'])
     p.add_argument('--descriptor',type=Path);p.add_argument('--out',type=Path,required=True)
-    p.add_argument('--intent-file',type=Path);p.add_argument('--spec-file',type=Path);p.add_argument('--source-root',type=Path)
+    add_inputs(p);p.add_argument('--source-root',type=Path)
     p.add_argument('--config',type=Path,default=runtime.STANDARD/'metadata/METHOD_CONFIG.json')
     p.add_argument('--provider-data',type=Path,default=runtime.STANDARD/'code');p.add_argument('--cache',type=Path)
     a=p.parse_args()
+    request=parse_submission(p,a,a.mode)
+    if a.mode!='verify' and a.descriptor is None:p.error('--descriptor is required')
     if a.mode=='verify':
-        if (a.out/'DELEGATED_COMPLETION.json').exists():
+        if (a.out/'DELEGATED_COMPLETION.json').exists() and read(a.out/'DELEGATED_COMPLETION.json')['schema']=='steerdec-delegated-maker-completion-v1.1':
+            recovery.old_receipt(a.out/'DELEGATED_COMPLETION.json')
+        elif (a.out/'DELEGATED_COMPLETION.json').exists():
             import optimizer_partition as partition
             import user_intent_adapter as bridge
             marker=a.out/'DELEGATED_COMPLETION.json'
@@ -224,10 +274,11 @@ def main():
     if a.mode in ('catalog','preview'):
         import optimizer_partition as partition
         auth=partition.authenticate_source(a.descriptor);cat=specmod.catalog(auth)
-        value=cat if a.mode=='catalog' else specmod.compile_spec(read(a.spec_file),cat)
+        value=cat if a.mode=='catalog' else specmod.compile_spec(request['specification'],cat)
         if a.mode=='preview':value=dict(specification=value,K_policy=specmod.choose_policy(auth['type_order'],value))
         exact(a.out,value);return
     require(a.cache is not None,'UNSUPPORTED_REQUEST','Explicit provider cache required')
-    execute(a,intent=a.intent_file.read_text(encoding='utf-8') if a.intent_file else None,specification=read(a.spec_file) if a.spec_file else None)
+    answer=execute(a,**request)
+    print(json.dumps(answer,sort_keys=True,default=str),flush=True)
 
 if __name__=='__main__':main()

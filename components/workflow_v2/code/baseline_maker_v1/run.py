@@ -12,11 +12,22 @@ from global_k58.protocol import k_payload,capacity,dispatch,k_result,terms_resul
 from .common import *
 from .build import build
 
+from prepared_input import admit, check_features
+from .completion import authenticate, subject, dispatch_counts
+
+
 def verify_frozen(config):
- meta=config.parent;release=read(meta/'RELEASE_IDENTITIES.json');root=meta.parent
- for n,h in release['files'].items():require(sha((root/n).read_bytes())==h,'FROZEN_RELEASE_DRIFT:'+n)
- cfg=read(config);require(cfg['version']==VERSION,'FROZEN_METHOD_VERSION')
- return cfg,release
+    root = Path(__file__).resolve().parents[2]
+    marker = root/'metadata/RELEASE_IDENTITIES.json'
+    require(Path(config).samefile(root/'metadata/METHOD_CONFIG.json'), 'REGISTERED_METHOD_CONFIG_REQUIRED')
+    release = read(marker)
+    for name, expected in release['files'].items():
+        member = (root/name).resolve()
+        require(member.is_relative_to(root) and sha(member.read_bytes()) == expected, 'FROZEN_RELEASE_DRIFT:' + name)
+    cfg = read(config)
+    require(cfg['version'] == VERSION, 'FROZEN_METHOD_VERSION')
+    return cfg, release
+
 
 def execute_one(items,resources,guard,accounting,directory,config):
  if (directory/'FINAL_SEAL.json').exists():
@@ -48,54 +59,139 @@ def execute_one(items,resources,guard,accounting,directory,config):
  save(directory/'RUN_TIMING.json',dict(concerns_to_seal_seconds=time.perf_counter()-start,concern_dispatch_and_validation_seconds=concern_seconds,started_UTC=start_utc,sealed_UTC=seal['sealed_UTC'],source_preparation_separate=True))
  print('BASELINE_MAKER_BASELINE_SEALED',directory.name,baseline['chosen_K'],baseline['canonical_partition_hash'],flush=True)
 
-def execute(a,runs):
- tick=time.perf_counter();started=now();cfg,release=verify_frozen(a.config);out=a.out
- require(not out.exists(),'FRESH_OUTPUT_NAMESPACE_REQUIRED');out.mkdir(parents=True)
- gpu=subprocess.check_output(['nvidia-smi','--query-gpu=name,memory.total,driver_version','--format=csv,noheader'],text=True).strip();require('NVIDIA L4' in gpu,'L4_REQUIRED')
- require((np.__version__,scipy.__version__,sklearn.__version__)==('2.1.3','1.16.3','1.6.1'),'PINNED_NUMERICAL_VERSIONS');os.environ['STEERDEC_PROVIDER_DATA']=str(a.provider_data.resolve())
- prepared={};terminals={};resources=None
- for row in runs:
-  key=row['run_id'];directory=out/key
-  try:
-   descriptor=Path(row['descriptor']);require(descriptor.is_file(),'SOURCE_DESCRIPTOR_REQUIRED')
-   if row.get('descriptor_sha256'):require(sha(descriptor.read_bytes())==row['descriptor_sha256'],'DESCRIPTOR_HASH')
-   prepared[key]=prepare_run(descriptor,directory,a.source_root)
-  except (ValueError,FileNotFoundError) as exc:
-   terminals[key]=dict(status='BLOCKED_SOURCE',stage='source',cause=str(exc),completed_UTC=now());save(directory/'TERMINAL_STATUS.json',terminals[key])
- code_root=Path(__file__).parent.parent
- restoration=read(a.config.parent/'RESTORATION_RECEIPT.json')
- freeze=dict(version=VERSION,created_UTC=now(),config_sha256=digest(cfg),release_sha256=digest(release),restored_code_hashes=restoration['code_hashes'],gpu=gpu,python=sys.version,numerical_versions=[np.__version__,scipy.__version__,sklearn.__version__],source_inputs={key:dict(source_features_sha256=digest(x[0]),projection_sha256=digest(x[1]),identifier_pool_sha256=digest(x[2]),vocabulary_sha256=digest(x[3]),capsules_sha256=digest(x[4]),calibration_sha256=digest(x[5])) for key,x in prepared.items()},runs=[dict(run_id=r['run_id'],pass_name=r['pass']) for r in runs],historical_inputs=False,official_metrics_before_seal=False)
- save(out/'METHOD_FREEZE.json',freeze)
- try:
-  t=time.perf_counter();resources,guard,accounting,identity=provider(a.cache,out/'provider');save(out/'MODEL_IDENTITY.json',dict(identity=identity,tokenizer=accounting.identity,runtime=resources.runtime,load_seconds=time.perf_counter()-t))
-  caps={}
-  for key,items in prepared.items():
-   try:caps[key]=prepare_plan(items,accounting,out/key)
-   except ValueError as exc:
-    terminals[key]=dict(status='BLOCKED_PREFLIGHT',stage='preflight',cause=str(exc),completed_UTC=now());save(out/key/'TERMINAL_STATUS.json',terminals[key])
-  save(out/'PREFLIGHT_CAPACITY.json',caps)
-  save(out/'DISPATCH_FREEZE.json',dict(created_UTC=now(),method_freeze_sha256=digest(freeze),model_identity_sha256=digest(read(out/'MODEL_IDENTITY.json')),page_plan_hashes={key:digest(read(out/key/'PAGE_PLAN.json')) for key in caps},runs=freeze['runs'],all_dispatch_namespaces_initially_empty=not list(out.glob('*/K/RESPONSE.json')) and not list(out.glob('*/concern/*/RESPONSE.json')),historical_results_opened=False))
-  print('TASK65_ALL_PREFLIGHT',json.dumps(caps),flush=True)
-  for row in runs:
-   key=row['run_id']
-   if key in terminals:continue
-   try:
-    execute_one(prepared[key],resources,guard,accounting,out/key,cfg)
-    terminals[key]=dict(status='SEALED',seal_sha256=digest(read(out/key/'FINAL_SEAL.json')),completed_UTC=now())
-   except Exception as exc:
-    terminals[key]=dict(status='BLOCKED_DURING_INFERENCE',stage='inference',cause=str(exc),traceback=traceback.format_exc(),completed_UTC=now(),quality_retry=False)
-    print('TASK65_BLOCKED',key,str(exc),flush=True)
-   save(out/key/'TERMINAL_STATUS.json',terminals[key])
- finally:
-  if resources is not None:resources.close()
- seals={key:read(out/key/'FINAL_SEAL.json') for key in terminals if (out/key/'FINAL_SEAL.json').exists()}
- barrier=dict(status='COMPLETE' if len(seals)==len(runs) else 'SEALED_OR_BLOCKED',started_UTC=started,completed_UTC=now(),seals=seals,terminals=terminals,run_count=len(runs),actual_K_calls=len(list(out.glob('*/K/RESPONSE.json'))),actual_concern_calls=len(list(out.glob('*/concern/*/RESPONSE.json'))),final_baselines=len(seals),official_evaluations=0,historical_results_read=False,total_scientific_seconds=time.perf_counter()-tick,extra_repeats=0,best_of_selection=False)
- require(len(terminals)==len(runs),'EVERY_INSTANCE_TERMINAL');save(out/'ALL_OUTPUTS_SEALED.json',barrier);print('TASK65_ALL_OUTPUTS_SEALED',len(seals),len(runs),flush=True)
+def execute(a, runs, *, submission=None):
+    tick = time.perf_counter()
+    started = now()
+    cfg, release = verify_frozen(a.config)
+    marker = Path(__file__).resolve().parents[2]/'metadata/RELEASE_IDENTITIES.json'
+    producer = sha(marker.read_bytes())
+    out = Path(a.out).resolve()
+    keys = [row['run_id'] for row in runs]
+    require(keys and len(keys) == len(set(keys)) and
+            all(Path(k).name == k and k not in ('', '.', '..') for k in keys), 'DISTINCT_RUN_IDS_REQUIRED')
+    require(not out.exists(), 'FRESH_OUTPUT_NAMESPACE_REQUIRED')
+    out.mkdir(parents=True)
+    prepared, terminals, caps = {}, {}, {}
+    failures = []
+
+    def block(key, stage, status, exc):
+        terminals[key] = dict(run_id=key, status=status, stage=stage, cause=str(exc),
+                              traceback=traceback.format_exc(), completed_UTC=now(), quality_retry=False)
+        save(out/key/'TERMINAL_STATUS.json', terminals[key])
+
+    for row in runs:
+        key = row['run_id']
+        try:
+            bundle = admit(row['descriptor'])
+            if row.get('descriptor_sha256'):
+                require(bundle['descriptor_sha256'] == row['descriptor_sha256'], 'DESCRIPTOR_HASH')
+            items = prepare_run(bundle['descriptor'], out/key, a.source_root)
+            check_features(bundle, items[0], read(out/key/'SOURCE_RECEIPT.json'))
+            prepared[key] = items
+        except Exception as exc:
+            block(key, 'source', 'BLOCKED_SOURCE', exc)
+
+    freeze = dict(version=VERSION, created_UTC=now(), config_sha256=digest(cfg),
+                  request=submission or dict(form='ordinary'),
+                  release_sha256=digest(release), producer_sha256=producer,
+                  code_hashes={n[5:]: h for n,h in release['files'].items() if n.startswith('code/')},
+                  parent_restoration_sha256=release['files']['metadata/RESTORATION_RECEIPT.json'],
+                  python=sys.version, numerical_versions=[np.__version__, scipy.__version__, sklearn.__version__],
+                  source_inputs={key: dict(source_features_sha256=digest(x[0]), projection_sha256=digest(x[1]),
+                      identifier_pool_sha256=digest(x[2]), vocabulary_sha256=digest(x[3]),
+                      capsules_sha256=digest(x[4]), calibration_sha256=digest(x[5])) for key,x in prepared.items()},
+                  runs=[dict(run_id=r['run_id'], pass_name=r['pass']) for r in runs],
+                  historical_inputs=False, official_metrics_before_seal=False)
+    resources = None
+    try:
+        # A source-only failure needs neither a GPU probe nor a provider.
+        if prepared:
+            freeze['gpu'] = subprocess.check_output(
+                ['nvidia-smi','--query-gpu=name,memory.total,driver_version','--format=csv,noheader'],
+                text=True).strip()
+            require('NVIDIA L4' in freeze['gpu'], 'L4_REQUIRED')
+            require(freeze['numerical_versions'] == ['2.1.3','1.16.3','1.6.1'], 'PINNED_NUMERICAL_VERSIONS')
+        save(out/'METHOD_FREEZE.json', freeze)
+        if prepared:
+            os.environ['STEERDEC_PROVIDER_DATA'] = str(a.provider_data.resolve())
+            t = time.perf_counter()
+            resources, guard, accounting, identity = provider(a.cache, out/'provider')
+            model = dict(identity=identity, tokenizer=accounting.identity, runtime=resources.runtime,
+                         load_seconds=time.perf_counter()-t)
+            save(out/'MODEL_IDENTITY.json', model)
+            for key, items in prepared.items():
+                try:
+                    caps[key] = prepare_plan(items, accounting, out/key)
+                except Exception as exc:
+                    block(key, 'preflight', 'BLOCKED_PREFLIGHT', exc)
+            save(out/'PREFLIGHT_CAPACITY.json', caps)
+            save(out/'DISPATCH_FREEZE.json', dict(created_UTC=now(), method_freeze_sha256=digest(freeze),
+                model_identity_sha256=digest(model), page_plan_hashes={k:digest(read(out/k/'PAGE_PLAN.json')) for k in caps},
+                runs=freeze['runs'], all_dispatch_namespaces_initially_empty=not any(out.rglob('INTENT.json'))
+                and not any(out.rglob('RESPONSE.json')), historical_results_opened=False))
+            for row in runs:
+                key = row['run_id']
+                if key in terminals:
+                    continue
+                try:
+                    execute_one(prepared[key], resources, guard, accounting, out/key, cfg)
+                    checked = subject(row['descriptor'], out/key, key)
+                    terminals[key] = dict(run_id=key, status='SEALED', seal_sha256=digest(checked['seal']),
+                                          evidence=checked['evidence'], completed_UTC=now())
+                    save(out/key/'TERMINAL_STATUS.json', terminals[key])
+                except Exception as exc:
+                    block(key, 'inference', 'BLOCKED_DURING_INFERENCE', exc)
+    except Exception as exc:
+        failures.append(dict(stage='setup_or_dispatch', cause=str(exc), traceback=traceback.format_exc()))
+        for key in keys:
+            if key not in terminals:
+                block(key, 'setup', 'BLOCKED_SETUP', exc)
+    finally:
+        if resources is not None:
+            try:
+                resources.close()
+            except Exception as exc:
+                failures.append(dict(stage='cleanup', cause=str(exc), traceback=traceback.format_exc()))
+
+    seals = {}
+    for key in keys:
+        marker = out/key/'FINAL_SEAL.json'
+        if marker.exists():
+            try:
+                seals[key] = read(marker)
+            except Exception as exc:
+                failures.append(dict(run_id=key, stage='seal_readback', cause=str(exc)))
+    barrier = dict(status='COMPLETE', started_UTC=started, completed_UTC=now(), producer_sha256=producer,
+                   seals=seals, terminals=terminals, run_count=len(keys), final_baselines=len(seals),
+                   failures=failures, official_evaluations=0, historical_results_read=False,
+                   total_scientific_seconds=time.perf_counter()-tick, extra_repeats=0, best_of_selection=False)
+    barrier.update(dispatch_counts(out, keys))
+    for row in runs:
+        key = row['run_id']
+        if terminals[key]['status'] != 'SEALED':
+            continue
+        try:
+            authenticate(row['descriptor'], out/key, key, barrier=barrier, single=False)
+        except Exception as exc:
+            failures.append(dict(run_id=key, stage='reconciliation', cause=str(exc), traceback=traceback.format_exc()))
+    if failures or any(terminals[k]['status'] != 'SEALED' for k in keys):
+        barrier['status'] = 'SEALED_OR_BLOCKED'
+    save(out/'ALL_OUTPUTS_SEALED.json', barrier)
+    require(barrier['status'] == 'COMPLETE', 'MAKER_BLOCKED: ' + str(out/'ALL_OUTPUTS_SEALED.json'))
+    for row in runs:
+        authenticate(row['descriptor'], out/row['run_id'], row['run_id'], single=False)
+    print('MAKER_ALL_OUTPUTS_SEALED', len(seals), len(runs), flush=True)
+    return dict(status='BASELINE_SEALED_SUCCESS', producer_sha256=producer, barrier=str(out/'ALL_OUTPUTS_SEALED.json'),
+                request=freeze['request'],
+                new_model_calls=barrier['actual_K_calls'] + barrier['actual_concern_calls'])
+
 
 def arguments(parser=None):
  p=parser or argparse.ArgumentParser();p.add_argument('--source-root',type=Path)
  for n in ('config','out','provider-data','cache'):p.add_argument('--'+n,type=Path,required=True)
  return p
 def main():
- p=arguments();p.add_argument('--descriptor',type=Path,required=True);a=p.parse_args();execute(a,[dict(run_id='current_monolith',descriptor=str(a.descriptor),**{'pass':'primary'})])
+ p=arguments();p.add_argument('--descriptor',type=Path,required=True);a=p.parse_args()
+ result=execute(a,[dict(run_id='current_monolith',descriptor=str(a.descriptor),**{'pass':'primary'})])
+ print(json.dumps(result,sort_keys=True),flush=True)
 if __name__=='__main__':main()

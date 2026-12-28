@@ -23,23 +23,87 @@ def capacity(request,accounting):
  require(accounting.verified,'AUTHENTICATED_TOKENIZER_REQUIRED')
  return dict(input_tokens=n,input_bytes=size,output_reserve=reserve,num_ctx=32768,transport_byte_limit=131072,framed_sha256=sha(framed.encode()),fits=n+reserve<=32768 and size<=131072)
 
-def dispatch(request,cap,directory,resources,guard,source_hash):
- directory=Path(directory);require(cap['fits'],'CAPACITY_BLOCKED_NO_DISPATCH');directory.mkdir(parents=True,exist_ok=True)
- exact(directory/'REQUEST.json',request);exact(directory/'CAPACITY.json',cap)
- intent=directory/'INTENT.json';returned=directory/'RESPONSE.json'
- if returned.exists():
-  receipt=read(returned);require(receipt['request_sha256']==digest(request),'RESPONSE_BINDING');return receipt
- require(not intent.exists(),'AMBIGUOUS_DISPATCH_NO_RETRY')
- identity=guard.live();render=resources.client.post('/api/generate',dict(request,_debug_render_only=True))
- require(render.get('_debug_info',{}).get('rendered_template')==template(request) and not render.get('response'),'PROVIDER_FRAMED_TEMPLATE_IDENTITY')
- save(intent,dict(request_sha256=digest(request),source_features_sha256=source_hash,model_identity=identity,capacity=cap,dispatch_namespace=str(directory),started_UTC=now()))
- tick=time.perf_counter()
- try:response=resources.client.post('/api/generate',request,timeout=1800)
- except Exception:
-  save(directory/'OPERATIONAL_FAILURE.json',dict(ambiguous_completion=True,error=traceback.format_exc(),seconds=time.perf_counter()-tick));raise
- receipt=dict(request_sha256=digest(request),response=response,wall_seconds=time.perf_counter()-tick,completed_UTC=now(),dispatch_namespace=str(directory),fresh_generation=True)
- save(returned,receipt);guard.live();require(type(response) is dict and response.get('done') is True,'NO_COMPLETED_RESPONSE_NO_FORMAT_FALLBACK')
- return receipt
+def _binding(request, cap, source_hash, model):
+    require(cap.get('fits') is True, 'CAPACITY_BLOCKED_NO_DISPATCH')
+    require(request['model'] == model['target_model'], 'REQUEST_MODEL_BINDING')
+    return dict(request_sha256=digest(request), source_features_sha256=source_hash,
+                capacity_sha256=digest(cap), model_identity=model)
+
+
+def _acceptance(intent, receipt, after):
+    require(intent['model_identity']['identity'] == after['identity'], 'POST_CALL_MODEL_CHANGED')
+    response = receipt['response']
+    require(isinstance(response, dict) and response.get('done') is True,
+            'NO_COMPLETED_RESPONSE_NO_FORMAT_FALLBACK')
+    require(receipt['request_sha256'] == intent['request_sha256'] and
+            receipt['dispatch_namespace'] == intent['dispatch_namespace'], 'RESPONSE_BINDING')
+    return dict(schema='steerdec-maker-acceptance-v2', status='ACCEPTED', done=True,
+                intent_sha256=digest(intent), response_sha256=digest(receipt),
+                post_call_identity=after, binding=intent['binding'])
+
+
+def accepted_call(directory, request, cap, source_hash, model):
+    """Only an acceptance written after the original live guard is replayable."""
+    directory = Path(directory)
+    require(not (directory/'OPERATIONAL_FAILURE.json').exists() and
+            (directory/'ACCEPTED.json').is_file(), 'AMBIGUOUS_DISPATCH_NO_RETRY')
+    intent = read(directory/'INTENT.json')
+    receipt = read(directory/'RESPONSE.json')
+    accepted = read(directory/'ACCEPTED.json')
+    expected = _binding(request, cap, source_hash, model)
+    require(intent['binding'] == expected and intent['model_identity']['identity'] == model and
+            intent['request_sha256'] == expected['request_sha256'] and
+            intent['source_features_sha256'] == source_hash and
+            intent['capacity'] == cap == read(directory/'CAPACITY.json') and
+            digest(read(directory/'REQUEST.json')) == expected['request_sha256'] and
+            intent['dispatch_namespace'] == str(directory.resolve()), 'DISPATCH_BINDING')
+    require(accepted == _acceptance(intent, receipt, accepted['post_call_identity']),
+            'ORIGINAL_ACCEPTANCE_DRIFT')
+    return receipt
+
+
+def dispatch(request, cap, directory, resources, guard, source_hash):
+    directory = Path(directory)
+    require(cap['fits'] is True, 'CAPACITY_BLOCKED_NO_DISPATCH')
+    directory.mkdir(parents=True, exist_ok=True)
+    intent = directory/'INTENT.json'
+    returned = directory/'RESPONSE.json'
+    accepted = directory/'ACCEPTED.json'
+    failure = directory/'OPERATIONAL_FAILURE.json'
+    if any(p.exists() for p in (intent, returned, accepted, failure)):
+        require(accepted.is_file(), 'AMBIGUOUS_DISPATCH_NO_RETRY')
+        return accepted_call(directory, request, cap, source_hash, guard.live()['identity'])
+
+    exact(directory/'REQUEST.json', request)
+    exact(directory/'CAPACITY.json', cap)
+    identity = guard.live()
+    binding = _binding(request, cap, source_hash, identity['identity'])
+    render = resources.client.post('/api/generate', dict(request, _debug_render_only=True))
+    require(render.get('_debug_info', {}).get('rendered_template') == template(request)
+            and not render.get('response'), 'PROVIDER_FRAMED_TEMPLATE_IDENTITY')
+    reservation = dict(request_sha256=digest(request), source_features_sha256=source_hash,
+                       model_identity=identity, capacity=cap, binding=binding,
+                       dispatch_namespace=str(directory.resolve()), started_UTC=now())
+    # Exclusive even if two processes observed the same empty namespace.
+    with intent.open('xb') as stream:
+        stream.write(raw(reservation))
+        stream.flush()
+        os.fsync(stream.fileno())
+    tick = time.perf_counter()
+    try:
+        response = resources.client.post('/api/generate', request, timeout=1800)
+        receipt = dict(request_sha256=digest(request), response=response,
+                       wall_seconds=time.perf_counter()-tick, completed_UTC=now(),
+                       dispatch_namespace=reservation['dispatch_namespace'], fresh_generation=True)
+        save(returned, receipt)
+        acceptance = _acceptance(reservation, receipt, guard.live())
+    except Exception:
+        save(failure, dict(ambiguous_completion=True, error=traceback.format_exc(),
+                           seconds=time.perf_counter()-tick))
+        raise
+    exact(accepted, acceptance)
+    return accepted_call(directory, request, cap, source_hash, identity['identity'])
+
 
 class Parsed(dict):
  def __init__(self,pairs):
