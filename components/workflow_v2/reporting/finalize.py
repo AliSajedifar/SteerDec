@@ -9,36 +9,72 @@ from bundle_runtime import atomic_create, need, read, ref, raw
 import presentation
 
 
-def agree(existing, expected, endpoint, *, historical):
-    """Preserve old presentation and usage bytes without treating them as proof."""
-    actual = deepcopy(existing)
-    computed = deepcopy(expected)
-    recorded = Path(actual['next_state']['path'])
-    if not recorded.is_absolute():
-        recorded = endpoint.parent / recorded
-    need(recorded.resolve() == endpoint, 'REPORT_ENDPOINT_LOCATOR_CONFLICT')
-    actual['next_state']['path'] = computed['next_state']['path']
-    if historical and 'schema' not in actual:
+def original_difference(before, after):
+    changes = presentation.difference(before, after)
+    for name, row in changes['metrics'].items():
+        reference, signed = row['before'], row['signed']
+        need(signed is not None, 'UNSUPPORTED_HISTORICAL_METRIC:' + name)
+        changes['metrics'][name] = dict(signed=signed, percentage_points=row['percentage_points'],
+                                       relative_percent=None if reference == 0 else 100 * signed / reference)
+    return changes
+
+
+def agree(existing, expected, final, edited):
+    """Select the saved format only after the producing endpoint was authenticated."""
+    import user_intent_state as s
+    actual, computed = deepcopy(existing), deepcopy(expected)
+    path = final['path']
+    producer = final['record']['producer_sha256']
+    old = bool(final.get('historical_reader'))
+    v11 = old and producer == s.LEGACY_SHA
+    historical_format = old and 'schema' not in actual
+    if historical_format:
+        need(producer in (s.LEGACY_SHA, s.PREVIOUS_SHA, s.STANDARD_V1_SHA),
+             'UNSUPPORTED_HISTORICAL_PRODUCER')
         computed.pop('schema')
-        # Historical usage was inferred from filenames. It cannot authorize
-        # any calls here. Check the original scientific states and deltas.
+        # Filename-based usage from these generations cannot establish ownership.
+        need(isinstance(actual.get('usage'), dict), 'UNSUPPORTED_HISTORICAL_USAGE_FORMAT')
         actual.pop('usage')
         computed.pop('usage')
-        for label, state in computed['states'].items():
-            official = state['official']
-            official.pop('metric_status')
-            official['runtime_stage'] = 'COLAB_CPU_OFFICIAL_EVALUATOR'
-        for name, changes in computed['deltas'].items():
-            for key, row in changes['metrics'].items():
-                before = row['before']
-                legacy = dict(signed=row['signed'], percentage_points=row['percentage_points'],
-                              relative_percent=None if not before else 100 * row['signed'] / before)
-                saved = actual['deltas'][name]['metrics'][key]
-                # Both the original writer and the v1 offline presentation
-                # were supported. Only the relative presentation can differ.
-                need(saved in (legacy, row), 'CONFLICTING_HISTORICAL_DELTA:' + key)
-                changes['metrics'][key] = saved
-    need(actual == computed, 'CONFLICTING_REPORT:' + str(endpoint.parent / 'RESULTS.json'))
+        states = computed['states']
+        for state in states.values():
+            state['official'].pop('metric_status')
+            state['official']['runtime_stage'] = 'COLAB_CPU_OFFICIAL_EVALUATOR'
+        if v11 and 'next_state' not in actual:
+            # The imported result manifest supplies the verified revision. The
+            # original v1.1 writer knew only the selected reference and edit ID.
+            need(edited['producer'] == 'legacy' and edited['base_snapshot_id'] == actual.get('edited_snapshot_id')
+                 and final['record']['parent_revision'] == edited['revision_id'], 'CONFLICTING_V11_EDIT')
+            for key in ('next_state', 'revisions', 'original_maker'):
+                computed.pop(key)
+            start = states['USER_EDITED_START']
+            computed['deltas'] = dict(
+                this_request=original_difference(states['SELECTED_PARENT'], start),
+                all_user_edits_from_Maker=original_difference(states['ORIGINAL_MAKER_BASELINE'], start),
+                optimizer=original_difference(start, states['OPTIMIZER_ENDPOINT']))
+            need(actual.keys() == computed.keys(), 'UNSUPPORTED_V11_REPORT_FORMAT')
+            need(raw(actual) == raw(computed), 'CONFLICTING_V11_REPORT:' + str(path.parent/'RESULTS.json'))
+            return 'INTENT_V1_1'
+        # v1.2 and standard v1 wrote the original formula. Offline report v1
+        # could instead have written the complete denominator-aware presentation.
+        root = states.get('ORIGINAL_MAKER_BASELINE', states.get('EXTERNAL_PARTITION_INPUT'))
+        start, end = states[edited['kind']], states['OPTIMIZER_ENDPOINT']
+        legacy = dict(current_user=original_difference(states['SELECTED_PARENT'], start),
+                      current_optimizer=original_difference(start, end),
+                      cumulative_net=original_difference(root, end))
+        if actual.get('deltas') == legacy:
+            computed['deltas'] = legacy
+    else:
+        need(actual.get('schema') == computed['schema'], 'UNSUPPORTED_RESULTS_SCHEMA')
+    need(actual.keys() == computed.keys() and isinstance(actual.get('next_state'), dict) and
+         isinstance(actual['next_state'].get('path'), str), 'UNSUPPORTED_RESULTS_FORMAT')
+    recorded = Path(actual['next_state']['path'])
+    if not recorded.is_absolute():
+        recorded = path.parent/recorded
+    need(recorded.resolve() == path, 'REPORT_ENDPOINT_LOCATOR_CONFLICT')
+    actual['next_state']['path'] = computed['next_state']['path']
+    need(raw(actual) == raw(computed), 'CONFLICTING_REPORT:' + str(path.parent/'RESULTS.json'))
+    return 'HISTORICAL_WITH_REVISION' if historical_format else computed['schema']
 
 
 def finalize(from_state):
@@ -84,22 +120,26 @@ def _publish(final):
         safe = json.loads(raw(a.report(out, selected, edited, result, endpoint, final, write=False)))
         report_path = out/'RESULTS.json'
         existing = read(report_path) if report_path.exists() else None
+        if report_path.exists():
+            need(isinstance(existing, dict) and isinstance(existing.get('states'), dict) and
+                 existing['states'].keys() == safe['states'].keys(), 'UNSUPPORTED_RESULTS_STATE_FORMAT')
         for label, state in safe['states'].items():
             observed = existing['states'][label]['official']['evaluation_seconds'] if existing is not None else None
             need(observed is None or (type(observed) in (float, int) and math.isfinite(observed) and observed >= 0),
                  'CORRUPT_REPORT:evaluation_seconds')
             state['official']['evaluation_seconds'] = observed
         if existing is not None:
-            agree(existing, safe, path, historical=bool(final.get('historical_reader')))
+            original_format = agree(existing, safe, final, edited)
             report_status = 'PRESERVED_EXISTING'
         else:
+            original_format = safe['schema']
             atomic_create(report_path, safe)
             report_status = 'CREATED_MISSING'
         derived_path = out/'RESULTS.presentation-v2.json'
         atomic_create(derived_path, dict(schema=presentation.VERSION, original_report=ref(report_path, derived_path),
                                         result_state=ref(path, derived_path), report=safe))
         receipt_path = out/'REPORT_FINALIZATION.v2.json'
-        timing = public_timing(edited)
+        timing = public_timing(edited, safe['usage']['optimizer'])
         evidence = {}
         # Only the operation that produced the start can claim its failure.
         if not edited.get('historical_reader'):
@@ -118,7 +158,8 @@ def _publish(final):
         previous = read(receipt_path) if receipt_path.exists() else None
         first_report = previous['original_status']['report_at_first_finalization'] if previous else report_status
         need(first_report in ('CREATED_MISSING', 'PRESERVED_EXISTING'), 'INVALID_ORIGINAL_REPORT_STATUS')
-        original_status = dict(optimizer=result['status'], closure=record['closure'],
+        original_status = dict(optimizer=result['status'], closure=record['closure'], original_format=original_format,
+                               producer_sha256=record['producer_sha256'],
                                report_at_first_finalization=first_report,
                                producer_failures=evidence, delivery='UNVERIFIED')
         stable = dict(schema='steerdec-offline-report-finalization-v2', original_status=original_status,
@@ -127,7 +168,7 @@ def _publish(final):
             scientifically_closed=record['closure']['scientifically_closed'], report_complete=True,
             delivery_complete=False, delivery_scope='Requires separate destination readback receipt',
             original_timing=timing, original_usage_references=references,
-            original_timing_reference=ref(edited['path'].parent/'TIMING.json', receipt_path) if timing['complete'] else None,
+            original_timing_reference=ref(edited['path'].parent/'TIMING.json', receipt_path) if timing.get('sha256') else None,
             evaluation_timing_policy='Only saved evaluation observations are retained. Missing observations stay null.',
             preserved_failure_evidence=evidence,
             new_calls=dict(provider_setups=0, model_calls=0, translations=0, native_episodes=0, candidate_scans=0))

@@ -469,7 +469,7 @@ def translation_payload(text,parent):
       stream=False,truncate=False,shift=False,keep_alive='30m',options=dict(temperature=.2,num_ctx=32768,num_predict=2048,seed=1730))).decode(),parent['base_snapshot_id'])
 
 
-def translate(text, parent, directory, client, accounting):
+def translate(text, parent, directory, client, accounting, *, invocation_id):
     from steerdec.medium_capacity import MediumPayload, MODEL_DIGEST
     from intent_receipt import accepted, reserve
     directory = Path(directory)
@@ -484,7 +484,7 @@ def translate(text, parent, directory, client, accounting):
     exact(directory/'REQUEST.json', dict(request=base.payload, submitted_text=text,
           base_snapshot_id=parent['base_snapshot_id'], verification=facts))
     logical = 'user-intent:' + digest(base.payload)
-    reserve(submitted, directory, dict(logical_id=logical, request_id=submitted['request_id'],
+    reserve(submitted, directory, dict(logical_id=logical, request_id=submitted['request_id'], invocation_id=invocation_id,
           request_sha256=digest(base.payload), started_UTC=now(), max_calls=1, max_retries=0))
 
     def record(event, **details):
@@ -577,7 +577,9 @@ def execute_native(selected,edited,out,m,source,resources,close,progress,mode):
         def factory():
             gate=NativeGate(focus_language().NativeGate(native.converter,native.vocabulary,out/'optimizer/native-focus'))
             return ObservedClient(client,out/'optimizer/MODEL_CALLS.jsonl'),accounting,gate,close
-        exact(out/'EPISODE.json', dict(started_UTC=now(), edited_snapshot_id=edited['base_snapshot_id'],
+        from uuid import uuid4
+        exact(out/'EPISODE.json', dict(started_UTC=now(), invocation_id=progress.setdefault('invocation_id', uuid4().hex),
+              edited_snapshot_id=edited['base_snapshot_id'],
               request_id=edited['record']['request_id'], revision_id=edited['revision_id'], mode=mode,
               edited_sha256=edited['artifact_sha256'], manifest_sha256=file_digest(m), limits=m['budgets']))
         with adapter_scope():
@@ -693,18 +695,18 @@ def _run_one_cycle(from_state, text, out, cache, *, plan_check=None):
                 not any((directory/name).exists() for name in MEMBERS
                         if name not in ('SUBMISSION.json','REQUEST.json')), 'UNKNOWN_NOT_REISSUED',
                 'Previous translation has no usable acceptance record')
-    progress = dict(translation_reused=recovered)
+    from uuid import uuid4
+    progress = dict(translation_reused=recovered, invocation_id=uuid4().hex)
     try:
         if not recovered:
             setup = time.perf_counter()
             resources = acquire()
-            from uuid import uuid4
             setup_path = directory/'SETUP_TIMING.json'
             if setup_path.exists():
                 setup_path = directory/('SETUP_TIMING.' + uuid4().hex + '.json')
             exact(setup_path, dict(seconds=time.perf_counter()-setup, request_id=request_id,
                   scope='Pinned runtime acquisition, empty model load and verification'))
-            plan = translate(text, selected, directory, *resources[:2])
+            plan = translate(text, selected, directory, *resources[:2], invocation_id=progress['invocation_id'])
         if plan_check is not None:
             plan_check(selected, deepcopy(plan))
         if out.exists():

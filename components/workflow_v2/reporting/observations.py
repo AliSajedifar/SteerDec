@@ -28,7 +28,7 @@ def publish(from_state,out,*,calls_hint=None):
             provenance=provenance,
             observations=dict(native_usage=usage,native_timings=timing,
                 translation_usage=translation_usage(edited, selected),
-                public_invocation_timing=public_timing(edited)),
+                public_invocation_timing=public_timing(edited, usage)),
             reader=dict(feature_manifest_sha256=sha(HERE/'metadata/FEATURE_IDENTITIES.json'),
                 pins_sha256=sha(HERE/'PINS.json'),standard_producer=PINS['dependencies']['standard']['sha256']),
             delivery_complete=False,new_calls=dict(model_calls=0,provider_setups=0,translations=0,native_episodes=0,candidate_scans=0))

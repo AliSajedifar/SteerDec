@@ -1,6 +1,6 @@
 """Detached postseal evaluation and single-run formatting; no endpoint selection."""
 from pathlib import Path
-import json, hashlib, zipfile, csv, io
+import json, hashlib, zipfile
 from global_k54.common import read,exact,save,digest,now,require
 
 def usage(out, auth, result, archive):
@@ -55,7 +55,8 @@ def displayed(value, *, signed=False):
 
 
 def report_fixed(out,auth,binding,result,seal,cost):
-    from workflow_presentation import METRICS, metric
+    import workflow_presentation as policy
+    from ordinary_results import facts
     out=Path(out);report=out/'report';report.mkdir()
     require(seal['endpoint'] is not None,'SEALED_ENDPOINT_REQUIRED')
     baseline=auth['b'];h=auth['h'];endpoint=seal['endpoint'];owners={r['entity_id']:r['service_id'] for r in endpoint['state']['assignments']}
@@ -71,24 +72,13 @@ def report_fixed(out,auth,binding,result,seal,cost):
                   maximum=len(axis)//profile['maximum_mass_denominator'])
     initial = measure(auth['f'], baseline['canonical_assignment'], **limits)
     last = measure(auth['f'], final, **limits)
-    delta = {k: metric(k, initial[k], last[k]) for k in METRICS}
     from fractions import Fraction
-    native=result['arms'][0];q0=Fraction(binding['initial_Q']);q1=Fraction(endpoint['Q']['exact'])
-    data=dict(schema='steerdec-ordinary-fixed-results-v2', status='COMPLETE', scientific_endpoint_complete=True,
-      scientifically_closed=True, delivery_complete=False, mode='FRESH_RAW_COMPOSITE',subject=auth['d']['subject_id'],source_binding=auth['d']['scientific_binding'],
-      N=baseline['N'],K=baseline['chosen_K'],occupied_K=baseline['occupied_K'],candidate_row_capacity=binding['candidate_rows'],
-      descriptor_sha256=hashlib.sha256(auth['descriptor'].read_bytes()).hexdigest(),
-      baseline_seal=auth['seal'],endpoint_seal=seal,baseline_ownership=h['assignment'],endpoint_ownership=endpoint['state']['assignments'],
-      type_order=baseline['type_order'],service_ids=services,initial_official=initial,endpoint_official=last,signed_endpoint_minus_baseline=delta,
-      Q=dict(initial=dict(exact=str(q0),decimal=float(q0)),endpoint=dict(exact=str(q1),decimal=float(q1)),delta=dict(exact=str(q1-q0),decimal=float(q1-q0))),
-      native=native,initial_binding=binding,source_fallback_v2='OFF',experimental_repair='OFF',historical_endpoint_replacement=False,
-      evaluation=dict(evaluator='global_k54.official.measure',evaluated_UTC=now(),baseline_and_endpoint_sealed_before_evaluation=True,legacy_observations='UNAVAILABLE_NOT_REQUESTED; no pre-optimizer official evaluation'))
-    # Retain corrected large-field reader for compact native trajectory only.
     with zipfile.ZipFile(result['review']['path']) as z:
-        audit=json.loads(z.read('AUDIT.json'));data['native_phase_clocks']=audit['timings'];data['postclosure_reporting']=audit['postclosure_reporting']
-        csv.field_size_limit(128*1024*1024)
-        keep={'round','status','terminal_reason','retained_state_id','Q','confirmed_round','cumulative_movements','commit_reference','selected_stage_origin','timing'}
-        data['native_trajectory']=[{k:v for k,v in r.items() if k in keep} for r in csv.DictReader(io.StringIO(z.read('TRAJECTORY.csv').decode()))]
+        data = facts(auth, binding, result, seal, initial, last, json.loads(z.read('AUDIT.json')),
+                     z.read('TRAJECTORY.csv'), now(), policy)
+    delta = data['signed_endpoint_minus_baseline']
+    native = data['native']
+    q0, q1 = Fraction(data['Q']['initial']['exact']), Fraction(data['Q']['endpoint']['exact'])
     exact(report/'RUN_RESULTS.json', data)
     exact(report/'USAGE.json', cost)
     lines = []

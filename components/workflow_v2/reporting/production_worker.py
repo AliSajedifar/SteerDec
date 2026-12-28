@@ -6,9 +6,105 @@ import json, sys
 from bundle_runtime import production, PINS, need, read, sha
 
 
+def same(saved, expected, label):
+    # JSON object keys in official support maps are strings on disk. Keep
+    # numbers and booleans distinct when comparing provenance and counts.
+    from bundle_runtime import raw
+    normalized = json.loads(json.dumps(expected, allow_nan=False))
+    need(raw(saved) == raw(normalized), 'CONFLICTING_ORDINARY_' + label)
+
+
+def reconcile(out, key, status, auth, reg, bound, result, seal, archive, members, audit, cold, initial, final):
+    from global_k54.common import digest
+    from ordinary_results import facts, binding
+    import presentation
+    import single_report
+    from datetime import datetime
+    import math
+    historical = key in ('production_v1', 'previous_production')
+    files = dict(results=out/'report/RUN_RESULTS.json', usage=out/'report/USAGE.json',
+                 evaluation=out/'report/OFFICIAL_INTENT.json', initial_binding=out/'optimizer/BINDING_CHECK.json',
+                 composite_status=out/'COMPOSITE_STATUS.json')
+    originals = {name:'PRESENT' if path.is_file() else 'MISSING' for name,path in files.items()}
+    for row in (initial, final):
+        row['evaluation_seconds'] = None
+    usage = dict(status='UNAVAILABLE', reason='HISTORICAL_MAKER_ACCEPTANCE_NOT_RETAINED' if historical
+                 else 'CURRENT_USAGE_EVIDENCE_INCOMPLETE')
+    try:
+        if not historical:
+            usage = single_report.usage(out, auth, result, archive)
+        if files['usage'].is_file():
+            # Legacy zero defaults are checked as that writer emitted them.
+            # They are not promoted to authenticated current counts.
+            prior_usage = single_report.usage(out) if historical else usage
+            same(read(files['usage']), prior_usage, 'USAGE')
+        if files['composite_status'].is_file():
+            failed = status.get('status') == 'FAILED' and status.get('stage') == 'official_report'
+            need(status['mode'] == 'FRESH_RAW_COMPOSITE' and (failed or status['status'] == 'COMPLETE'),
+                 'CONFLICTING_COMPOSITE_STATUS')
+            if not failed:
+                need(status['one_public_invocation'] is True and status['source_fallback_v2'] ==
+                     status['experimental_repair'] == 'OFF', 'CONFLICTING_COMPOSITE_POLICY')
+            if not historical:
+                need(status['scientific_endpoint_complete'] is True and status['scientifically_closed'] is True and
+                     status['delivery_complete'] is False, 'CONFLICTING_COMPOSITE_CLOSURE')
+                if not failed:
+                    need(status['baseline_sealed'] is True and status['report_complete'] is True,
+                         'CONFLICTING_COMPOSITE_REPORT_STATUS')
+                else:
+                    need(status['closure'] == result['arms'][0]['closure'] and status['endpoint_seal_retained']
+                         and status['known_maker_calls'] == usage['invocation']['maker_calls'],
+                         'CONFLICTING_COMPOSITE_FAILURE')
+                if not failed or status.get('invocation') is not None:
+                    same(status['invocation'], usage['invocation'], 'INVOCATION')
+                    same(status['new_model_calls'], usage['total_scientific_calls'], 'CALL_TOTAL')
+                else:
+                    need(status['new_model_calls'] is None, 'CONFLICTING_COMPOSITE_COUNT')
+        start = binding(auth, reg, bound, cold, audit['campaign_manifest']['budgets']['candidate_rows'], digest(reg))
+        if files['initial_binding'].is_file():
+            same(read(files['initial_binding']), start, 'INITIAL_BINDING')
+        if files['evaluation'].is_file():
+            intent = read(files['evaluation'])
+            need(intent['selection_dependency'] is False and intent['baseline_seal_sha256'] == digest(auth['seal'])
+                 and intent['endpoint_seal_sha256'] == digest(seal), 'CONFLICTING_OFFICIAL_INTENT')
+        if files['results'].is_file():
+            saved = read(files['results'])
+            stamp = saved['evaluation']['evaluated_UTC']
+            need(datetime.fromisoformat(stamp).tzinfo is not None, 'INVALID_EVALUATION_TIMESTAMP')
+            rows = []
+            for name, row in (('initial_official', initial), ('endpoint_official', final)):
+                seconds = saved[name]['evaluation_seconds']
+                need(type(seconds) in (float,int) and math.isfinite(seconds) and seconds >= 0,
+                     'CORRUPT_ORDINARY_EVALUATION_TIMING')
+                row['evaluation_seconds'] = seconds
+                original = deepcopy(row)
+                if historical:
+                    original.pop('metric_status')
+                    original['runtime_stage'] = 'COLAB_CPU_OFFICIAL_EVALUATOR'
+                rows.append(original)
+            expected = facts(auth, start, result, seal, *rows, audit, members['TRAJECTORY.csv'], stamp,
+                             presentation, historical=historical)
+            need(saved.keys() == expected.keys(), 'UNSUPPORTED_ORDINARY_REPORT_FORMAT')
+            for field, value in expected.items():
+                same(saved[field], value, 'REPORT:' + field)
+        return originals, usage, files, None
+    except (ValueError, KeyError, TypeError, IndexError, OSError, ArithmeticError) as exc:
+        # Closure and exact assignments were independently verified before this
+        # comparison. A contradiction blocks derived success, never a new call.
+        return originals, usage, files, type(exc).__name__ + ': ' + str(exc)
+
+
 def inspect(key, composite):
     release, wrapper = production(key)
     sys.path[:0] = [str(wrapper), str(release / 'code')]
+    if key in ('production', 'small_n'):
+        from workflow_operations import operation_lock
+        with operation_lock(composite):
+            return _inspect(key, composite, release)
+    return _inspect(key, composite, release)
+
+
+def _inspect(key, composite, release):
     import single_adapter as bridge
     from global_k54.common import digest
     from r2_pair.native_export import read_native
@@ -19,12 +115,9 @@ def inspect(key, composite):
     from steerdec.pilot_contracts import PilotState
     from steerdec.weighted_representation import verify_weighted_endpoint
     out = Path(composite).resolve(); native = out / 'optimizer'
-    need((out/'RUN_PLAN.json').is_file() and (out/'COMPOSITE_STATUS.json').is_file(),
-         'SUPPORTED_ORDINARY_COMPOSITE_REQUIRED; constrained states must use their existing native_state export')
-    plan = read(out / 'RUN_PLAN.json'); status = read(out / 'COMPOSITE_STATUS.json')
-    report_failure = status['status'] == 'FAILED' and status.get('stage') == 'official_report'
-    need(plan['mode'] == status['mode'] == 'FRESH_RAW_COMPOSITE' and
-         (status['status'] == 'COMPLETE' or report_failure), 'COMPOSITE_NOT_COMPLETE_OR_UNSUPPORTED')
+    plan = read(out/'RUN_PLAN.json')
+    need(plan['mode'] == 'FRESH_RAW_COMPOSITE', 'SUPPORTED_ORDINARY_COMPOSITE_REQUIRED')
+    status = read(out/'COMPOSITE_STATUS.json') if (out/'COMPOSITE_STATUS.json').is_file() else dict(status='MISSING')
     need(plan['release_manifest_sha256'] == PINS['dependencies'][key]['sha256'], 'UNTRUSTED_PRODUCING_RELEASE')
     need(plan['bridge_files'] == PINS['production_wrappers'][key]['files'], 'UNTRUSTED_PRODUCING_WRAPPER')
     result = read(native / 'R2_RESULT.json'); seal = read(native / 'ENDPOINT_SEAL.json')
@@ -90,25 +183,15 @@ def inspect(key, composite):
                   maximum=len(axis)//profile['maximum_mass_denominator'])
     initial = measure(auth['f'], auth['b']['canonical_assignment'], **limits)
     final = measure(auth['f'], labels, **limits)
-    if key in ('production', 'small_n'):
-        from single_report import usage
-        original_usage = usage(out, auth, result, archive)
-        saved = out/'report/USAGE.json'
-        if saved.is_file():
-            need(read(saved) == original_usage, 'CONFLICTING_ORDINARY_USAGE')
-        if not report_failure:
-            need(status['invocation'] == original_usage['invocation'] and
-                 status['new_model_calls'] == original_usage['total_scientific_calls'] and
-                 status['scientific_endpoint_complete'] is True and status['scientifically_closed'] is True and
-                 status['report_complete'] is True, 'CONFLICTING_COMPOSITE_STATUS')
-    else:
-        original_usage = dict(status='UNAVAILABLE', reason='HISTORICAL_MAKER_ACCEPTANCE_NOT_RETAINED')
-    evidence = dict(composite_plan=out/'RUN_PLAN.json', composite_status=out/'COMPOSITE_STATUS.json',
+    originals, original_usage, paths, conflict = reconcile(
+        out, key, status, auth, reg, bound, result, seal, archive, members, audit, cold, initial, final)
+    evidence = dict(composite_plan=out/'RUN_PLAN.json',
         producing_manifest=release/'metadata/RELEASE_IDENTITIES.json', descriptor=auth['descriptor'],
         baseline_seal=auth['base']/'FINAL_SEAL.json', native_result=native/'R2_RESULT.json', endpoint_seal=native/'ENDPOINT_SEAL.json',
         native_archive=archive, native_campaign=native/'r2/PAIR.json', registration=native/'input/pair_data/SINGLE_REGISTRATION.json',
         native_input=artifact, binding=Path(reg['study'])/'native/bind.json', journal=folder/'campaign.jsonl')
-    return dict(producer=key, original_status=status, original_usage=original_usage, descriptor=str(auth['descriptor']), assignment=owners, services=services,
+    evidence.update({name:path for name,path in paths.items() if path.is_file()})
+    return dict(producer=key, observed_originals=originals, report_conflict=conflict, original_status=status, original_usage=original_usage, descriptor=str(auth['descriptor']), assignment=owners, services=services,
                 Q_exact=endpoint['Q']['exact'], initial_Q_exact=bound['snapshot']['start']['parent_Q'],
                 closure=closure, native=arm, endpoint_state_id=endpoint['state']['state_id'],
                 evidence={k:dict(path=str(p.resolve()),sha256=sha(p)) for k,p in evidence.items()},

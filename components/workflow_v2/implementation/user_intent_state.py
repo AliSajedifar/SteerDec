@@ -297,6 +297,11 @@ def result_state(path,value,parent,ctx):
     require(value['producer_sha256']==expected_producer,'BINDING_ERROR','Endpoint producing release')
     require(ctx.checked(value[root_field(parent)],path)==root_path(parent),'BINDING_ERROR','Authenticated root reference')
     require(value['revision_id']==revision_hash(value),'BINDING_ERROR','Endpoint revision identity')
+    if parent.get('producer') != 'legacy':
+        episode = ctx.checked(value['episode'], path)
+        require(episode == parent['path'].parent/'EPISODE.json', 'BINDING_ERROR', 'Episode owner')
+        from workflow_usage import episode_work
+        episode_work(parent, read(episode), None)
     result=ctx.checked(value['native_result'],path);seal=ctx.checked(value['endpoint_seal'],path);archive=ctx.checked(value['native_archive'],path)
     info=endpoint_info(parent,result,seal,ctx,archive);e=info['endpoint'];owners={v['entity_id']:v['service_id'] for v in e['state']['assignments']}
     expected=dict(assignment=owners,catalog=parent['catalog'],rules=parent['rules'],TYPEs=sorted(owners),occupied_K=len(set(owners.values())),
@@ -357,6 +362,8 @@ def publish_result(edited_path,result_path,seal_path,destination):
             base_snapshot_id=snapshot_id(owners,edited['catalog'],edited['rules'],edited['lineage']),
             state=dict(assignment=owners,catalog=edited['catalog'],rules=edited['rules'],TYPEs=sorted(owners),occupied_K=len(set(owners.values())),Q_exact=endpoint['Q']['exact'],native_state_id=endpoint['state']['state_id']))
         value[root_field(edited)]=a.reference(root_path(edited),destination)
+        if edited.get('producer') != 'legacy':
+            value['episode'] = a.reference(edited['path'].parent/'EPISODE.json', destination)
         value['revision_id']=revision_hash(value);value['record_hash']=digest(value)
         exact(destination,value)
         return load_parent(destination)

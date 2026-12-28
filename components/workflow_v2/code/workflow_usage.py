@@ -177,12 +177,26 @@ def native_observations(result, archive, evidence_root, record, calls_hint=None)
         observed=span.get('duration_status')=='OBSERVED' and bool(span.get('ended_at'))
         timings.append(dict(span,wall_seconds=span.get('wall_seconds') if observed else None,
                             cpu_seconds=span.get('cpu_seconds') if observed else None,additive=False))
-    timing_complete=bool(timings) and all(t.get('duration_status')=='OBSERVED' and t.get('ended_at') and
-        t.get('wall_seconds') is not None and t.get('cpu_seconds') is not None for t in timings)
-    timing=dict(status='RECORDED' if timing_complete else 'PARTIAL' if timings else 'UNAVAILABLE',
+    cutoff = [t for t in timings if t.get('duration_status') == 'OPEN_AT_ARCHIVE_CUTOFF']
+    need(len(cutoff) <= 1, 'AMBIGUOUS_TIMING_CUTOFF')
+    measured = [t for t in timings if t.get('duration_status') != 'OPEN_AT_ARCHIVE_CUTOFF']
+    contiguous = True
+    if cutoff:
+        active = cutoff[0]
+        need(active['scope'] == 'aggregate_export' and active['status'] == 'PACKAGING_IN_PROGRESS'
+             and active['started_at'] and not active.get('ended_at'), 'INVALID_TIMING_CUTOFF')
+        prior = {span.get('segment') for span in measured if span.get('invocation_id') == active['invocation_id']}
+        contiguous = len(prior) == active['segment'] and all(i in prior for i in range(len(prior)))
+    scopes = {t.get('scope') for t in measured}
+    required = {'import_setup', 'shared_setup', 'arm_wall_including_CPU_IO_provider', 'cleanup', 'arm_projection'}
+    timing_complete = contiguous and required <= scopes and all(
+        t.get('duration_status') == 'OBSERVED' and t.get('ended_at') and
+        t.get('wall_seconds') is not None and t.get('cpu_seconds') is not None for t in measured)
+    timing = dict(status='RECORDED' if timing_complete else 'PARTIAL' if timings else 'UNAVAILABLE',
         complete=timing_complete,
-        scope='Retained native invocation segments; nested scopes are not additive. Not whole public invocation time.',
-        unit='seconds',total=None,spans=timings,
+        scope='Native execution and arm projection. Nested intervals are nonadditive. Public wall time is separate.',
+        cutoff='EXCLUDES_ACTIVE_AGGREGATE_EXPORT' if cutoff else 'ARCHIVED_SPANS_ONLY',
+        excluded_open_packaging=cutoff, unit='seconds', total=None, spans=measured,
         reason=None if timing_complete else 'INCOMPLETE_NATIVE_TIMING_SPANS' if timings else 'NO_AUTHENTICATED_NATIVE_TIMING_SPANS')
     provenance=dict(archive_sha256=review['sha256'],audit_member_sha256=hashlib.sha256(members['AUDIT.json']).hexdigest(),
         calls_member=dict(name='CALLS.jsonl',sha256=audit['archive_member_hashes']['CALLS.jsonl'],codec=audit.get('calls_format')),
@@ -231,9 +245,35 @@ def translation_usage(edited, selected):
                 ownership=link, reference_base='EDITED_START.json')
 
 
-def public_timing(edited):
-    """The original operation may not have reached its timing publication."""
-    from global_k54.common import read
+def episode_work(edited, episode, native):
+    from global_k54.common import read, digest
+    from user_intent_adapter import checked_reference, ORIGIN, PARTITION_START
+    from intent_receipt import reservation_path
+    manifest = read(edited['path'].parent/'optimizer/r2/PAIR.json')
+    need(episode['manifest_sha256'] == digest(manifest) and episode['limits'] == manifest['budgets']
+         and episode['edited_sha256'] == sha(edited['path']) and
+         episode['edited_snapshot_id'] == edited['base_snapshot_id'] and
+         episode['request_id'] == edited['record']['request_id'] and
+         episode['revision_id'] == edited['revision_id'], 'ORIGINAL_EPISODE_BINDING')
+    mode, translations = 'FRESH', 0
+    if edited['kind'] == ORIGIN and edited['record']['translation']:
+        link = edited['record']['translation']
+        accepted = checked_reference(link['acceptance'], edited['path'])
+        submission = read(accepted.parent/'SUBMISSION.json')
+        reservation = read(reservation_path(submission))['reservation']
+        if reservation['invocation_id'] == episode['invocation_id']:
+            translations = 1
+        else:
+            mode = 'RECOVERED_TRANSLATION'
+    else:
+        need(edited['kind'] in (PARTITION_START, ORIGIN), 'INVALID_PUBLIC_START')
+    need(episode['mode'] == mode, 'ORIGINAL_INVOCATION_MODE')
+    return invocation(mode, native, translations=translations)
+
+
+def public_timing(edited, native):
+    """Timing is observational. Its counts must describe the authenticated episode."""
+    from global_k54.common import read, raw
     path = edited['path'].parent/'TIMING.json'
     if edited.get('historical_reader') or not path.is_file():
         return unavailable('NO_BOUND_ORIGINAL_TIMING')
@@ -242,4 +282,9 @@ def public_timing(edited):
         return unavailable('TIMING_DOES_NOT_BELONG_TO_EDITED_REVISION')
     seconds = value.get('invocation_seconds', value.get('seconds'))
     need(nonnegative(seconds), 'INVALID_PUBLIC_TIMING')
-    return dict(status='RECORDED', complete=True, value=value, sha256=sha(path))
+    work = episode_work(edited, read(path.parent/'EPISODE.json'), native)
+    need(raw(value['invocation']) == raw(work) and type(value['translation_calls']) is int
+         and value['translation_calls'] == work['translation_calls'], 'CONFLICTING_PUBLIC_INVOCATION')
+    known = work['physical_starts'] is not None and work['completed_responses'] is not None
+    return dict(status='RECORDED' if known else 'PARTIAL', complete=known, value=value,
+                reason=None if known else 'UNKNOWN_PHYSICAL_COUNTS', sha256=sha(path))
