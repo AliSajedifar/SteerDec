@@ -10,7 +10,8 @@ def publish(from_state,out,*,calls_hint=None):
     import user_intent_adapter as a
     import user_intent_state as s
     path=Path(from_state).resolve();destination=Path(out).resolve()/'OBSERVATIONS.v2.json'
-    with s.validation_scope():
+    from workflow_operations import operation_lock
+    with operation_lock(path.parent), s.validation_scope():
         final=a.load_parent(path)
         need(final['kind']==s.RESULT_ORIGIN,'VERIFIED_RESULT_STATE_REQUIRED')
         record=final['record']

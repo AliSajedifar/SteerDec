@@ -58,42 +58,218 @@ def acceptances(out):
     return {(p, sha(p.read_bytes())) for p in (d/'ACCEPTED.json' for d in calls) if p.is_file()}
 
 
-def check_pending(out):
-    """Rule out uncertainty and drift before any provider setup on recovery."""
-    from global_k55.protocol import accepted_call
-    for directory in directories(out):
-        if not any((directory/name).exists() for name in ('INTENT.json', 'RESPONSE.json', 'ACCEPTED.json',
-                'OPERATIONAL_FAILURE.json', 'TRANSPORTED_REQUEST.json', 'VALIDATION.json')):
-            continue
-        required = ('INTENT.json', 'REQUEST.json', 'CAPACITY.json', 'RESPONSE.json', 'ACCEPTED.json')
-        require(not (directory/'OPERATIONAL_FAILURE.json').exists() and
-                all((directory/name).is_file() for name in required) and (out/'MODEL_IDENTITY.json').is_file(),
-                'UNKNOWN_NOT_REISSUED', 'Unresolved prior call: ' + str(directory))
-        model = read(out/'MODEL_IDENTITY.json')['identity']['identity']
-        source_hash = (read(out/'CATALOG.json')['catalog_id'] if directory == out/'translation'
-                       else digest(read(out/'maker/SOURCE_FEATURES.json')))
-        accepted_call(directory, read(directory/'REQUEST.json'), read(directory/'CAPACITY.json'),
-                      source_hash, model)
+def operation(out, submission):
+    from workflow_operations import CallLedger
+    prior = out/'SUBMISSION.json'
+    if not prior.is_file():
+        require(not any(p.name not in ('execution.lock', CallLedger.filename) for p in out.iterdir()),
+                'UNKNOWN_NOT_REISSUED', 'Unbound prior work')
+    ledger = CallLedger(out, submission, create=not prior.is_file())
+    exact(prior, submission)
+    return ledger
 
 
-def verified_translation(out, cat):
-    from pre_maker_translate import compile_response, payload
+def check_model(out, auth):
+    from prepared_input import check_pair
+    from workflow_calibration import load
+    submission = read(out/'SUBMISSION.json')
+    check_pair(auth, {k: submission[k] for k in ('descriptor_sha256', 'manifest_sha256')})
+    require(submission['feature_code'] == code_hashes() and
+            submission['standard_producer_sha256'] == rt.PINS['standard_manifest_sha256'] and
+            submission['config_sha256'] == rt.PINS['method_config_sha256'] and
+            submission['calibration'] == load(rt.STANDARD/'code', rt.STANDARD).binding,
+            'BINDING_ERROR', 'Producer, source or calibration changed')
+    if (out/'MODEL_IDENTITY.json').is_file():
+        model = read(out/'MODEL_IDENTITY.json')
+        require(model['calibration'] == submission['calibration'], 'BINDING_ERROR', 'Provider data changed')
+        return model['identity']['identity']
+
+
+def plan_binding(out):
+    work = out/'maker'
+    return dict(submission_sha256=digest(read(out/'SUBMISSION.json')),
+                source_receipt_sha256=digest(read(work/'SOURCE_RECEIPT.json')),
+                policy_sha256=digest(read(out/'K_POLICY.json')),
+                specification_sha256=digest(read(out/'SPECIFICATION.json')),
+                plan_sha256=digest(read(work/'PAGE_PLAN.json')))
+
+
+def verified_translation(out, cat, *, repair=False):
+    from pre_maker_translate import validate, payload
     from global_k55.protocol import accepted_call
+    from workflow_operations import CallLedger
     submission = read(out/'SUBMISSION.json')
     directory = out/'translation'
     request = payload(submission['intent'], cat)
-    require(read(directory/'TRANSPORTED_REQUEST.json') == request, 'BINDING_ERROR', 'Translation wire mismatch')
+    CallLedger(out, submission).verify(directory, read(directory/'INTENT.json'))
     model = read(out/'MODEL_IDENTITY.json')['identity']['identity']
-    response = accepted_call(directory, request, read(directory/'CAPACITY.json'), cat['catalog_id'], model)
-    spec = compile_response(response['response'], cat)
-    validation = read(directory/'VALIDATION.json')
-    require(validation['status'] == 'VALID' and validation['catalog_id'] == cat['catalog_id'] and
-            validation['request_sha256'] == digest(request) and
-            validation['response_sha256'] == digest(response['response']) and
-            validation['specification_sha256'] == digest(spec) and
-            validation['actual_wire_sha256'] == sha((directory/'TRANSPORTED_REQUEST.json').read_bytes()),
-            'BINDING_ERROR', 'Translation validation changed')
-    return spec
+    cap = read(directory/'CAPACITY.json')
+    require(cap['stage'] == 'translation', 'BINDING_ERROR', 'Translation capacity')
+    response = accepted_call(directory, request, cap, cat['catalog_id'], model)
+    return validate(directory, request, response, cat, publish=repair)
+
+
+def check_pending(out, auth, cat, ledger):
+    """Only an unreserved suffix of the bound operation may still be issued."""
+    from global_k55.protocol import accepted_call
+    from global_k57.protocol import payload, terms_result
+    from workflow_inputs import source_objects
+    work = out/'maker'
+    model = check_model(out, auth)
+    submission = read(out/'SUBMISSION.json')
+    reserved = {out/key for key in ledger.slots}
+    traces = ('INTENT.json', 'RESPONSE.json', 'ACCEPTED.json', 'OPERATIONAL_FAILURE.json',
+              'TRANSPORTED_REQUEST.json', 'VALIDATION.json')
+    spent = {d for d in directories(out) if any((d/name).exists() for name in traces)}
+    require(reserved == spent and (not reserved or model is not None),
+            'UNKNOWN_NOT_REISSUED', 'Reserved calls differ from surviving dispatch evidence')
+    for d in reserved:
+        require(all((d/name).is_file() for name in ('INTENT.json', 'RESPONSE.json', 'ACCEPTED.json',
+                'REQUEST.json', 'CAPACITY.json')) and not (d/'OPERATIONAL_FAILURE.json').exists(),
+                'UNKNOWN_NOT_REISSUED', 'Incomplete reserved call at ' + str(d))
+    ledger.reconcile(reserved)
+    delegated = any((out/name).exists() for name in
+                    ('legacy', 'DELEGATION.json', 'DELEGATED_COMPLETION.json', 'DELEGATED_MAKER_PARENT.json'))
+    constructed = any((out/name).exists() for name in
+                      ('constructor_attempts', 'CONSTRUCTED_PARTITION.json', 'standard', 'standard.staging',
+                       'FINAL_PARTITION.json', 'PRODUCTION_RECEIPT.json', 'TERMINAL_STATUS.json'))
+    started = constructed or any((out/name).exists() for name in
+                    ('SPECIFICATION.json', 'K_POLICY.json', 'DISPATCH_PLAN.json', 'maker'))
+    translated = out/'translation' in reserved
+    if submission['intent'] is not None:
+        require(translated or not (started or delegated or reserved), 'UNKNOWN_NOT_REISSUED',
+                'Downstream evidence requires the original translation')
+        if not translated:
+            return None, False
+        spec = verified_translation(out, cat, repair=not (work/'CONSTRAINED_SEAL.json').exists()
+                                    and not delegated)
+        reserved.remove(out/'translation')
+    else:
+        require(not translated, 'BINDING_ERROR', 'Unexpected translation')
+        spec = sm.compile_spec(submission['structured'], cat)
+    if sm.empty(spec):
+        require(translated and not started and not reserved, 'BINDING_ERROR', 'Conflicting delegation')
+        return spec, False
+    require(not delegated, 'BINDING_ERROR', 'Unexpected delegated operation')
+    policy = sm.choose_policy(auth['type_order'], spec)
+    for name, value in (('SPECIFICATION.json', spec), ('K_POLICY.json', policy)):
+        if (out/name).exists():
+            require(read(out/name) == value, 'BINDING_ERROR', 'Request changed: ' + name)
+    later = constructed or any((work/name).exists() for name in
+            ('K_DECISION.json', 'L0.npy', 'CONSTRUCTION_RECEIPT.json', 'CONSTRAINED_SEAL.json'))
+    after_pages = later or (work/'K').exists() or any((work/name).exists() for name in
+            ('TERM_DECISIONS.json', 'CONCERN_RESULTS.json', 'PREPARED_A.npy', 'PREPARED_A.json',
+             'K_PROFILE.json', 'K_PROFILE_RECEIPT.json', 'K_CAPACITY.json'))
+    if not (out/'DISPATCH_PLAN.json').exists():
+        require(not (reserved or after_pages), 'UNKNOWN_NOT_REISSUED', 'Missing bound page plan')
+        return spec, False
+    require(read(out/'DISPATCH_PLAN.json') == plan_binding(out), 'BINDING_ERROR', 'Page plan changed')
+    require(model is not None, 'UNKNOWN_NOT_REISSUED', 'Bound plan without model evidence')
+    source = auth['f']
+    objects = source_objects(work, source)
+    plan = read(work/'PAGE_PLAN.json')
+    blocks = {b['TYPE']: b for b in objects['CAPSULES']['blocks']}
+    require(plan['eligible_TYPEs'] == [h for h,b in blocks.items() if b['allowed_terms']] ==
+            [h for page in plan['pages'] for h in page['targets']] and
+            plan['NO_SOURCE_TERMS'] == [h for h,b in blocks.items() if not b['allowed_terms']],
+            'BINDING_ERROR', 'Page plan coverage changed')
+    pending = False
+    results = []
+    terms = {h: dict(terms=[], status='NO_SOURCE_TERMS', reason='NO_ALLOWED_SOURCE_TERMS',
+                     discarded_elements=[], duplicates_removed=[], truncated_valid_set=False)
+             for h in plan['NO_SOURCE_TERMS']}
+    for index, page in enumerate(plan['pages'], 1):
+        directory = work/'concern'/f'page_{index:03d}'
+        group = [blocks[h] for h in page['targets']]
+        request = payload(group)
+        require(page['request'] == request and page['request_sha256'] == digest(request) and
+                page['blocks_sha256'] == digest(group) and page['capacity']['stage'] == 'concern',
+                'BINDING_ERROR', 'Planned concern request changed')
+        if directory not in reserved:
+            pending = True
+            continue
+        require(not pending, 'UNKNOWN_NOT_REISSUED', 'Gap before a spent page')
+        reserved.remove(directory)
+        reply = accepted_call(directory, request, page['capacity'], digest(source), model)
+        validation = terms_result(reply['response'], group)
+        terms.update(validation['by_TYPE'])
+        row = dict(page=index, targets=page['targets'], request_sha256=digest(request),
+                   response_sha256=digest(reply['response']), validation=validation)
+        if (directory/'VALIDATION.json').is_file():
+            require(read(directory/'VALIDATION.json') == row, 'BINDING_ERROR', 'Concern validation changed')
+        results.append(row)
+    require(not pending or not after_pages, 'UNKNOWN_NOT_REISSUED', 'Missing completed concern pages')
+    for name, value in (('TERM_DECISIONS.json', terms), ('CONCERN_RESULTS.json', results)):
+        if (work/name).exists():
+            require(read(work/name) == value, 'BINDING_ERROR', 'Retained concern results changed')
+    model_k = policy['chosen_K'] is None
+    require(not reserved or (model_k and reserved == {work/'K'}), 'UNKNOWN_NOT_REISSUED',
+            'Unplanned calls or model K outside the policy')
+    require(not later or not model_k or reserved, 'UNKNOWN_NOT_REISSUED', 'Missing model K acceptance')
+    if reserved:
+        profile = read(work/'K_PROFILE.json')
+        request = rt.k_payload(profile)
+        cap = read(work/'K_CAPACITY.json')
+        require(cap['stage'] == 'K', 'BINDING_ERROR', 'K capacity changed')
+        reply = accepted_call(work/'K', request, cap, digest(source), model)
+        decision = rt.k_result(reply['response'], policy)
+        decision.update(request_sha256=digest(request), response_sha256=digest(reply['response']))
+    elif not model_k:
+        decision = dict(valid=True, chosen_K=policy['chosen_K'], origin=policy['origin'], reason=None, domain=policy)
+    if (work/'K_DECISION.json').exists():
+        saved = read(work/'K_DECISION.json')
+        require(all(saved[k] == v for k,v in decision.items()) and
+                saved['profile_sha256'] == digest(read(work/'K_PROFILE.json')) and
+                saved['specification_sha256'] == digest(spec), 'BINDING_ERROR', 'K decision changed')
+    return spec, not pending and (not model_k or bool(reserved))
+
+
+def retain_array(path, array):
+    """Preserve existing bytes. Incomplete temporary writes never become inputs."""
+    from tempfile import NamedTemporaryFile
+    import numpy as np
+    from workflow_inputs import matrix
+    from workflow_operations import sync_directory
+    if not path.exists():
+        with NamedTemporaryFile(dir=path.parent, prefix=path.name + '.', delete=False) as stream:
+            np.save(stream, array, allow_pickle=False)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(stream.name, path)
+        sync_directory(path.parent)
+    info = dict(sha256=sha(array.tobytes()), shape=list(array.shape), dtype=str(array.dtype))
+    matrix(path, len(array), info)
+
+
+def prepared_profile(work, items, terms, policy, spec):
+    """Repair a split write only from checked inputs, without inventing timing."""
+    from global_k57.features import combine
+    from workflow_inputs import matrix
+    import time
+    source, _, pool, vocabulary, capsules, calibration = items
+    path = work/'PREPARED_A.npy'
+    meta = work/'PREPARED_A.json'
+    tick = time.perf_counter()
+    a, _, features = combine(source, vocabulary, {h:t['terms'] for h,t in terms.items()}, calibration)
+    prepared = dict(features=features, source_features_sha256=digest(source),
+                    term_decisions_sha256=digest(terms), canonical_source_order_sha256=digest(source['type_ids']),
+                    K_independent=True, seconds=None if path.exists() else time.perf_counter()-tick)
+    if meta.exists():
+        prepared['seconds'] = read(meta)['seconds']
+    retain_array(path, a)
+    exact(meta, prepared)
+    matrix(path, source['N'], read(meta)['features']['A'])
+    profile_path, receipt_path = work/'K_PROFILE.json', work/'K_PROFILE_RECEIPT.json'
+    profile, receipt = rt.profile(source, pool, capsules, terms, a, features, policy, spec)
+    if receipt_path.exists() or profile_path.exists():
+        old = read(receipt_path) if receipt_path.exists() else {}
+        for key in ('created_UTC', 'profile_seconds', 'profile_cpu_seconds'):
+            receipt[key] = old.get(key)
+        for key in ('seconds', 'cpu_seconds'):
+            receipt['spectrum'][key] = old.get('spectrum', {}).get(key)
+    exact(profile_path, profile)
+    exact(receipt_path, receipt)
+    return a, profile
 
 
 def verified_empty_translation(out, cat):
@@ -112,30 +288,47 @@ def verify_calls(out, cat, source, spec, policy, decision):
         require(verified_translation(out, cat) == spec, 'BINDING_ERROR', 'Translation/specification mismatch')
     else:
         require(sm.compile_spec(submission['structured'], cat) == spec, 'BINDING_ERROR', 'Submitted specification')
+    from workflow_operations import CallLedger
+    require(read(out/'DISPATCH_PLAN.json') == plan_binding(out), 'BINDING_ERROR', 'Dispatch plan changed')
     pages = concern_receipts(work, source, model)
     expected = {work/name for name in pages}
     if submission['intent'] is not None:
         expected.add(out/'translation')
     if policy['chosen_K'] is None:
         expected.add(work/'K')
+    CallLedger(out, submission).reconcile(expected)
     require(expected == {d for d in directories(out) if (d/'ACCEPTED.json').exists()},
             'BINDING_ERROR', 'Unplanned or missing accepted calls')
     if policy['chosen_K'] is None:
         request = rt.k_payload(read(work/'K_PROFILE.json'))
-        call = accepted_call(work/'K', request, read(work/'K_CAPACITY.json'), digest(source), model)
+        cap = read(work/'K_CAPACITY.json')
+        require(cap['stage'] == 'K', 'BINDING_ERROR', 'K capacity stage')
+        call = accepted_call(work/'K', request, cap, digest(source), model)
         require(decision['request_sha256'] == digest(request) and
                 decision['response_sha256'] == digest(call['response']) and
                 all(decision[k] == v for k,v in rt.k_result(call['response'], policy).items()),
                 'BINDING_ERROR', 'Constrained K response changed')
     else:
-        require(decision['chosen_K'] == policy['chosen_K'] and decision['origin'] == policy['origin'] and
+        require(not (work/'K').exists() and decision['chosen_K'] == policy['chosen_K'] and decision['origin'] == policy['origin'] and
                 decision['domain'] == policy and decision['valid'] is True, 'BINDING_ERROR', 'Fixed K changed')
+
+
+def delegation(out, spec):
+    return dict(form='translated_empty', submission_sha256=digest(read(out/'SUBMISSION.json')),
+                specification_sha256=digest(spec), destination=str((out/'legacy').resolve()))
+
+
+def verify_delegation(out, spec):
+    from workflow_operations import CallLedger
+    CallLedger(out, read(out/'SUBMISSION.json')).reconcile([out/'translation'])
+    require(read(out/'DELEGATION.json') == delegation(out, spec), 'BINDING_ERROR', 'Delegation changed')
 
 
 def finish_delegated(auth,cat,out):
     import optimizer_partition as partition
     import user_intent_adapter as bridge
-    verified_empty_translation(out,cat)
+    check_model(out, auth)
+    verify_delegation(out, verified_empty_translation(out,cat))
     from baseline_maker_v1.completion import authenticate
     authenticate(auth['descriptor'],out/'legacy/current_monolith','current_monolith')
     barrier=read(out/'legacy/ALL_OUTPUTS_SEALED.json')
@@ -147,7 +340,7 @@ def finish_delegated(auth,cat,out):
     require(parent['entities'] and {r['id'] for r in parent['entities']}==set(auth['type_order']),
             'BINDING_ERROR','Delegated source coverage')
     marker=out/'DELEGATED_COMPLETION.json'
-    paths=[out/'SUBMISSION.json',out/'CATALOG.json',out/'MODEL_IDENTITY.json',parent_path,out/'legacy/ALL_OUTPUTS_SEALED.json',
+    paths=[out/'DELEGATION.json',out/'CALL_RESERVATIONS.json',out/'legacy/CALL_RESERVATIONS.json',out/'SUBMISSION.json',out/'CATALOG.json',out/'MODEL_IDENTITY.json',parent_path,out/'legacy/ALL_OUTPUTS_SEALED.json',
            out/'legacy/METHOD_FREEZE.json',out/'legacy/MODEL_IDENTITY.json']
     paths += [p for p in sorted((out/'legacy/current_monolith').rglob('*')) if p.is_file() and p.suffix in ('.json','.npy')]
     paths += [out/'translation'/n for n in ('INTENT.json','CAPACITY.json','REQUEST.json','RESPONSE.json','ACCEPTED.json','TRANSPORTED_REQUEST.json','VALIDATION.json')]
@@ -159,6 +352,7 @@ def finish_delegated(auth,cat,out):
     exact(marker,record(value));return verify_delegated(auth,cat,out)
 
 def verify_delegated(auth,cat,out):
+    out = Path(out).resolve()
     import optimizer_partition as partition
     import user_intent_adapter as bridge
     marker=out/'DELEGATED_COMPLETION.json';value=checked(marker,'steerdec-delegated-maker-completion-v2')
@@ -166,7 +360,9 @@ def verify_delegated(auth,cat,out):
             bridge.checked_reference(value['legacy_parent'], marker) == (out/'DELEGATED_MAKER_PARENT.json').resolve() and
             value['project'] == partition.project_identity(auth) and value['catalog_id'] == cat['catalog_id'] and
             read(out/'CATALOG.json') == cat, 'BINDING_ERROR', 'Delegated source identity')
+    check_model(out, auth)
     spec = verified_empty_translation(out, cat)
+    verify_delegation(out, spec)
     parent=bridge.load_parent(bridge.checked_reference(value['legacy_parent'],marker))
     require(parent['auth']['base'] == (out/'legacy/current_monolith').resolve() and
             parent['auth']['descriptor'] == auth['descriptor'] and
@@ -188,10 +384,19 @@ def begin_construction(out,binding):
 def seal_construction(auth,cat,spec,policy,out,cfg,trace,public,decision):
     import user_intent_adapter as bridge
     import optimizer_partition as partition
+    from workflow_inputs import retained
     work=out/'maker';marker=work/'CONSTRAINED_SEAL.json'
+    verify_calls(out, cat, auth['f'], spec, policy, decision)
+    retained(work, auth['f'], decision)
     names=['PAGE_PLAN.json','CAPSULES.json','CONCERN_RESULTS.json','SOURCE_FEATURES.json','SOURCE_RECEIPT.json','TERM_DECISIONS.json','PREPARED_A.json','PREPARED_A.npy',
            'L0.npy','SOURCE_CALIBRATION.json','K_PROFILE.json','K_PROFILE_RECEIPT.json','K_DECISION.json','CONSTRUCTION_RECEIPT.json']
+    from workflow_inputs import OBJECTS
     paths={n:work/n for n in names}
+    paths.update({key+'.json':work/(key+'.json') for key in OBJECTS})
+    for name in ('DISPATCH_PLAN.json','CALL_RESERVATIONS.json'):
+        paths[name] = out/name
+    if policy['chosen_K'] is None:
+        paths['K_CAPACITY.json'] = work/'K_CAPACITY.json'
     paths.update({n:out/n for n in ('SUBMISSION.json','CATALOG.json','SPECIFICATION.json','K_POLICY.json','MODEL_IDENTITY.json','CONSTRUCTED_PARTITION.json')})
     for p in sorted((out/'constructor_attempts').glob('*.json')):paths['invocation/'+p.name]=p
     for directory in directories(out):
@@ -212,12 +417,16 @@ def seal_construction(auth,cat,spec,policy,out,cfg,trace,public,decision):
     exact(marker,record(value))
 
 def verify_sealed(auth,cat,out,cfg):
-    import numpy as np
     import optimizer_partition as partition
     from pre_maker_construct import VERSION
     work=out/'maker';seal=checked(work/'CONSTRAINED_SEAL.json','steerdec-constrained-maker-seal-v2')
     spec=read(out/'SPECIFICATION.json');policy=read(out/'K_POLICY.json');decision=read(work/'K_DECISION.json')
-    trace=read(work/'CONSTRUCTION_RECEIPT.json');public=read(out/'CONSTRUCTED_PARTITION.json');source=read(work/'SOURCE_FEATURES.json')
+    from workflow_publication import draft
+    trace=read(work/'CONSTRUCTION_RECEIPT.json')
+    envelope=read(out/'CONSTRUCTED_PARTITION.json')
+    public=envelope['payload']
+    require(envelope == draft(out, public), 'BINDING_ERROR', 'Constrained draft identity')
+    source=read(work/'SOURCE_FEATURES.json')
     require(seal['status'] == 'SEALED_BEFORE_EVALUATION' and seal['unique_baselines'] == 1 and
         seal['project']==partition.project_identity(auth) and seal['catalog_id']==cat['catalog_id'] and
         seal['canonical_source_order_sha256']==digest(auth['type_order']) and source['type_ids']==auth['type_order'] and
@@ -229,10 +438,15 @@ def verify_sealed(auth,cat,out,cfg):
     require(seal['construction_sha256']==digest(trace) and trace['version']==VERSION and
         seal['partition_sha256']==digest(public) and seal['rules_sha256']==digest(spec['rules']),
         'BINDING_ERROR','Sealed constructor/partition binding')
-    a=np.load(work/'PREPARED_A.npy',allow_pickle=False);l0=np.load(work/'L0.npy',allow_pickle=False)
-    require(sha(a.tobytes())==decision['A_sha256']==read(work/'PREPARED_A.json')['features']['A']['sha256'] and
-        sha(l0.tobytes())==read(work/'SOURCE_CALIBRATION.json')['L_source']['sha256'] and
-        trace['fixed_q_sha256']==sha(a.sum(axis=1).tobytes()),'BINDING_ERROR','Sealed scientific input binding')
+    from workflow_inputs import retained
+    check_model(out, auth)
+    retained(work, source, decision)
+    profile = read(work/'K_PROFILE.json')
+    receipt = read(work/'K_PROFILE_RECEIPT.json')
+    require(profile['header']['domain'] == rt.domain_view(policy) and
+            receipt['effective_allowed_K'] == policy['allowed_K'] and
+            profile['header']['user_restrictions']['specification_sha256'] ==
+            decision['specification_sha256'] == digest(spec), 'BINDING_ERROR', 'Constrained K profile')
     from prepared_input import check_features
     check_features(auth, source, read(work/'SOURCE_RECEIPT.json'))
     require(digest(auth['f']) == digest(source) and sm.catalog(auth) == cat,

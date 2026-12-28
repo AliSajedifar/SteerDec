@@ -42,15 +42,39 @@ def agree(existing, expected, endpoint, *, historical):
 
 
 def finalize(from_state):
+    from workflow_operations import operation_lock
+    path = Path(from_state).resolve()
+    with operation_lock(path.parent):
+        return _finalize_locked(path)
+
+
+def _finalize_locked(from_state, live=None):
+    import user_intent_adapter as a
+    import user_intent_state as s
+    from workflow_usage import invocation
+    path = Path(from_state).resolve()
+    with s.validation_scope():
+        final = a.load_parent(path)
+        need(final['kind'] == s.RESULT_ORIGIN, 'VERIFIED_RESULT_STATE_REQUIRED')
+        try:
+            return _publish(final)
+        except Exception as exc:
+            progress = a.endpoint_progress(final)
+            work = live['invocation'] if live else invocation('OFFLINE_FINALIZATION')
+            progress.update(status='ENDPOINT_REPORT_FAILED', detail=str(exc), invocation=work,
+                            new_model_calls=work['physical_starts'])
+            print(json.dumps(progress, sort_keys=True), flush=True)
+            raise
+
+
+def _publish(final):
     import user_intent_adapter as a
     import user_intent_state as s
     from workflow_usage import public_timing, invocation
     started = time.perf_counter()
-    path = Path(from_state).resolve()
+    path = final['path']
     out = path.parent
     with s.validation_scope():
-        final = a.load_parent(path)
-        need(final['kind'] == s.RESULT_ORIGIN, 'VERIFIED_RESULT_STATE_REQUIRED')
         record = final['record']
         edited = a.load_parent(a.checked_reference(record['edited_parent'], path), allow_own_active=True)
         selected = a.load_parent(a.checked_reference(record['selected_parent'], path))
@@ -126,16 +150,16 @@ def finalize(from_state):
 def live_result(answer, out):
     if answer['status'] == 'NO_INTENT':
         return answer
-    finalized = finalize(Path(out)/'OPTIMIZER_RESULT_STATE.json')
+    finalized = _finalize_locked(Path(out)/'OPTIMIZER_RESULT_STATE.json', live=answer)
     return dict(finalized, operation_status=answer['status'], reused=answer['status']=='REUSED_COMPLETE',
                 invocation=answer['invocation'], new_model_calls=answer['new_model_calls'])
 
 
 def run_state(from_state, out, cache):
     import optimizer_partition as p
-    return live_result(p.run_state(from_state, out, cache), out)
+    return p.run_state(from_state, out, cache, finish=live_result)
 
 
 def apply_intent(from_state, intent_file, out, cache):
     import user_intent_adapter as a
-    return live_result(a.run_feature(from_state, intent_file, out, cache), out)
+    return a.run_feature(from_state, intent_file, out, cache, finish=live_result)

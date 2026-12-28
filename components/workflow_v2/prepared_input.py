@@ -117,8 +117,8 @@ def admit(path, *, expected=None):
         if member.is_file():
             actual.add(member.relative_to(root).as_posix())
     require(actual == set(members) | {"manifest.json"}, "Unexpected/missing published source member")
-    for name, expected in members.items():
-        require(identity(safe(root, name)) == expected, "Published member changed: " + name)
+    for name, member_identity in members.items():
+        require(identity(safe(root, name)) == member_identity, "Published member changed: " + name)
     descriptor_bytes = path.read_bytes()
     require(sha256(descriptor_bytes).hexdigest() == members[path.name]["sha256"], "Descriptor changed")
     descriptor = json.loads(descriptor_bytes, object_pairs_hook=unique)

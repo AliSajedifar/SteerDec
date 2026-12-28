@@ -21,13 +21,17 @@ def payload(view,kind,k=None,targets=None):
 def capacity(request,accounting):
  framed=template(request);n=len(accounting.tokenizer.encode(framed));size=len(framed.encode());reserve=request['options']['num_predict']
  require(accounting.verified,'AUTHENTICATED_TOKENIZER_REQUIRED')
- return dict(input_tokens=n,input_bytes=size,output_reserve=reserve,num_ctx=32768,transport_byte_limit=131072,framed_sha256=sha(framed.encode()),fits=n+reserve<=32768 and size<=131072)
+ return dict(stage="K55",input_token_limit=32768,input_tokens=n,input_bytes=size,output_reserve=reserve,num_ctx=32768,transport_byte_limit=131072,framed_sha256=sha(framed.encode()),fits=n+reserve<=32768 and size<=131072)
 
 def _binding(request, cap, source_hash, model):
     from b6_q25_rc1.guard import identity
     identity(model, 'ACCEPTED_CALL_MODEL')
     frame = template(request).encode()
-    require(cap.get('fits') is True and cap['framed_sha256'] == sha(frame) and
+    limit = 8192 if cap['stage'] in ('ownership', 'concern') else 32768
+    require(cap['stage'] in ('K55', 'K', 'ownership', 'catalog', 'concern', 'translation') and
+            cap['input_token_limit'] == limit and cap['num_ctx'] == 32768 and
+            cap['transport_byte_limit'] == 131072 and type(cap['input_tokens']) is int and
+            cap.get('fits') is True and cap['framed_sha256'] == sha(frame) and
             cap['input_bytes'] == len(frame) <= cap['transport_byte_limit'] and
             cap['output_reserve'] == request['options']['num_predict'] and
             cap['num_ctx'] == request['options']['num_ctx'] and
@@ -72,7 +76,7 @@ def accepted_call(directory, request, cap, source_hash, model):
     return receipt
 
 
-def dispatch(request, cap, directory, resources, guard, source_hash):
+def dispatch(request, cap, directory, resources, guard, source_hash, *, ledger=None):
     directory = Path(directory)
     require(cap['fits'] is True, 'CAPACITY_BLOCKED_NO_DISPATCH')
     directory.mkdir(parents=True, exist_ok=True)
@@ -83,7 +87,11 @@ def dispatch(request, cap, directory, resources, guard, source_hash):
     if any(p.exists() for p in (intent, returned, accepted, failure,
                                 directory/'VALIDATION.json', directory/'TRANSPORTED_REQUEST.json')):
         require(accepted.is_file(), 'AMBIGUOUS_DISPATCH_NO_RETRY')
+        if ledger is not None:
+            ledger.verify(directory, read(intent))
         return accepted_call(directory, request, cap, source_hash, guard.live()['identity'])
+    if ledger is not None:
+        require(ledger.key(directory) not in ledger.slots, 'UNKNOWN_NOT_REISSUED: lost call evidence')
 
     exact(directory/'REQUEST.json', request)
     exact(directory/'CAPACITY.json', cap)
@@ -95,6 +103,8 @@ def dispatch(request, cap, directory, resources, guard, source_hash):
     reservation = dict(request_sha256=digest(request), source_features_sha256=source_hash,
                        model_identity=identity, capacity=cap, binding=binding,
                        dispatch_namespace=str(directory.resolve()), started_UTC=now())
+    if ledger is not None:
+        ledger.reserve(directory, reservation)
     # Exclusive even if two processes observed the same empty namespace.
     with intent.open('xb') as stream:
         stream.write(raw(reservation))

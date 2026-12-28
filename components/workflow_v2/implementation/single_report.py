@@ -10,6 +10,10 @@ def usage(out, auth, result, archive):
     record = dict(native_archive=dict(sha256=review['sha256']),
                   evidence_root_identity=review.get('evidence_root_identity'))
     native, timing, provenance = native_observations(result, archive, out/'optimizer/r2', record)
+    plan = read(out/'RUN_PLAN.json')
+    require(read(out/'optimizer/PROVIDER_IDENTITY.json')['calibration'] == plan['native_calibration'] and
+            read(auth['base'].parent/'MODEL_IDENTITY.json')['calibration'] == plan['maker_calibration'],
+            'OPERATION_PROVIDER_DATA_CHANGED')
     stages = {}
     pages = auth['evidence']['accepted_pages']
     for name in ('Maker_concern', 'Maker_K'):
@@ -50,7 +54,7 @@ def displayed(value, *, signed=False):
     return format(value, '+.12g' if signed else '.12g')
 
 
-def report_fixed(out,auth,binding,result,seal):
+def report_fixed(out,auth,binding,result,seal,cost):
     from workflow_presentation import METRICS, metric
     out=Path(out);report=out/'report';report.mkdir()
     require(seal['endpoint'] is not None,'SEALED_ENDPOINT_REQUIRED')
@@ -85,7 +89,6 @@ def report_fixed(out,auth,binding,result,seal):
         csv.field_size_limit(128*1024*1024)
         keep={'round','status','terminal_reason','retained_state_id','Q','confirmed_round','cumulative_movements','commit_reference','selected_stage_origin','timing'}
         data['native_trajectory']=[{k:v for k,v in r.items() if k in keep} for r in csv.DictReader(io.StringIO(z.read('TRAJECTORY.csv').decode()))]
-    cost = usage(out, auth, result, Path(result['review']['path']))
     exact(report/'RUN_RESULTS.json', data)
     exact(report/'USAGE.json', cost)
     lines = []

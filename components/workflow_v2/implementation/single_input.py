@@ -31,6 +31,12 @@ class ObservedClient:
             print('SINGLE_OPTIMIZER_CALL',logical_id,record['model_wall_seconds'],record['returned'],flush=True)
 
 def execute(a):
+    from workflow_operations import operation_lock
+    with operation_lock(a.out):
+        return _execute_locked(a)
+
+
+def _execute_locked(a):
     out=a.out.resolve();require(not out.exists(),'CREATE_ONCE_COMPOSITE_NO_QUALITY_RETRY')
     from release_view import composite_releases
     native = Path(__file__).resolve().parents[1]
@@ -144,8 +150,10 @@ def execute(a):
         endpoint_complete = True
         stage='official_report'
         with clock.segment('report_packaging',stage=stage):
-            from single_report import report_fixed
-            work = report_fixed(out,auth,receipt,result,seal)
+            from single_report import report_fixed, usage
+            cost = usage(out, auth, result, Path(result['review']['path']))
+            work = cost['invocation']
+            report_fixed(out,auth,receipt,result,seal,cost)
         report_complete = True
         status = dict(status='COMPLETE', mode=plan['mode'], one_public_invocation=True,
                       invocation=work, new_model_calls=work['physical_starts'], baseline_sealed=True,
@@ -170,6 +178,12 @@ def execute(a):
                        report_complete=report_complete, delivery_complete=False,
                        error=type(exc).__name__+': '+str(exc), traceback=traceback.format_exc(),
                        quality_retry=False, phase_clocks=saved_phases(out))
+        if endpoint_complete:
+            failure.update(endpoint_seal=str(out/'optimizer/ENDPOINT_SEAL.json'),
+                           closure=result['arms'][0]['closure'], known_maker_calls=maker_calls,
+                           recovery=['report', 'ordinary-report', '--composite', str(out), '--producer',
+                                     'small_n' if profile == 'workflow_small_n' else 'production', '--out', 'NEW_DIRECTORY'])
+            print(json.dumps(failure, sort_keys=True), flush=True)
         destination = out/'COMPOSITE_STATUS.json'
         if destination.exists():
             destination = out/'COMPOSITE_FAILURE.json'

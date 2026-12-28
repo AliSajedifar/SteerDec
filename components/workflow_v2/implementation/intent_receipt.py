@@ -24,6 +24,21 @@ def submission(parent, text, namespace, producer):
     return dict(key, request_id=digest(key))
 
 
+def reservation_path(submitted):
+    out = Path(submitted['submission_namespace'])
+    return out.with_name(out.name + '.intent-reservation.json')
+
+
+def reserve(submitted, directory, reservation):
+    from global_k54.common import exact
+    from workflow_operations import sync_directory
+    path = reservation_path(submitted)
+    require(not path.exists(), 'UNKNOWN_NOT_REISSUED', 'Translation was already reserved')
+    exact(path, dict(submission=submitted, directory=str(directory.resolve()), reservation=reservation))
+    sync_directory(path.parent)
+    exact(directory/'RESERVATION.json', reservation)
+
+
 def verify_occurrence(directory, request, details, physical):
     """The provider records its ordered generation and both model checks durably."""
     from steerdec.medium_capacity import MODEL_DIGEST
@@ -94,6 +109,10 @@ def accepted(directory, parent, submitted, *, publish=False):
             (directory/'TRANSPORTED_REQUEST.json').read_bytes() == a.translation_wire(payload),
             'BINDING_ERROR', 'Translation request, verification or wire')
     reservation = read(directory/'RESERVATION.json')
+    outer = reservation_path(submitted)
+    require(outer.is_file() and read(outer) ==
+            dict(submission=submitted, directory=str(directory.resolve()), reservation=reservation),
+            'UNKNOWN_NOT_REISSUED', 'Missing or inconsistent operation reservation')
     request_hash = digest(payload)
     logical = 'user-intent:' + request_hash
     require(reservation['logical_id'] == logical and reservation['request_sha256'] == request_hash and
@@ -124,6 +143,7 @@ def accepted(directory, parent, submitted, *, publish=False):
     validate_plan(plan, parent['base_snapshot_id'], parent['entities'], parent['catalog'])
     value = dict(schema=VERSION, request_id=saved['request_id'], selected_revision=parent['revision_id'],
                  producer_sha256=producer, plan_sha256=digest(plan),
+                 operation_reservation_sha256=sha(outer.read_bytes()),
                  members={name: sha((directory/name).read_bytes()) for name in MEMBERS})
     if publish:
         exact(receipt, value)

@@ -11,7 +11,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__, allow_abbrev=False); sub=p.add_subparsers(dest='command',required=True)
     q=sub.add_parser('pre-maker', allow_abbrev=False);q.add_argument('--descriptor',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
     add_inputs(q);q.add_argument('--source-root',type=Path)
-    q.add_argument('--cache',type=Path,required=True);q.add_argument('--provider-data',type=Path);q.add_argument('--config',type=Path)
+    q.add_argument('--cache',type=Path);q.add_argument('--provider-data',type=Path);q.add_argument('--config',type=Path)
     q=sub.add_parser('finalize');q.add_argument('--from-state',type=Path,required=True)
     q=sub.add_parser('observe');q.add_argument('--from-state',type=Path,required=True);q.add_argument('--out',type=Path,required=True)
     q.add_argument('--calls-file',type=Path,help='Optional exact copy of the already authenticated native CALLS member; never establishes ownership')

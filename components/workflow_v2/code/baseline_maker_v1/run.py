@@ -30,13 +30,13 @@ def verify_frozen(config):
     return cfg, release
 
 
-def execute_one(items,resources,guard,accounting,directory,config):
+def execute_one(items,resources,guard,accounting,directory,config,ledger):
  if (directory/'FINAL_SEAL.json').exists():
   require(digest(read(directory/'BASELINE.json'))==read(directory/'FINAL_SEAL.json')['baseline_sha256'],'SEALED_BASELINE_DRIFT');return
  source,profile,pool,vocabulary,capsules,calibration=items;start=time.perf_counter();start_utc=now();source_hash=digest(source)
  plan=read(directory/'PAGE_PLAN.json');blocks={b['TYPE']:b for b in capsules['blocks']};terms={h:dict(terms=[],status='NO_SOURCE_TERMS',reason='NO_ALLOWED_SOURCE_TERMS',discarded_elements=[],duplicates_removed=[],truncated_valid_set=False) for h in plan['NO_SOURCE_TERMS']};results=[]
  for i,page in enumerate(plan['pages']):
-  call_dir=directory/'concern'/f'page_{i+1:03d}';ret=dispatch(page['request'],page['capacity'],call_dir,resources,guard,source_hash);validation=terms_result(ret['response'],[blocks[h] for h in page['targets']]);terms.update(validation['by_TYPE'])
+  call_dir=directory/'concern'/f'page_{i+1:03d}';ret=dispatch(page['request'],page['capacity'],call_dir,resources,guard,source_hash,ledger=ledger);validation=terms_result(ret['response'],[blocks[h] for h in page['targets']]);terms.update(validation['by_TYPE'])
   result=dict(page=i+1,targets=page['targets'],request_sha256=page['request_sha256'],response_sha256=digest(ret['response']),validation=validation);exact(call_dir/'VALIDATION.json',result);results.append(result)
   print('BASELINE_MAKER_CONCERN_COMPLETE',directory.name,i+1,len(page['targets']),flush=True)
  require(set(terms)==set(vocabulary['TYPE_order']),'EVERY_TYPE_EXACTLY_ONCE');exact(directory/'TERM_DECISIONS.json',terms);exact(directory/'CONCERN_RESULTS.json',results)
@@ -53,7 +53,7 @@ def execute_one(items,resources,guard,accounting,directory,config):
  else:
   kp,profile_receipt=make_profile(source,pool,capsules,terms,a,features);save(directory/'K_PROFILE.json',kp);save(directory/'K_PROFILE_RECEIPT.json',profile_receipt)
  req=k_payload(kp);cap=capacity(req,accounting,'K');require(cap['fits'],'CAPACITY_BLOCKED_NO_DISPATCH');exact(directory/'K_CAPACITY.json',cap)
- returned=dispatch(req,cap,directory/'K',resources,guard,source_hash)
+ returned=dispatch(req,cap,directory/'K',resources,guard,source_hash,ledger=ledger)
  k=k_result(returned['response'],bounds(source['N']));k.update(source_features_sha256=source_hash,request_sha256=digest(req),raw_response_sha256=digest(returned['response']),prepared_A_sha256=digest(prepared),K_profile_sha256=digest(kp));k=persisted(directory/'K_DECISION.json',k)
  print('BASELINE_MAKER_K',directory.name,k['chosen_K'],k['origin'],'input_tokens',cap['input_tokens'],flush=True)
  baseline,seal=build(source,vocabulary,calibration,terms,k,directory,digest(config),a,features,feature_seconds)
@@ -121,6 +121,8 @@ def execute(a, runs, *, submission=None):
                 text=True).strip()
             require('NVIDIA L4' in freeze['gpu'], 'L4_REQUIRED')
             require(freeze['numerical_versions'] == ['2.1.3','1.16.3','1.6.1'], 'PINNED_NUMERICAL_VERSIONS')
+        from workflow_operations import CallLedger
+        ledger = CallLedger(out, freeze, create=True)
         save(out/'METHOD_FREEZE.json', freeze)
         if prepared:
             t = time.perf_counter()
@@ -145,7 +147,7 @@ def execute(a, runs, *, submission=None):
                     continue
                 try:
                     admit(row['descriptor'], expected=pair(bundles[key]))
-                    execute_one(prepared[key], resources, guard, accounting, out/key, cfg)
+                    execute_one(prepared[key], resources, guard, accounting, out/key, cfg, ledger)
                     checked = subject(row['descriptor'], out/key, key)
                     terminals[key] = dict(run_id=key, status='SEALED', seal_sha256=digest(checked['seal']),
                                           evidence=checked['evidence'], completed_UTC=now())

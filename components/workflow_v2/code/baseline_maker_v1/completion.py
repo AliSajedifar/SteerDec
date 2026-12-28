@@ -38,7 +38,7 @@ def concern_receipts(base, source, model):
         directory = base/'concern'/f'page_{index:03d}'
         group = [blocks[h] for h in page['targets']]
         request = payload(group)
-        require(page['request'] == request and page['request_sha256'] == digest(request) and
+        require(page['capacity']['stage'] == 'concern' and page['request'] == request and page['request_sha256'] == digest(request) and
                 page['blocks_sha256'] == digest(group), 'CONCERN_REQUEST_CHANGED')
         receipt = accepted_call(directory, request, page['capacity'], digest(source), model)
         validation = terms_result(receipt['response'], group)
@@ -57,7 +57,9 @@ def accepted_pages(base, source, model):
     from global_k58.protocol import k_payload, k_result
     paths = concern_receipts(base, source, model)
     request = k_payload(read(base/'K_PROFILE.json'))
-    receipt = accepted_call(base/'K', request, read(base/'K_CAPACITY.json'), digest(source), model)
+    cap = read(base/'K_CAPACITY.json')
+    require(cap['stage'] == 'K', 'K_CAPACITY_STAGE')
+    receipt = accepted_call(base/'K', request, cap, digest(source), model)
     decision = read(base/'K_DECISION.json')
     expected = k_result(receipt['response'], bounds(source['N']))
     require(all(decision[key] == value for key, value in expected.items()) and
@@ -131,6 +133,9 @@ def subject(descriptor, base, run_id):
             b['term_decisions_sha256'] == seal['term_decisions_sha256'] and
             b['calibration_sha256'] == seal['calibration_sha256'] and
             k == values['K_DECISION.json']['chosen_K'], 'MAKER_CONSTRUCTION_BINDING')
+    from workflow_inputs import retained
+    inputs = retained(base, f, values['K_DECISION.json'], baseline=b, seal=seal,
+                      provenance=method['source_inputs'][run_id])
     evidence = dict(seal_sha256=digest(seal), timing_sha256=digest(timing),
                     method_sha256=digest(method), dispatch_sha256=digest(dispatch),
                     source_receipt_sha256=digest(receipt), producer_sha256=identity)
@@ -152,7 +157,12 @@ def subject(descriptor, base, run_id):
                                      and name.count('/') == 1} and
                 method['code_hashes']['global_k62/construct.py'] == b['constructor_sha256'],
                 'MAKER_IMPLEMENTATION_OR_FEATURES_CHANGED')
-        evidence['accepted_pages'] = accepted_pages(base, f, model['identity']['identity'])
+        from workflow_operations import CallLedger
+        pages = accepted_pages(base, f, model['identity']['identity'])
+        ledger = CallLedger(producer, method)
+        evidence['reservations'] = ledger.reconcile([base/name for name in pages], under=base)
+        evidence['accepted_pages'] = pages
+        evidence['retained'] = inputs
     return dict(bundle, base=base, b=b, h=h, f=f, seal=seal,
                 dispatch=dispatch, method=method, evidence=evidence)
 
@@ -160,10 +170,16 @@ def subject(descriptor, base, run_id):
 def dispatch_counts(root, keys):
     """Reservations without a returned request cannot prove a physical count."""
     counts = {}
+    from workflow_operations import CallLedger
+    reserved_paths = set()
+    if (root/'METHOD_FREEZE.json').is_file():
+        ledger = CallLedger(root, read(root/'METHOD_FREEZE.json'))
+        reserved_paths = {root/key for key in ledger.slots}
     for kind in ('K', 'concern'):
         folders = [root/key/'K' for key in keys] if kind == 'K' else [
             page for key in keys for page in (root/key/'concern').glob('page_*')]
         reserved = {p for p in folders if (p/'INTENT.json').is_file()}
+        reserved.update(p for p in reserved_paths if (p.name == 'K') == (kind == 'K'))
         returned = {p for p in folders if (p/'RESPONSE.json').is_file()}
         accepted = {p for p in folders if (p/'ACCEPTED.json').is_file()}
         counts['reserved_' + kind + '_calls'] = len(reserved)
@@ -198,6 +214,13 @@ def authenticate(descriptor, base, run_id, *, barrier=None, single=True):
         field = 'actual_' + kind + '_calls'
         require(type(barrier[field]) is int and barrier[field] == count, 'MAKER_CALL_COUNT:' + kind)
     if 'producer_sha256' in auth['method']:
+        from workflow_operations import CallLedger
+        ledger = CallLedger(base.parent, auth['method'])
+        planned = [base.parent/key/'K' for key in keys]
+        for key in keys:
+            pages = read(base.parent/key/'PAGE_PLAN.json')['pages']
+            planned.extend(base.parent/key/'concern'/f'page_{i+1:03d}' for i in range(len(pages)))
+        ledger.reconcile(planned)
         counts = dispatch_counts(base.parent, keys)
         require(barrier['failures'] == [] and all(barrier[k] == v for k,v in counts.items()) and
                 all(counts['accepted_' + kind + '_responses'] == n for kind,n in expected.items()),
